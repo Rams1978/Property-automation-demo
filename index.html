@@ -334,6 +334,31 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px;fl
 [hidden]{display:none!important}
 .back-tiles{margin:0 0 14px;min-height:44px}
 .tile-detail{counter-reset:serial alertserial}
+
+/* Rent received chart — full-width row, roomy bars, no truncated numbers */
+.charts{grid-template-columns:1fr 1fr}
+.chart-rent{grid-column:1/-1;order:3}
+.bars{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;height:auto;padding-top:10px}
+.barcol{height:158px;gap:7px}
+.barcol .val{font-size:13px}
+.barcol .col{max-width:52px}
+.barcol .mo{font-size:12px}
+.barcol.now .val{color:#B45309}
+.barcol.now .mo{color:#B45309}
+@media(max-width:900px){.charts{grid-template-columns:1fr}.chart-rent{grid-column:auto}}
+@media(max-width:700px){
+ .bars{grid-template-columns:repeat(6,1fr);gap:18px 10px}
+ .barcol{height:138px}
+ .barcol .val{font-size:13px}
+ .barcol .col{max-width:40px}
+}
+/* RENT CHECK — short lines, one amount per line */
+.rentcheck{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:14px 16px;margin:12px 0;text-align:left}
+.rentcheck h4{margin:0 0 6px;color:var(--navy);font-size:16px;text-transform:uppercase;letter-spacing:.02em}
+.rentcheck .rc-line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;border-bottom:1px dashed #BBF7D0;font-size:15px}
+.rentcheck .rc-line span{flex:1 1 auto;min-width:0}
+.rentcheck .rc-line b{color:var(--navy);white-space:nowrap;font-size:16px}
+.rentcheck .rc-adds{border-bottom:0;color:#065F46;font-weight:800;padding-bottom:0}
 </style></head><body>
 <header><h1>PROPERTY AUTOMATION DEMO</h1><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
 <div class="wrap">
@@ -778,7 +803,7 @@ function numberCheckHtml(withHeading){
     +line('Tenant paid property management (received)',money(t.collected))
     +line('&nbsp;&nbsp;of which rent received '+money(rentPaid5)+' + late fees received',money(latePaid5))
     +line('Still to pay by tenants (rent '+money(rentOwed5)+' + late fees '+money(lateOwed5)+')',money(balance5))
-    +'<div class="payline check"><span>✓ RENT CHECK: rent to pay '+money(rentDue5)+' = rent received '+money(rentPaid5)+' + rent still to pay '+money(rentOwed5)+'</span><b>'+(rentDue5==rentPaid5+rentOwed5?'✓ Adds up':'✗ Does not add up')+'</b></div>'
+    +'</div>'+rentCheck(rentDue5,rentPaid5,rentOwed5)+'<div class="paylines">'
     +line('Property management fee deducted (applicable fee per house)',money(t.pmFee))
     +line('Other deductions — repairs and HOA only (repairs paid for owner '+money(t.repairs)+' + big repair '+money(t.major)+' + HOA fee '+money(t.hoa)+')',deductMoney(t.otherDeductions))
     +line('OWNERS PAYOUT AMOUNT — 5 houses',money(t.net),true)
@@ -801,7 +826,7 @@ function numberCheckHtml(withHeading){
     +line('Late fees received (included in total received below)',money(lateFeesPaid))
     +line('Total received from tenants',money(collected))
     +line('Still to pay now — rent '+money(rentOwed)+' + late fees '+money(lateFeesOwed),money(overdue))
-    +'<div class="payline check"><span>✓ RENT CHECK: rent to pay '+money(expected)+' = rent received '+money(rentCollected)+' + rent still to pay '+money(rentOwed)+'</span><b>'+(expected==rentCollected+rentOwed?'✓ Adds up':'✗ Does not add up')+'</b></div>'
+    +'</div>'+rentCheck(expected,rentCollected,rentOwed)+'<div class="paylines">'
     +line('Property management fee deducted (applicable fee per house)',money(all.pmFee))
     +line('Other deductions — repairs and HOA only (repairs paid for owner '+money(all.repairs+all.major)+' + HOA fee '+money(all.hoa)+')',deductMoney(all.otherDeductions))
     +line('OWNERS PAYOUT AMOUNT — all '+rows.length+' houses',money(all.net),true)
@@ -961,6 +986,14 @@ function seedRand(seed){let x=seed*9301+49297;return function(){x=(x*9301+49297)
 function fmtD(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
 function fmtDT(d){return fmtD(d)+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
 function money(n){return (n<0?'-$':'$')+Math.abs(n).toLocaleString()}
+function shortMoney(n){return Math.abs(n)>=1000?(n<0?'-$':'$')+Math.round(Math.abs(n)/1000)+'K':money(n)}
+function rentCheck(due,received,owed){
+  return '<div class="rentcheck"><h4>\u2713 RENT CHECK \u2014 DECEMBER 2026</h4>'
+    +'<div class="rc-line"><span>Rent tenants should pay</span><b>'+money(due)+'</b></div>'
+    +'<div class="rc-line"><span>Rent received</span><b>'+money(received)+'</b></div>'
+    +'<div class="rc-line"><span>Rent still to pay</span><b>'+money(owed)+'</b></div>'
+    +'<div class="rc-line rc-adds"><span>'+(due==received+owed?'\u2713 Adds up':'\u2717 Does not add up')+': Rent received + Rent still to pay = Rent tenants should pay</span></div></div>';
+}
 function deductMoney(n){return money(Math.abs(n))} // shown as positive amount labelled deducted
 const ISSUES=[['AC not cooling','Carolina HVAC','Owner'],['Water leak under kitchen sink','Queen City Plumbing','Owner'],['Dishwasher not draining','Appliance Pros','Owner'],['Garage door not opening','Garage Door Co.','Owner'],['Heat not working','Carolina HVAC','Owner'],['Front door lock issue','Locksmith 704','Tenant'],['Roof leak stain','Roofing NC','Owner'],['Clogged drain','Queen City Plumbing','Tenant'],['Water heater no hot water','Queen City Plumbing','Owner'],['Broken window blind','Handyman Mike','Tenant']];
 function vendorForIssue(issue){
@@ -1710,7 +1743,7 @@ function renderDashboard(){
   +'</div>'
   +'<div class="charts">'
   +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'occupancy\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'occupancy\',this)}"><h3>HOUSES WITH A TENANT</h3><div class="cap">Houses with a tenant today</div><div class="donutwrap"><div class="donut"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="#E2E8F0" stroke-width="16"/><circle cx="66" cy="66" r="54" fill="none" stroke="#0F766E" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+occArc+' '+circ+'"/></svg><div class="ctr"><div><b>'+occPct+'%</b><span>WITH TENANT</span></div></div></div><div class="legend"><span class="dot" style="background:#0F766E"></span>With tenant — '+sc(occupied.length)+'<br><span class="dot" style="background:#1B3A5B"></span>Empty — '+sc(vacant.length)+'<br><span class="dot" style="background:#D9A441"></span>Total Houses: '+sc(rows.length)+'</div></div><div class="viewhint">Tap to view list \u2192</div></div>'
-  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'monthly\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'monthly\',this)}"><h3>RENT RECEIVED — LAST 12 MONTHS</h3><div class="cap">Money actually received each month • January–December 2026</div><div class="bars">'+monthly.map((v,i)=>'<div class="barcol'+(i==5?' now':'')+'"><span class="val">'+scm(v)+'</span><div class="col" style="height:'+Math.max(6,Math.round(v/maxM*100))+'px"></div><span class="mo">'+months[i].slice(0,3)+'</span></div>').join('')+'</div><div class="viewhint">Tap to view list \u2192</div></div>'
+  +'<div class="chart chart-rent" role="button" tabindex="0" aria-label="Rent received, last 12 months. Tap to view the full amount for every month." onclick="showTile(\'monthly\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'monthly\',this)}"><h3>RENT RECEIVED — LAST 12 MONTHS</h3><div class="cap">Money actually received each month • January–December 2026<br>December 2026 so far: <b>'+scm(monthly[11])+'</b> received</div><div class="bars">'+monthly.map((v,i)=>'<div class="barcol'+(i==11?' now':'')+'" title="'+months[i]+': '+scm(v)+' received"><span class="val">'+shortMoney(v)+'</span><div class="col" style="height:'+Math.max(6,Math.round(v/maxM*104))+'px"></div><span class="mo">'+months[i].slice(0,3)+'</span></div>').join('')+'</div><div class="viewhint">Tap to view full amount for every month \u2192</div></div>'
   +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'mix\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'mix\',this)}"><h3>ALL HOUSES BY STATUS</h3><div class="cap">All '+sc(rows.length)+' houses by status today</div>'+statusMix.map(x=>'<div class="mixrow"><span>'+x.st+'</span><span class="mixtrack"><span class="mixfill" style="display:block;width:'+(x.n/rows.length*100)+'%;background:'+mixColors[x.st]+'"></span></span><b>'+x.n+'</b></div>').join('')+'<div class="viewhint">Tap to view list \u2192</div></div>'
   +'</div><h3 id="sec-rent">RENT &amp; MAINTENANCE</h3><div class="cards">';
  h+=card('Total houses',sc(rows.length),sc(occupied.length)+' with tenant • '+sc(vacant.length)+' empty');
@@ -1870,7 +1903,7 @@ function showTile(kind,el){
   if(kind=='rent'){
     title='💵 Rent — December 2026'; sub='Late tenants first, then rent already received. Serial numbers 1, 2, 3 are on every list. Tap any number or tenant.';
     body=sum([['Total rent (all '+rows.length+')',money(rows.reduce((a,r)=>a+r.rent,0)),'Per month','totalRent'],['Rent tenants should pay',money(expected),occupied.length+' houses with tenant','expected'],['Received',money(collected),'Rent '+money(rentCollected)+' + late fees '+money(lateFeesCollected),'collected'],['Still to pay',money(overdue),'Rent '+money(rentOwed)+' + late fees '+money(lateFeesOwed),'late'],['Due soon',due.length+' tenants','Reminder going out','dueSoon']])
-      +'<p class="note">✓ Rent check: rent tenants should pay '+money(expected)+' = rent received '+money(rentCollected)+' + rent still to pay '+money(rentOwed)+'.</p>'
+      +rentCheck(expected,rentCollected,rentOwed)
       +'<h4>🔴 Late rent — still to pay ('+late.length+' tenants)</h4>'
       +(late.length?late.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.balance)} still to pay`,fullAddr(x.r)+(x.r.id==COURT_ID?' • ⚖️ Court case — tenant paying rent to court, owner not paid yet':'')+' • Rent '+money(x.r.rent)+'/mo • '+x.r.phone)).join(''):'<p>No late tenants.</p>')
       +'<h4>🟠 Due soon ('+due.length+')</h4>'+due.map(r=>houseItem(r)).join('')
@@ -1883,8 +1916,10 @@ function showTile(kind,el){
     body=sum([['Total rent (all '+rows.length+')',money(totalAll),'Per month','totalRent'],['Rent tenants should pay',money(expected),occupied.length+' houses with tenant','expected'],['Received — December 2026',money(collected),paid.length+' tenants paid','collected'],['Empty house listing rent',money(vacRent),vacant.length+' empty houses','vacant']])
       +rows.slice().sort((a,b)=>b.rent-a.rent).map(r=>houseItem(r)).join('');
   } else if(kind=='expected'){
-    title='💵 Rent tenants should pay — December 2026'; sub='Rent for every house with a tenant this month. ✓ Rent to pay '+money(expected)+' = rent received '+money(rentCollected)+' + rent still to pay '+money(rentOwed)+' (late fees are separate: '+money(lateFeesCollected)+' received, '+money(lateFeesOwed)+' still to pay).';
+    title='💵 Rent tenants should pay — December 2026'; sub='Rent for every house with a tenant this month.';
     body=sum([['Rent tenants should pay',money(expected),occupied.length+' houses with tenant','expected'],['Received',money(collected),Math.round(collected/expected*100)+'% of expected','collected'],['Overdue',money(overdue),late.length+' late tenants','late']])
+      +rentCheck(expected,rentCollected,rentOwed)
+      +'<p class="note">Late fees are separate.<br>Late fees received: <b>'+money(lateFeesCollected)+'</b><br>Late fees still to pay: <b>'+money(lateFeesOwed)+'</b></p>'
       +occupied.map(r=>houseItem(r)).join('');
   } else if(kind=='collected'){
     title='🟢 Rent received — December 2026'; sub=paid.length+' tenants have paid '+money(collected)+' — rent '+money(rentCollected)+' + late fees '+money(lateFeesCollected)+' — of '+money(expected)+' rent tenants should pay.';
