@@ -293,7 +293,7 @@ table.households tbody td:first-child::before{content:none}
 .courtbox h3{margin-top:0;color:#9A3412}
 .movelist{counter-reset:serial;margin:6px 0 18px}
 .movelist h4{counter-reset:serial;color:var(--navy);text-transform:uppercase;letter-spacing:.02em;margin:18px 0 8px}
-/* Waiting for your YES / NO — property management approvals */
+/* Approve or Reject — property management approvals */
 .yesno{border:2px solid #F59E0B;background:#FFFBEB;border-radius:18px;padding:18px;margin:18px 0}
 .yesno>h3{margin:0 0 6px;color:#92400E;font-size:22px}
 .yesno .yesno-intro{margin:0 0 12px;line-height:1.55}
@@ -459,10 +459,10 @@ body.locked{overflow:hidden}
   });
 })();
 </script>
-<header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
+<header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div><div style="margin-top:4px;font-size:12px;opacity:.85">Version Dec 13, 2026 — if you see an old screen, press Ctrl+Shift+R to refresh</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
-<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">WAITING FOR YOUR YES / NO</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">OWNERS PAYOUT</button></div></div>
+<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">Approve or Reject</button><button type="button" data-tile="prescreen" aria-pressed="false" onclick="showTile('prescreen',this)">NEW TENANT CHECKING</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">OWNERS PAYOUT</button></div></div>
 <div class="dashsearch" role="search">
 <label for="dashq">SEARCH EVERYTHING</label>
 <div class="dashsearch-bar">
@@ -1435,7 +1435,7 @@ const ICONS={
 function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]||ICONS.home}</svg></span>`}
 function tileForLabel(label){const l=label.toLowerCase();
  if(/new tenant checking|prescreen/.test(l))return 'prescreen';
- if(/waiting for your yes|yes \/ no/.test(l))return 'yesNo';
+ if(/Approve or Reject/.test(l))return 'yesNo';
  if(/showmojo/.test(l))return 'showmojo';
  if(/prescreen/.test(l))return 'prescreenFeed';
  if(/how rent is received|mark paid/.test(l))return 'howRent';
@@ -1625,7 +1625,7 @@ function submitMarkPaid(){
     +'<button type="button" class="alt" onclick="showProfile('+r.id+')">See '+r.tenant+' profile →</button>';
   refreshAfterPayment(true);
 }
-// ---- WAITING FOR YOUR YES / NO — property management approvals ----
+// ---- Approve or Reject — property management approvals ----
 // Some cases cannot go ahead on their own. Property management must say
 // YES or NO for each case. Nothing is sent or paid until they decide.
 const YESNO_TYPES=[
@@ -1771,7 +1771,7 @@ function yesNoCounts(){
 function approvalSectionHtml(withHeading){
   const info=yesNoCounts(), cases=info.cases;
   let h='<div class="yesno">'
-    +(withHeading?'<h3>✋ WAITING FOR YOUR YES / NO</h3>':'')
+    +(withHeading?'<h3>✋ Approve or Reject</h3>':'')
     +'<p class="yesno-intro">Some cases cannot go ahead on their own. <b>Property management must say YES or NO for each case below.</b> Nothing is sent or paid until property management decides.</p>'
     +'<div class="yesno-summary">'
     +YESNO_TYPES.map(t=>'<button type="button" onclick="goYesNoGroup(this,\''+t[0]+'\')"><span>'+t[2]+' '+t[1]+'</span><b>'+info.counts[t[0]]+'</b><span class="go">Tap to see these cases ↓</span></button>').join('')
@@ -1817,13 +1817,13 @@ function approvalSectionHtml(withHeading){
 function updateYesNoTop(){
   const info=yesNoCounts();
   const pill=document.getElementById('yesNoPill');
-  if(pill)pill.textContent='WAITING FOR YOUR YES / NO';
+  if(pill)pill.textContent='Approve or Reject';
   const big=document.getElementById('yesNoKpiBig');
   if(big)big.textContent=info.waiting;
   const sub=document.getElementById('yesNoKpiSub');
-  if(sub)sub.textContent=info.total+' cases in total • '+info.decided+' decided • Property management must say yes or no';
+  if(sub)sub.textContent=info.total+' cases in total • '+info.decided+' decided • Tap to approve or reject';
   const tt=document.getElementById('tileTitle');
-  if(tt&&tt.textContent.indexOf('WAITING FOR YOUR YES')>=0)tt.textContent='✋ WAITING FOR YOUR YES / NO — '+info.waiting+' waiting';
+  if(tt&&tt.textContent.indexOf('Approve or Reject')>=0)tt.textContent='✋ Approve or Reject — '+info.waiting+' waiting';
 }
 function decideApproval(id,yes,btn){
   APPROVAL_DECISIONS[id]=yes?'yes':'no';
@@ -1879,13 +1879,14 @@ function renderDashboard(){
  const circ=2*Math.PI*54, occArc=circ*occupied.length/rows.length;
  const trend=(v,goodWhenUp)=>{const up=v>0,flat=v==0;const good=flat||(up===goodWhenUp);return '<span class="trend '+(flat?'flat':good?'up':'down')+'">'+(flat?'\u2192':up?'\u2191':'\u2193')+' '+Math.abs(v)+'% vs Nov</span>'};
  let h='<div class="kpis">'
+  +'<div class="kpi" role="button" tabindex="0" title="View Approve or Reject" onclick="showTile(\'yesNo\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'yesNo\',this)}">'+chip('check','orange')+'<div class="lbl">Approve or Reject</div><div class="big" id="yesNoKpiBig">'+yesNo.waiting+'</div><div class="sub2" id="yesNoKpiSub">'+yesNo.total+' cases in total • '+yesNo.decided+' decided • Property management must say yes or no</div><div class="viewhint">Tap to view list \u2192</div></div>'
++kpi('users','teal','NEW TENANT CHECKING',sc(preCounts(preHouses()).total),sc(preCounts(preHouses()).waitingYesNo)+' Approve or Reject \u2022 '+sc(preCounts(preHouses()).notReady)+' not ready yet')
   +kpi('home','green','Houses with a tenant',occPct+'%',sc(occupied.length)+' of '+sc(rows.length)+' houses with a tenant',trend(0,true))
   +kpi('dollar','teal','Rent received — December 2026',collPct+'%',scm(collected)+' cash received = '+scm(rentCollected)+' rent + '+scm(lateFeesCollected)+' late fees'+(overpaidTotal?' + '+scm(overpaidTotal)+' overpaid extra held separate':'')+' • '+scm(expected)+' rent tenants should pay','<div class="progress"><div class="bar" style="width:'+collPct+'%"></div></div>'+trend(decVsNov,true))
-  +kpi('alert','red','Late Rent',scm(overdueAmt),sc(lateTenants.length)+' late tenants • rent '+scm(rentOwed)+' + late fees '+scm(lateFeesOwed),trend(decVsNov<0?Math.abs(decVsNov):-decVsNov,false))  +'<div class="kpi" role="button" tabindex="0" title="View Waiting for your YES / NO" onclick="showTile(\'yesNo\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'yesNo\',this)}">'+chip('check','orange')+'<div class="lbl">Waiting for your YES / NO</div><div class="big" id="yesNoKpiBig">'+yesNo.waiting+'</div><div class="sub2" id="yesNoKpiSub">'+yesNo.total+' cases in total • '+yesNo.decided+' decided • Property management must say yes or no</div><div class="viewhint">Tap to view list \u2192</div></div>'
+  +kpi('alert','red','Late Rent',scm(overdueAmt),sc(lateTenants.length)+' late tenants • rent '+scm(rentOwed)+' + late fees '+scm(lateFeesOwed),trend(decVsNov<0?Math.abs(decVsNov):-decVsNov,false))
   +kpi('alert','red','Urgent Repairs',sc(emerg.length),'Needs attention today — tap to see all')
   +kpi('key','green','Upcoming Move-Ins',sc(miTop.length),'New tenants joining'+(miTop[0]?' \u2022 Next joining '+miTop[0].joining:'')+' \u2022 deposits paid '+scm(miTop.reduce((a,x)=>a+x.deposit,0))+' \u2022 first rent '+scm(miTop.reduce((a,x)=>a+x.firstRent,0)))
   +kpi('calendar','orange','Upcoming Move-Outs',sc(moTop.length),'Tenants who gave notice'+(moTop[0]?' \u2022 Next last day '+moTop[0].last:'')+' \u2022 deposit return due '+scm(moTop.reduce((a,x)=>a+x.depositReturn,0)))
-  +kpi('users','teal','New tenant checking',sc(preCounts(preHouses()).total),sc(preCounts(preHouses()).waitingYesNo)+' waiting for your YES / NO \u2022 '+sc(preCounts(preHouses()).notReady)+' not ready yet')
   +'</div>'
   +'<div class="charts">'
   +'<div class="chart chart-rent" role="button" tabindex="0" aria-label="Rent received, last 12 months. Tap to view the full amount for every month." onclick="showTile(\'monthly\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'monthly\',this)}"><h3>RENT RECEIVED — LAST 12 MONTHS</h3><div class="cap">Money actually received each month • January–December 2026, in month order<br>December 2026 so far: <b>'+scm(monthly[11])+'</b> cash received'+(overpaidTotal?' (incl. '+scm(overpaidTotal)+' overpaid extra held separate)':'')+'</div><div class="bars">'+monthly.map((v,i)=>'<div class="barcol'+(i==11?' now':'')+'" title="'+months[i]+': '+scm(v)+' received"><span class="val">'+shortMoney(v)+'</span><div class="col" style="height:'+Math.max(6,Math.round(v/maxM*104))+'px"></div><span class="mo">'+months[i].slice(0,3)+'</span></div>').join('')+'</div><div class="viewhint">Tap to view full amount for every month \u2192</div></div>'
@@ -2165,8 +2166,8 @@ function showTile(kind,el){
       +(list.length?list.map(ticketItem).join(''):'<p>None.</p>');
   } else if(kind=='yesNo'||kind=='approvals'){
     const info=yesNoCounts();
-    title='✋ WAITING FOR YOUR YES / NO — '+info.waiting+' waiting';
-    sub='Property management must say yes or no on each case. Tap YES — Approve or NO — Reject. Counts by type add up to '+info.total+' cases.';
+    title='✋ Approve or Reject — '+info.waiting+' waiting';
+    sub='Tap to approve or reject each case. Counts by type add up to '+info.total+' cases.';
     body='<div class="yesno-wrap">'+approvalSectionHtml(false)+'</div>';
   } else if(kind=='showmojo'){
     const vac=vacantSorted(vacant);
@@ -2525,10 +2526,10 @@ function prescreenHtml(){
     +'<div><b>'+c.conditional+'</b><span>Conditional (yes with condition)</span></div>'
     +'<div><b>'+c.decline+'</b><span>Decline (no)</span></div>'
     +'<div><b>'+c.notReady+'</b><span>Not ready yet</span></div>'
-    +'<div><b>'+c.waitingYesNo+'</b><span>Waiting for your YES / NO</span></div></div>'
+    +'<div><b>'+c.waitingYesNo+'</b><span>Approve or Reject</span></div></div>'
     +'<p class="yesno-check">✓ <b>Check:</b> '+c.approve+' approve + '+c.conditional+' conditional + '+c.decline+' decline + '
     +c.notReady+' not ready = <b>'+sum+' applicants</b>. Final summary must be sent within <b>6 hours</b> after screening is complete.</p>'
-    +'<h4>✋ Waiting for your YES / NO ('+c.waitingYesNo+')</h4>';
+    +'<h4>✋ Approve or Reject ('+c.waitingYesNo+')</h4>';
   const waiting=list.filter(p=>['Approve','Conditional','Decline'].includes(p.rec)&&!PRE_DECISIONS[p.name]);
   h+=waiting.length?waiting.map(p=>{
     const i=list.indexOf(p), need=p.house.rent*3, income=Math.round(p.house.rent*p.mult);
