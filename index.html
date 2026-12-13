@@ -458,10 +458,10 @@ body.locked{overflow:hidden}
   });
 })();
 </script>
-<header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div><div style="margin-top:4px;font-size:12px;opacity:.85">Version Dec 13, 2026 — Updated 6:22 PM</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
+<header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div><div style="margin-top:4px;font-size:12px;opacity:.85">Version Dec 13, 2026 — Updated 6:35 PM</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
-<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">Approve or Reject</button><button type="button" data-tile="prescreen" aria-pressed="false" onclick="showTile('prescreen',this)">Pre-screening</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">OWNERS PAYOUT</button></div></div>
+<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">Approve or Reject</button><button type="button" data-tile="prescreen" aria-pressed="false" onclick="showTile('prescreen',this)">Pre-screening</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">owners payout</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button></div></div>
 <div class="dashsearch" role="search">
 <label for="dashq">SEARCH EVERYTHING</label>
 <div class="dashsearch-bar">
@@ -650,7 +650,7 @@ function courtBoxHtml(r){
     +'<div class="payline"><span>Rent tenant should pay — December 2026</span><b>'+money(r.rent)+'</b></div>'
     +'<div class="payline"><span>Rent received by property management</span><b>'+money(0)+' — rent not received yet</b></div>'
     +'<div class="payline"><span>Rent tenant paid to the court</span><b>'+money(c.paidToCourt)+'</b></div>'
-    +'<div class="payline"><span>Owners payout</span><b>Waiting — owner not paid yet</b></div>'
+    +'<div class="payline"><span>owners payout</span><b>Waiting — owner not paid yet</b></div>'
     +'<div class="payline"><span>Court date</span><b>'+c.courtDate+'</b></div>'
     +'<div class="payline"><span>Next step</span><b>Property management will take repair photos, repair records and rent records to court. Judge will decide: release the court money to the owner, or fix repairs first.</b></div>'
     +'</div></div>';
@@ -696,9 +696,9 @@ function payoutFor(r){
     statement='Owner report on Dec 15, 2026 will say: Waiting — tenant paid rent to the court, owner not paid yet.';
     reason='Tenant has not paid rent to property management. Tenant raised repair concerns and the case went to court. Tenant is now paying rent to the court ('+money(court.paidToCourt)+' paid to court). Owner not paid yet. Court date is '+court.courtDate+'. Next step: property management will take repair photos, repair records and rent records to court, and the judge will decide when the money goes to the owner.';
   } else if(bounced){
-    status='Waiting'; waitKind='bounced'; payoutDate='Owners payout will be sent after tenant pays again and money clears in bank';
+    status='Waiting'; waitKind='bounced'; payoutDate='owners payout will be sent after tenant pays again and money clears in bank';
     statement='Owner report on Dec 15, 2026 will say: Waiting — tenant cheque bounced, owner not paid yet.';
-    reason='Tenant cheque bounced on Dec 4, 2026 — bank returned it. Owners payout is $0 for now. Owners payout will be sent after tenant pays again — rent + $50 late fee (the total still to pay shown in the late list) — and the money clears in bank.';
+    reason='Tenant cheque bounced on Dec 4, 2026 — bank returned it. owners payout is $0 for now. owners payout will be sent after tenant pays again — rent + $50 late fee (the total still to pay shown in the late list) — and the money clears in bank.';
   } else if(major){
     status='Waiting'; waitKind='approval'; payoutDate='After property management says YES for the big repair';
     statement='Owner report on Dec 15, 2026 will say: Waiting — property management must say yes or no for the big repair first.';
@@ -708,7 +708,7 @@ function payoutFor(r){
     statement='Owner report on Dec 15, 2026 will show part payment received.';
     reason='Tenant paid part of the rent ('+money(collected)+' received, '+money(pay.balance)+' still to pay). Only the received part, after property management fee deducted and other deductions (repairs and HOA only), will be sent to the owner. The rest is Yet to Pay until tenant pays it.';
   } else if(pay.balance){
-    status='Yet to Pay'; waitKind='late'; payoutDate='Owners payout will be sent within 3 working days after tenant pays rent and money clears in bank';
+    status='Yet to Pay'; waitKind='late'; payoutDate='owners payout will be sent within 3 working days after tenant pays rent and money clears in bank';
     statement='Owner report on Dec 15, 2026 will say: Yet to Pay — tenant has not paid rent yet.';
     reason='Tenant has not paid rent yet ('+money(pay.balance)+' still to pay), so owners payout is Yet to Pay. Rent not received yet, so property management fee will be taken after rent comes. If tenant pays only part, only that part (after property management fee) will be sent to the owner.'
       +(repairs+major?' A repair paid for the owner ('+money(repairs+major)+') already finished in December 2026, so owner needs to pay that amount, or we take it from next month rent.':'');
@@ -716,7 +716,7 @@ function payoutFor(r){
     status='Waiting'; waitKind='bank'; payoutDate='After owner gives bank details';
     method='Direct to owner bank account — bank details missing';
     statement='Owner report on Dec 15, 2026 will say: Waiting — owner bank details missing.';
-    reason='Rent received from tenant, but owner bank details are missing. Money is kept safe with property management. Owners payout will be sent direct to owner bank account after owner gives bank details.';
+    reason='Rent received from tenant, but owner bank details are missing. Money is kept safe with property management. owners payout will be sent direct to owner bank account after owner gives bank details.';
   } else if(dec&&dec.paid&&dec.paid<=new Date(2026,11,5)&&method=='Direct to owner bank account'){
     status='Paid'; waitKind='paid'; payoutDate='Sent on Dec 10, 2026';
     statement='Owner report sent on Dec 10, 2026.';
@@ -738,7 +738,7 @@ function payoutFor(r){
     :waitKind=='bank'?'Owner bank details missing — rent received, waiting for owner to give bank details'
     :waitKind=='paid'?'Money already sent to owner'
     :'Rent received — money will be sent to owner';
-  if(overpaid)shortReason='Overpaid — tenant paid '+money(cashCollected)+', '+money(collected)+' was due, '+money(overpaid)+' extra is held separate as tenant credit for next month or refund — not owner money yet. Owners payout is worked out only on the '+money(collected)+' due';
+  if(overpaid)shortReason='Overpaid — tenant paid '+money(cashCollected)+', '+money(collected)+' was due, '+money(overpaid)+' extra is held separate as tenant credit for next month or refund — not owner money yet. owners payout is worked out only on the '+money(collected)+' due';
   if(collected>0&&pay.balance)shortReason='Part Paid — tenant paid '+money(collected)+' of '+money(collected+pay.balance)+', '+money(pay.balance)+' still to pay. Only the received part goes to the owner now; the rest after tenant pays the balance';
   if(net<0&&waitKind!='approval')shortReason+='. Repair cost more than rent — owner needs to pay '+money(Math.abs(net))+' or take from next month rent';
   let ytd=0; pay.list.forEach(x=>{if(x.paid)ytd+=x.amt-(x.overpaid||0);}); // overpaid extra is not owner income yet
@@ -796,7 +796,7 @@ function payoutLine(p){
   return (p.overpaid?'Overpaid \u2022 ':'')+(p.balance?'Part Paid \u2022 ':'')+'Received from tenant '+money(p.cashCollected)
     +(p.overpaid?' \u2022 '+money(p.collected)+' due counted for owner \u2022 '+money(p.overpaid)+' extra held separate ('+(p.overpaidChoice=='refund'?'refund to tenant':'credit for next month')+') — not owner money yet':'')
     +(p.balance?' \u2022 '+money(p.balance)+' still to pay by tenant':'')+' \u2022 '+payoutDeductionText(p)
-    +' \u2022 <b>Owners payout amount '+money(p.net)+'</b> \u2022 '+p.status+' \u2022 Reason: '+p.shortReason
+    +' \u2022 <b>owners payout amount '+money(p.net)+'</b> \u2022 '+p.status+' \u2022 Reason: '+p.shortReason
     +' \u2022 When owner will get money: '+p.payoutDate+' \u2022 How: '+p.method;
 }
 function depositLabel(p){
@@ -813,7 +813,7 @@ function payoutLinesHtml(p){
       +(p.court?line('Rent tenant paid to the court (owner not paid yet)',money(p.court.paidToCourt)):'')
       +(p.repairs?line('Other deductions — repairs paid for owner in December 2026',deductMoney(p.repairs)):'')
       +(p.major?line(p.majorLabel+' (more than $500 — property management must say yes or no first)',deductMoney(p.major)):'')
-      +(p.net<0?line('OWNERS PAYOUT AMOUNT — December 2026',money(p.net)+' — repair cost more than rent. Owner needs to pay this, or we take it from next month rent',true)
+      +(p.net<0?line('owners payout AMOUNT — December 2026',money(p.net)+' — repair cost more than rent. Owner needs to pay this, or we take it from next month rent',true)
                :line('Owner will be paid','After tenant pays rent and money clears in bank',true));
   } else {
     h+=line('Money received from tenant'+(p.paidDate?' ('+fmtD(p.paidDate)+')':''),money(p.cashCollected))
@@ -825,10 +825,10 @@ function payoutLinesHtml(p){
       +(p.repairs?line('Other deductions — repairs paid for owner in December 2026',deductMoney(p.repairs)):'')
       +(p.major?line(p.majorLabel+' (more than $500 — property management must say yes or no first)',deductMoney(p.major)):'')
       +(p.hoa?line('Other deductions — homeowners association (HOA) fee paid for owner',deductMoney(p.hoa)):'')
-      +line('OWNERS PAYOUT AMOUNT — December 2026',money(p.net)+(p.net<0?' — repair cost more than rent. Owner needs to pay this, or we take it from next month rent':''),true)
+      +line('owners payout AMOUNT — December 2026',money(p.net)+(p.net<0?' — repair cost more than rent. Owner needs to pay this, or we take it from next month rent':''),true)
       +'<div class="payline check"><span>\u2713 CHECK: amount due counted for owner '+money(p.collected)+' = property management fee deducted '+money(p.pmFee)+' + other deductions (repairs and HOA only) '+money(p.otherDeductions)+' + owners payout amount '+money(p.net)+(p.overpaid?' \u2022 Cash received '+money(p.cashCollected)+' = amount due '+money(p.collected)+' + overpaid extra held separate '+money(p.overpaid):'')+'</span><b>'+(p.collected==p.pmFee+p.otherDeductions+p.net&&p.cashCollected==p.collected+p.overpaid?'\u2713 Adds up':'\u2717 Does not add up')+'</b></div>';
   }
-  h+=line('Owners payout',p.status)
+  h+=line('owners payout',p.status)
     +line('Reason',p.shortReason)
     +line('When owner will get money',p.payoutDate)
     +line('How owner will get money',p.method)
@@ -840,7 +840,7 @@ function payoutLinesHtml(p){
 }
 function housePayoutHtml(r){
   const p=payoutFor(r);
-  let h='<h3>\uD83D\uDCB5 OWNERS PAYOUT — DECEMBER 2026</h3>';
+  let h='<h3>\uD83D\uDCB5 owners payout — DECEMBER 2026</h3>';
   if(!p.collected){
     h+='<p class="note"><b>Rent not received yet.</b> Owner will be paid after tenant pays rent and money clears in bank.<br><b>Reason:</b> '+p.shortReason+'</p>';
   } else {
@@ -857,7 +857,7 @@ function housePayoutHtml(r){
 function ownerPayoutHtml(owner){
   const op=ownerPayout(owner), t=op.totals;
   const line=(label,val,total)=>'<div class="payline'+(total?' total':'')+'"><span>'+label+'</span><b>'+val+'</b></div>';
-  let h='<h3>\uD83D\uDCB5 OWNERS PAYOUT — DECEMBER 2026</h3>'
+  let h='<h3>\uD83D\uDCB5 owners payout — DECEMBER 2026</h3>'
     +'<p class="small">Tenant pays property management \u2192 property management deducts applicable fee per house \u2192 other deductions are repairs and HOA only \u2192 balance goes to '+owner+' by '+op.method.toLowerCase()+'. '+op.statement+'</p>'
     +'<div class="paylines">';
   if(!t.collected){
@@ -870,7 +870,7 @@ function ownerPayoutHtml(owner){
       +line('Property management fee deducted (applicable fee per house)',money(t.pmFee))
       +(t.repairs+t.major?line('Other deductions — repairs paid for owner',deductMoney(t.repairs+t.major)):'')
       +(t.hoa?line('Other deductions — homeowners association (HOA) fee paid for owner',deductMoney(t.hoa)):'')
-      +line('OWNERS PAYOUT AMOUNT — December 2026',money(t.net),true)
+      +line('owners payout AMOUNT — December 2026',money(t.net),true)
       +'<div class="payline check"><span>\u2713 CHECK: amount due counted for owner '+money(t.collected)+' = property management fee deducted '+money(t.pmFee)+' + other deductions (repairs and HOA only) '+money(t.otherDeductions)+' + owners payout amount '+money(t.net)+(t.overpaid?' \u2022 Cash received '+money(t.cashCollected)+' = amount due '+money(t.collected)+' + overpaid extra held separate '+money(t.overpaid):'')+'</span><b>'+(t.collected==t.pmFee+t.otherDeductions+t.net&&t.cashCollected==t.collected+t.overpaid?'\u2713 Adds up':'\u2717 Does not add up')+'</b></div>';
   }
   h+=(t.counts['Paid']?line('Paid — money already sent to owner ('+t.counts['Paid']+' houses)',money(op.transferred)):'')
@@ -971,7 +971,7 @@ function ownerBlockHtml(owner,currentId){
     <div class="kv"><b>Owner phone</b>${info.phone}</div>
     <div class="kv"><b>Owner address</b>${info.address}</div>
     <div class="kv"><b>Houses owned by this owner</b>${st.houses.length} houses • ${st.occ.length} with tenant${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' empty':''}</div>
-    <div class="kv"><b>Rent / owners payout amount — December 2026</b>${money(st.rentMo)}/mo rent • Received ${money(st.coll)} • Owners payout amount ${money(st.payout)}${st.late?' • '+st.late+' late ('+money(st.overdue)+' still to pay)':''}${st.overpaid?' • Overpaid extra held separate '+money(st.overpaid)+' ('+st.overpaidHouses+' tenant'+(st.overpaidHouses==1?'':'s')+', credit/refund — not owner money yet)':''}<br><span class="small">Paid ${st.counts['Paid']} houses • Waiting ${st.counts['Waiting']} houses • Yet to Pay ${st.counts['Yet to Pay']} houses • ${st.method}</span></div>
+    <div class="kv"><b>Rent / owners payout amount — December 2026</b>${money(st.rentMo)}/mo rent • Received ${money(st.coll)} • owners payout amount ${money(st.payout)}${st.late?' • '+st.late+' late ('+money(st.overdue)+' still to pay)':''}${st.overpaid?' • Overpaid extra held separate '+money(st.overpaid)+' ('+st.overpaidHouses+' tenant'+(st.overpaidHouses==1?'':'s')+', credit/refund — not owner money yet)':''}<br><span class="small">Paid ${st.counts['Paid']} houses • Waiting ${st.counts['Waiting']} houses • Yet to Pay ${st.counts['Yet to Pay']} houses • ${st.method}</span></div>
     <div class="kv"><b>Total security deposits kept safe in trust — updated received total</b>${money(st.deposit)}<br><span class="small">Before today ${money(st.baseDeposit)}${st.depositReceivedToday?' + received today '+money(st.depositReceivedToday):''} • ${st.deposit2} tenants paid 2 months because credit score was low • ${st.deposit1} paid 1 month${st.depositInProgress?' • In Progress '+money(st.depositInProgress)+' transferred, not yet received — not added until received':''} • Separate — not part of owners payout</span></div>
    </div>
    ${currentId?housePayoutHtml(rows.find(x=>x.id==currentId)):''}
@@ -998,7 +998,7 @@ function showOwnerProfile(owner){
     <div class="kv"><b>Owner phone</b>${info.phone}</div>
     <div class="kv"><b>Owner address</b>${info.address}</div>
     <div class="kv"><b>Houses owned by this owner</b>${st.houses.length} houses • ${st.occ.length} with tenant${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' empty':''}</div>
-    <div class="kv"><b>Rent / owners payout amount — December 2026</b>${money(st.rentMo)}/mo rent • Received in December 2026 ${money(st.coll)} • Owners payout amount ${money(st.payout)}${st.late?' • '+st.late+' late ('+money(st.overdue)+' still to pay)':''}${st.overpaid?' • Overpaid extra held separate '+money(st.overpaid)+' ('+st.overpaidHouses+' tenant'+(st.overpaidHouses==1?'':'s')+', credit/refund — not owner money yet)':''}<br><span class="small">Paid ${st.counts['Paid']} houses • Waiting ${st.counts['Waiting']} houses • Yet to Pay ${st.counts['Yet to Pay']} houses</span></div>
+    <div class="kv"><b>Rent / owners payout amount — December 2026</b>${money(st.rentMo)}/mo rent • Received in December 2026 ${money(st.coll)} • owners payout amount ${money(st.payout)}${st.late?' • '+st.late+' late ('+money(st.overdue)+' still to pay)':''}${st.overpaid?' • Overpaid extra held separate '+money(st.overpaid)+' ('+st.overpaidHouses+' tenant'+(st.overpaidHouses==1?'':'s')+', credit/refund — not owner money yet)':''}<br><span class="small">Paid ${st.counts['Paid']} houses • Waiting ${st.counts['Waiting']} houses • Yet to Pay ${st.counts['Yet to Pay']} houses</span></div>
     <div class="kv"><b>Total security deposits kept safe in trust — updated received total</b>${money(st.deposit)}<br><span class="small">Before today ${money(st.baseDeposit)}${st.depositReceivedToday?' + received today '+money(st.depositReceivedToday):''} • ${st.deposit2} tenants paid 2 months because credit score was low • ${st.deposit1} paid 1 month${st.depositInProgress?' • In Progress '+money(st.depositInProgress)+' transferred, not yet received — not added until received':''} • Separate — not part of owners payout</span></div>
    </div>
    ${ownerPayoutHtml(owner)}
@@ -1024,8 +1024,8 @@ function run(type,btn){
  if(type=='maintenance') steps=[`1. ${who} texts: "Water leaking under kitchen sink" + photo`,`2. Reply sent in about 2 minutes: "Sorry. Is water still flowing? Can you turn off valve under sink?"`,`3. Ticket created: ${fullAddr(r)} • Priority: Urgent • Lease check: owner pays plumbing`,`4. Property management sees ticket and clicks APPROVE`,`5. Plumber texted with address, ${vacant?'property management':('tenant phone '+r.phone)}, photo. Plumber confirms today 4 PM.`,`6. ${vacant?'Property management':'Tenant'} updated. Job done \u2192 photo proof \u2192 ${vacant?'property management':'tenant'} confirms fixed \u2192 owner ${r.owner} notified.`];
  if(type=='rent') steps=vacant?[`House: ${fullAddr(r)} — VACANT`,`No tenant, no rent reminder. Listing $${r.rent.toLocaleString()}/month.`,`1. New people asking about this house are answered instead`,`2. Owner ${r.owner} gets a weekly update — how many days the house is empty and rent not received yet`]:[`House: ${fullAddr(r)}`,`Tenant: ${r.tenant} • Rent: $${r.rent.toLocaleString()} • Status: ${rentStatusLabel(r)}${partPaidText(r)?' • '+partPaidText(r):''}${overpaidText(r)?' • '+overpaidText(r):''}`,`1. Reminder 3 days before due date with payment link`,`2. Due date reminder if unpaid`,`3. Late notice follows lease rule only — no fee is added beyond the lease`,`4. Property management approves the next message`,`5. Owner notified only if serious delay`];
  if(type=='leasing') steps=[`New person asks about ${fullAddr(r)} at 9:40 PM`,`1. Instant reply sent — asks move date, income, pets, occupants`,`2. Sends the application form ($50 application fee)`,`3. Schedules a house visit so the person can see the house`,`4. Application received and checked \u2192 waiting for approval, property management says yes or no`,`5. If approved, next steps are sent. If not, a polite no is sent`];
- if(type=='owner'){const p=payoutFor(r);steps=[`Owners payout amount + owner report for ${r.owner} — December 2026`,`House: ${fullAddr(r)}`,`Tenant paid property management: ${money(p.cashCollected)}${p.overpaid?' (Overpaid: '+money(p.collected)+' due counted for owner, '+money(p.overpaid)+' extra held separate as credit/refund — not owner money yet)':''} (rent tenant should pay in December 2026: ${money(p.expected||p.listing)})`,`Property management fee deducted: ${money(p.pmFee)} • Other deductions (repairs and HOA only): ${money(p.otherDeductions)} (${payoutDeductionText(p)})`,`OWNERS PAYOUT AMOUNT: ${money(p.net)} • Owners payout: ${p.status} • When owner will get money: ${p.payoutDate} • How: ${p.method}`,`Owner report: ${p.statement} Security deposit ${money(p.deposit)} kept safe in trust separately — not part of owners payout.`,`Owner report is made at month end. Property management checks it before sending.`];}
- const titles={maintenance:'🔧 Maintenance demo',rent:'💵 Rent reminder demo',leasing:'📣 New person asking about a house',owner:'📄 Owners payout report demo'};
+ if(type=='owner'){const p=payoutFor(r);steps=[`owners payout amount + owner report for ${r.owner} — December 2026`,`House: ${fullAddr(r)}`,`Tenant paid property management: ${money(p.cashCollected)}${p.overpaid?' (Overpaid: '+money(p.collected)+' due counted for owner, '+money(p.overpaid)+' extra held separate as credit/refund — not owner money yet)':''} (rent tenant should pay in December 2026: ${money(p.expected||p.listing)})`,`Property management fee deducted: ${money(p.pmFee)} • Other deductions (repairs and HOA only): ${money(p.otherDeductions)} (${payoutDeductionText(p)})`,`owners payout AMOUNT: ${money(p.net)} • owners payout: ${p.status} • When owner will get money: ${p.payoutDate} • How: ${p.method}`,`Owner report: ${p.statement} Security deposit ${money(p.deposit)} kept safe in trust separately — not part of owners payout.`,`Owner report is made at month end. Property management checks it before sending.`];}
+ const titles={maintenance:'🔧 Maintenance demo',rent:'💵 Rent reminder demo',leasing:'📣 New person asking about a house',owner:'📄 owners payout report demo'};
  const text=titles[type]+' — '+r.tenant+', '+fullAddr(r)+'\n\n'+steps.join('\n\n')+'\n\n✅ Property management approval is needed before sending.';
  const log=document.getElementById('log'); if(log)log.textContent=text;
  // Show result directly under the tapped button
@@ -1371,7 +1371,7 @@ function dashSearch(openFirst){
     +(dashOwners.length?' • '+dashOwners.length+' owner'+(dashOwners.length==1?'':'s'):'')
     +(dashHits.length>12?' — showing first 12 properties':'')+'. Sorted by tenant name A-Z (owners first, A-Z). Tap a result to open its details.</p>';
   h+=dashOwners.map(owner=>{const o=ownerInfo(owner),st=ownerStats(owner);
-    return '<button type="button" class="tile-item" onclick="openDashOwner(\''+owner.replace(/'/g,"\\'")+'\')"><b>🏠 Owner: '+owner+'</b><small>'+o.contact+' • '+o.phone+' • '+o.address+'<br>'+st.houses.length+' houses • '+money(st.rentMo)+'/mo rent • Owners payout amount December 2026 '+money(st.payout)+' &nbsp;→ View owner and houses owned by this owner</small></button>';}).join('');
+    return '<button type="button" class="tile-item" onclick="openDashOwner(\''+owner.replace(/'/g,"\\'")+'\')"><b>🏠 Owner: '+owner+'</b><small>'+o.contact+' • '+o.phone+' • '+o.address+'<br>'+st.houses.length+' houses • '+money(st.rentMo)+'/mo rent • owners payout amount December 2026 '+money(st.payout)+' &nbsp;→ View owner and houses owned by this owner</small></button>';}).join('');
   h+=preHits.map(x=>'<button type="button" class="tile-item" onclick="showApplicant('+x.i+')"><b>👥 Applicant: '+(x.i+1)+'. '+x.p.name+' — '+x.p.rec+'</b><small>'+fullAddr(x.p.house)+' • Rent '+money(x.p.house.rent)+'/mo • Credit '+x.p.credit+'<br>'+x.p.missing+' &nbsp;→ View checking details</small></button>').join('');
   h+=dashHits.slice(0,12).map(r=>{
     const hitTickets=tickets(r).filter(t=>terms.some(term=>matches((t.no+' '+t.issue).toLowerCase(),term)));
@@ -1412,7 +1412,7 @@ function bigSearch(){
     .filter(owner=>{const o=ownerInfo(owner);
       return (owner+' '+o.contact+' '+o.phone+' '+o.address).toLowerCase().includes(q);}).sort();
   let h=owners.map(owner=>{const o=ownerInfo(owner),st=ownerStats(owner);
-    return `<button class="result" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')">🏠 <b>Owner: ${owner}</b> — ${o.contact} • ${o.phone} • ${o.address}<br>${st.houses.length} houses • ${money(st.rentMo)}/mo rent • Owners payout amount December 2026 ${money(st.payout)} &nbsp;→ View owner and houses owned by this owner</button>`;}).join('');
+    return `<button class="result" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')">🏠 <b>Owner: ${owner}</b> — ${o.contact} • ${o.phone} • ${o.address}<br>${st.houses.length} houses • ${money(st.rentMo)}/mo rent • owners payout amount December 2026 ${money(st.payout)} &nbsp;→ View owner and houses owned by this owner</button>`;}).join('');
   h+=hits.slice(0,12).map(r=>`<button class="result" onclick="showProfile(${r.id})">${r.status=='Vacant'?'🏠':'👤'} <b>${r.tenant}</b> — ${fullAddr(r)} • ${r.phone} • ${money(r.rent)}/mo • ${rentStatusLabel(r)}${partPaidText(r)?' • '+partPaidText(r):''}${overpaidText(r)?' • '+overpaidText(r):''}<br>${specs(r)}<br>Owner: ${r.owner} (${ownerInfo(r.owner).contact}, ${ownerInfo(r.owner).phone})</button>`).join('');
   if(hits.length>12)h+='<p class="small">Showing 12 of '+hits.length+' houses. Tap the owner above to see all houses owned by this owner.</p>';
   box.innerHTML=h||'<p>No match. Try a tenant first name (James), an owner name (Lake Norman), or a street name.</p>';
@@ -1512,13 +1512,13 @@ function howRentEnteredHtml(withHeading){
     +'It updates <b>straight away</b> — there is no second approval click.<br>'
     +'<b>Part payment:</b> tenant pays less than the total still to pay → status becomes <b>Part Paid</b> and the <b>balance still to pay stays tracked</b> in the late list, the tenant profile, rent totals and owners payout until tenant pays it.<br>'
     +'<b>Full payment:</b> tenant pays the full amount still to pay → status becomes <b>Paid</b>, balance becomes $0, and the tenant <b>leaves the late / still-to-pay list straight away</b>.<br>'
-    +'<b>Overpaid:</b> tenant pays <b>more</b> than the total still to pay → status becomes <b>Overpaid</b>, balance becomes $0, tenant leaves the late list, and the <b>extra money is tracked separate</b> as credit for next month or refund to tenant. Owners payout is worked out only on the amount that was due — the extra is <b>not owner money yet</b>.</p>'
+    +'<b>Overpaid:</b> tenant pays <b>more</b> than the total still to pay → status becomes <b>Overpaid</b>, balance becomes $0, tenant leaves the late list, and the <b>extra money is tracked separate</b> as credit for next month or refund to tenant. owners payout is worked out only on the amount that was due — the extra is <b>not owner money yet</b>.</p>'
     +'<div class="scen">'
     +'<div><b>1. Tenant pays online</b><br>Tenant pays by bank, card or payment link. The system <b>auto-marks the rent Paid</b> (or Part Paid if only part came in) and sends a receipt. No staff entry is needed.</div>'
     +'<div><b>2. Cash / cheque — Mark Paid</b><br>Tenant pays cash or cheque at the office. Staff selects the tenant below, enters the <b>amount actually received</b> and the date, and clicks <b>Mark Paid</b>. Receipt is sent to the tenant.</div>'
     +'<div><b>3. Part payment example</b><br>Total still to pay is <b>$1,950</b>. Tenant pays only <b>$1,800</b> today → enter 1800 and click Mark Paid. Status: <b>Part Paid — $1,800 received, $150 still to pay</b>. Tenant stays in the late list with the $150 balance. When tenant pays the remaining $150, enter 150 and click Mark Paid again → <b>Paid</b>, and tenant leaves the late list.</div>'
     +'<div><b>4. Overpaid example</b><br>Total still to pay is <b>$1,950</b>. Tenant pays <b>$2,000</b> by mistake → enter 2000 and click Mark Paid. Status: <b>Overpaid — $2,000 received, $1,950 due, $50 extra</b>. Tenant leaves the late list. The $50 extra is kept as <b>credit for next month</b> (next rent due is reduced by $50) or <b>refunded to the tenant</b> — choose below. Owner payout is worked out only on the $1,950 due; the $50 extra is shown separate and is not owner money yet.</div>'
-    +'<div><b>5. Owner gets money</b><br>Owners payout is worked out from money <b>actually received</b>: received − property management fee deducted (applicable fee per house) − other deductions (repairs and HOA only) = <b>owners payout amount</b>. For a part payment, only the received part goes to the owner now; the balance goes after tenant pays it. For an overpayment, only the amount due goes toward owners payout; the extra stays separate as tenant credit/refund.</div>'
+    +'<div><b>5. Owner gets money</b><br>owners payout is worked out from money <b>actually received</b>: received − property management fee deducted (applicable fee per house) − other deductions (repairs and HOA only) = <b>owners payout amount</b>. For a part payment, only the received part goes to the owner now; the balance goes after tenant pays it. For an overpayment, only the amount due goes toward owners payout; the extra stays separate as tenant credit/refund.</div>'
     +'</div>';
   if(markPaidMsg)h+='<p class="note">'+markPaidMsg+'</p>';
   if(unpaid.length){
@@ -1546,7 +1546,7 @@ function howRentEnteredHtml(withHeading){
     const overTotal=over.reduce((a,r)=>a+decPayment(r).overpaid,0);
     h+='<h4>🟣 Overpaid — extra money tracked ('+over.length+' tenant'+(over.length==1?'':'s')+' • '+money(overTotal)+' extra held separate) — sorted by paid date, then tenant name A-Z</h4>'
       +over.map((r,i)=>'<div class="payhouse nopayserial"><h5>'+(i+1)+'. '+r.tenant+' — '+fullAddr(r)+'</h5>'
-        +'<p class="small" style="font-size:14px"><b>'+overpaidText(r)+'.</b><br>Owner: '+r.owner+' • Owners payout counted only on the amount due.</p>'
+        +'<p class="small" style="font-size:14px"><b>'+overpaidText(r)+'.</b><br>Owner: '+r.owner+' • owners payout counted only on the amount due.</p>'
         +overpaidChoiceButtons(r,'tile')
         +' <button type="button" class="alt" onclick="showProfile('+r.id+')">View tenant →</button></div>').join('');
   }
@@ -1619,7 +1619,7 @@ function submitMarkPaid(){
        +'The '+money(overpaidTotal)+' extra is tracked separate as credit for next month (next rent due '+money(Math.max(0,r.rent-overpaidTotal))+') or refund to tenant — choose in the Overpaid list below. It is not owner money yet.'
       :'<b>Paid in full — '+money(total)+' received, balance $0.</b> '
        +r.tenant+' is removed from the late / still-to-pay list. Late tenants now: <b>'+lateNow+'</b>.')
-    +'<br>Owners payout for '+r.owner+': <b>'+money(p.net)+'</b> (worked out only on the '+money(p.collected)+' due'+(overpaidTotal?'; '+money(overpaidTotal)+' extra shown separate, not counted':'')+') • Owners payout: <b>'+p.status+'</b> • When owner will get money: '+p.payoutDate+' • How: '+p.method
+    +'<br>owners payout for '+r.owner+': <b>'+money(p.net)+'</b> (worked out only on the '+money(p.collected)+' due'+(overpaidTotal?'; '+money(overpaidTotal)+' extra shown separate, not counted':'')+') • owners payout: <b>'+p.status+'</b> • When owner will get money: '+p.payoutDate+' • How: '+p.method
     +'. Rent totals and counts above are updated.'
     +'<br><button type="button" class="alt" onclick="showTile(\'late\',this)">See late list ('+lateNow+' tenants) →</button> '
     +(overpaidTotal?'<button type="button" class="alt" onclick="showTile(\'overpaid\',this)">See Overpaid list →</button> ':'')
@@ -1631,7 +1631,7 @@ function submitMarkPaid(){
 // YES or NO for each case. Nothing is sent or paid until they decide.
 const YESNO_TYPES=[
  ['bigRepair','Big repair over limit','🔧'],
- ['ownerMoney','Owners payout waiting approval','💵'],
+ ['ownerMoney','owners payout waiting approval','💵'],
  ['application','Pre-screening','📝'],
  ['renewalPrice','Lease renewal price','🏠'],
  ['lateFee','Late fee — remove or not','⏰'],
@@ -1656,14 +1656,14 @@ function approvalCases(){
       yes:'Bill will be paid and shown in owners payout.',
       no:'Bill will not be paid yet. Property management will check the bill with the vendor first.'});
   });
-  // 2. Owners payout waiting approval — money to be sent Dec 15, 2026, one case per owner
+  // 2. owners payout waiting approval — money to be sent Dec 15, 2026, one case per owner
   const payAll=rows.map(payoutFor);
   [...new Set(rows.map(r=>r.owner))].sort().forEach(owner=>{
     const list=payAll.filter(p=>p.owner==owner&&p.waitKind=='sending'&&p.payoutDate.indexOf('Dec 15')>=0);
     if(!list.length)return;
     const amt=list.reduce((a,p)=>a+p.net,0);
     add({id:'owner-'+owner.replace(/[^a-z0-9]+/gi,'-'),type:'ownerMoney',
-      title:'Owners Payout — '+owner,
+      title:'owners payout — '+owner,
       who:list.length+' house'+(list.length==1?'':'s')+' • How: '+payoutMethod(owner),
       amount:money(amt),date:'To be sent Dec 15, 2026',
       reason:'Rent was received from tenants. Property management fee and other deductions (repairs and HOA only) are taken out. Property management must check and say yes or no before money is sent to the owner.',
@@ -1913,12 +1913,11 @@ function renderDashboard(){
  h+=card('Daily Alerts','Today — top priorities','Need decision \u2022 Need reply \u2022 Need action \u2022 Unowned leads');
  h+=card('How data comes / sync','How it works','Instant updates \u2022 sync every 5 minutes \u2022 daily payout \u2022 manual upload');
  h+=card('ShowMojo — house tours','8 tours today','6 vacant houses \u2022 one-time code sent \u2022 tour done / applied or not');
- h+=card('ALL OWNERS',sc(owners)+' owners','16 owners — tap to see houses each owner holds');
- const mi=moveIns(), mo=moveOuts();
- h+='</div>'; h+='</div><h3 id="sec-payouts">OWNERS PAYOUT — DECEMBER 2026</h3>'
+  const mi=moveIns(), mo=moveOuts();
+ h+='</div>'; h+='</div><h3 id="sec-payouts">owners payout — DECEMBER 2026</h3>'
   +'<div class="cards">'; h+=card('Property management fee deducted',scm(payTot.pmFee),'Applicable fee per house deducted');
  h+=card('Other deductions',scm(payTot.otherDeductions),'Repairs and HOA only');
- h+=card('Owners payout amount — December 2026',scm(payout),'Received \u2212 property management fee deducted \u2212 other deductions');
+ h+=card('owners payout amount — December 2026',scm(payout),'Received \u2212 property management fee deducted \u2212 other deductions');
  h+=card('Owners already paid',sc(payTot.counts['Paid'])+' houses',scm(payTot.amounts['Paid'])+' sent to owners on Dec 10, 2026');
  h+=card('Waiting to send to owners',sc(payTot.counts['Waiting'])+' houses',scm(payTot.amounts['Waiting'])+' \u2022 '+(payTot.waitCounts['sending']||0)+' will be sent Dec 15 / cheque by mail \u2022 '+((payTot.waitCounts['approval']||0)+(payTot.waitCounts['bounced']||0)+(payTot.waitCounts['court']||0)+(payTot.waitCounts['bank']||0))+' waiting property management approval / cheque bounced / court / bank details missing \u2022 '+(payTot.waitCounts['empty']||0)+' empty houses');
  h+=card('Yet to pay owners',sc(payTot.counts['Yet to Pay'])+' houses','Tenant has not paid rent yet — owners payout will be sent after rent comes and clears in bank • plus '+(payTot.waitCounts['bounced']||0)+' bounced-cheque and '+(payTot.waitCounts['court']||0)+' court late houses in Waiting = '+sc(lateTenants.length)+' late tenants in total');
@@ -1930,6 +1929,7 @@ function renderDashboard(){
  h+=card('Tenant full details search','Search','Search tenant, owner, or address for full history');
  h+=card('Try demo — what property management does','Demo','Maintenance, rent, new tenants, owner reports');
  h+=card('All 313 households list','313 houses','Search and filter every household');
+h+=card('ALL OWNERS',sc(owners)+' owners','16 owners — tap to see houses each owner holds');
  h+='</div>';
  document.getElementById('dashboard').innerHTML=h;
  updateYesNoTop();
@@ -2028,12 +2028,12 @@ function showTile(kind,el){
     :`<div><span>${c[0]}</span><b>${c[1]}</b>${c[2]||''}</div>`).join('')+'</div>';
   const ownerCards=()=>ownerNames.map(owner=>{
       const st=ownerStats(owner);
-      return `<button type="button" class="tile-item" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')"><b>${owner}</b> — ${st.houses.length} house${st.houses.length==1?'':'s'} • Owners payout amount December 2026 ${money(st.payout)}<small>${ownerInfo(owner).contact} • ${ownerInfo(owner).phone} • ${ownerInfo(owner).address}<br>${st.occ.length} with tenant${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' empty':''} • Rent ${money(st.rentMo)}/mo • Amount due received in December 2026 ${money(st.coll)}${st.overpaid?' • Overpaid extra held separate '+money(st.overpaid):''}${st.late?' • '+st.late+' late':''} • Paid ${st.counts['Paid']} houses • Waiting ${st.counts['Waiting']} houses • Yet to Pay ${st.counts['Yet to Pay']} houses • Total security deposits kept safe in trust ${money(st.deposit)} &nbsp;→ View owner and houses owned by this owner</small></button>`;
+      return `<button type="button" class="tile-item" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')"><b>${owner}</b> — ${st.houses.length} house${st.houses.length==1?'':'s'} • owners payout amount December 2026 ${money(st.payout)}<small>${ownerInfo(owner).contact} • ${ownerInfo(owner).phone} • ${ownerInfo(owner).address}<br>${st.occ.length} with tenant${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' empty':''} • Rent ${money(st.rentMo)}/mo • Amount due received in December 2026 ${money(st.coll)}${st.overpaid?' • Overpaid extra held separate '+money(st.overpaid):''}${st.late?' • '+st.late+' late':''} • Paid ${st.counts['Paid']} houses • Waiting ${st.counts['Waiting']} houses • Yet to Pay ${st.counts['Yet to Pay']} houses • Total security deposits kept safe in trust ${money(st.deposit)} &nbsp;→ View owner and houses owned by this owner</small></button>`;
     }).join('');
   const payoutOwnerCards=()=>ownerNames.slice()
     .sort((a,b)=>(ownerStats(b).payout-ownerStats(a).payout)||a.localeCompare(b))
     .map(owner=>{const st=ownerStats(owner);
-      return `<button type="button" class="tile-item" onclick="showTile('payoutOwner:${owner.replace(/'/g,"\\'")}',this)"><b>${owner}</b> — Owners payout amount ${money(st.payout)} • ${st.houses.length} houses<small>Amount due received in December 2026 ${money(st.coll)}${st.overpaid?' • Overpaid extra held separate '+money(st.overpaid)+' (not counted)':''} − property management fee deducted ${money(st.pmFee)} − other deductions (repairs and HOA only) ${money(st.otherDeductions)}<br>Paid ${st.counts['Paid']} houses (${money(st.amounts['Paid'])}) • Waiting ${st.counts['Waiting']} houses (${money(st.amounts['Waiting'])}) • Yet to Pay ${st.counts['Yet to Pay']} houses • ${st.method} &nbsp;→ View full owners payout details</small></button>`;}).join('');
+      return `<button type="button" class="tile-item" onclick="showTile('payoutOwner:${owner.replace(/'/g,"\\'")}',this)"><b>${owner}</b> — owners payout amount ${money(st.payout)} • ${st.houses.length} houses<small>Amount due received in December 2026 ${money(st.coll)}${st.overpaid?' • Overpaid extra held separate '+money(st.overpaid)+' (not counted)':''} − property management fee deducted ${money(st.pmFee)} − other deductions (repairs and HOA only) ${money(st.otherDeductions)}<br>Paid ${st.counts['Paid']} houses (${money(st.amounts['Paid'])}) • Waiting ${st.counts['Waiting']} houses (${money(st.amounts['Waiting'])}) • Yet to Pay ${st.counts['Yet to Pay']} houses • ${st.method} &nbsp;→ View full owners payout details</small></button>`;}).join('');
   const payoutStatusSum=()=>sum(PAYOUT_STATUSES.map(st=>[st,payTot.counts[st]+' houses',money(payTot.amounts[st])+' owners payout amount — '+(st=='Paid'?'already sent to owner':st=='Waiting'?'will be sent, or waiting for owner OK / court / empty house':'tenant has not paid rent yet'),'payout:'+st]));
   const payoutHouseItem=p=>item(p.r.id,`<b>${fullAddr(p.r)}</b> &nbsp;${payoutBadge(p.status)}`,
       'Tenant: '+p.r.tenant+' • Owner: '+p.owner+' • '+payoutLine(p)+' • Owner report: '+p.statement)
@@ -2073,7 +2073,7 @@ function showTile(kind,el){
   } else if(kind=='overpaid'){
     title='🟣 Overpaid — extra money tracked ('+overpaidList.length+' tenants • '+money(overpaidTotal)+' extra)';
     sub='Tenant paid more than the amount due. Balance is $0 and tenant is out of the late list. Extra is held separate as credit for next month or refund to tenant — owners payout is worked out only on the amount due, extra is not owner money yet. Sorted by paid date first, then tenant name A-Z.';
-    body=sum([['Overpaid extra held separate',money(overpaidTotal),overpaidList.length+' tenant(s)','overpaid'],['Cash received',money(collected),'Rent '+money(rentCollected)+' + late fees '+money(lateFeesCollected)+' + overpaid extra '+money(overpaidTotal),'collected'],['Still to pay',money(overdue),late.length+' late tenants','late'],['Owners payout amount',money(payoutTotal),'Extra not counted','payout']])
+    body=sum([['Overpaid extra held separate',money(overpaidTotal),overpaidList.length+' tenant(s)','overpaid'],['Cash received',money(collected),'Rent '+money(rentCollected)+' + late fees '+money(lateFeesCollected)+' + overpaid extra '+money(overpaidTotal),'collected'],['Still to pay',money(overdue),late.length+' late tenants','late'],['owners payout amount',money(payoutTotal),'Extra not counted','payout']])
       +(markPaidMsg?'<p class="note">'+markPaidMsg+'</p>':'')
       +(overpaidList.length?overpaidList.map((x,i)=>'<div class="payhouse nopayserial"><h5>'+(i+1)+'. '+x.r.tenant+' — '+fullAddr(x.r)+'</h5>'
           +'<p class="small" style="font-size:14px"><b>'+overpaidText(x.r)+'.</b><br>Received '+fmtD(x.dec.paid)+' • '+x.dec.kind+' • Owner: '+x.r.owner+'</p>'
@@ -2309,8 +2309,8 @@ function showTile(kind,el){
       +(kind!='moveOuts'?'<h4>\uD83D\uDD11 New tenants joining ('+mi.length+') — sorted by joining date, soonest first</h4>'+mi.map(m=>moveInItemHtml(m,item)).join(''):'')
       +(kind!='moveIns'?'<h4>\uD83D\uDCE6 Tenants moving out ('+mo.length+') — sorted by last day in house, soonest first</h4>'+mo.map(m=>moveOutItemHtml(m,item)).join(''):'');
   } else if(kind=='owners'){
-    title='🏠 ALL OWNERS — houses each owner holds'; sub='16 owners, sorted by owner name A-Z — tap to see houses each owner holds. Tap an owner for contact details and every house that owner holds. Owners Payout money, date, paid and yet to pay are in the separate OWNERS PAYOUT tile.';
-    body=sum([['ALL OWNERS',ownerNames.length+' owners','16 owners — tap to see houses each owner holds','owners'],['Total houses',rows.length,occupied.length+' with tenant • '+vacant.length+' empty','totalHouses'],['Owners payout amount — December 2026',money(payoutTotal),'Property Management to Owner','payout']])
+    title='🏠 ALL OWNERS — houses each owner holds'; sub='16 owners, sorted by owner name A-Z — tap to see houses each owner holds. Tap an owner for contact details and every house that owner holds. owners payout money, date, paid and yet to pay are in the separate owners payout tile.';
+    body=sum([['ALL OWNERS',ownerNames.length+' owners','16 owners — tap to see houses each owner holds','owners'],['Total houses',rows.length,occupied.length+' with tenant • '+vacant.length+' empty','totalHouses'],['owners payout amount — December 2026',money(payoutTotal),'Property Management to Owner','payout']])
       +ownerCards();
   } else if(kind=='deposits'){
     const nd=newDepositsToday();
@@ -2337,37 +2337,37 @@ function showTile(kind,el){
         return `<button type="button" class="tile-item" onclick="showOwnerProfile('${owner.replace(/'/g,"\'")}')"><b>${owner}</b> — ${money(st.deposit)} updated received total<small>Before today ${money(st.baseDeposit)}${st.depositReceivedToday?' + received today '+money(st.depositReceivedToday):''}${st.depositInProgress?' • In Progress '+money(st.depositInProgress)+' not added until received':''} • ${st.deposit2} tenants paid 2 months • ${st.deposit1} paid 1 month &nbsp;→ View owner</small></button>`;}).join('');
   } else if(kind.indexOf('payoutOwner:')==0){
     const owner=kind.slice(12), op=ownerPayout(owner), t=op.totals;
-    title='💵 Owners payout amount — '+owner+': '+money(t.net);
+    title='💵 owners payout amount — '+owner+': '+money(t.net);
     sub='Property Management to Owner, December 2026. How owner will get money: '+op.method+'. '+op.statement+' House-by-house details below are sorted by owners payout amount, high to low. Tap Paid / Waiting / Yet to Pay, or tap a house.';
     body=payoutStatusSum()+ownerPayoutHtml(owner)
       +`<button type="button" class="alt" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')">View owner contact and houses owned by this owner →</button>`;
   } else if(kind.indexOf('payout:')==0){
     const st=kind.slice(7), list=payAll.filter(p=>p.status==st);
-    title='\uD83D\uDCB5 Owners Payout — '+st+' ('+list.length+' houses \u2022 '+money(payTot.amounts[st])+' owners payout amount)';
+    title='\uD83D\uDCB5 owners payout — '+st+' ('+list.length+' houses \u2022 '+money(payTot.amounts[st])+' owners payout amount)';
     sub=(st=='Paid'?'Money already sent to owners on Dec 10, 2026, direct to owner bank account.'
       :st=='Waiting'?'Waiting means: money will be sent on Dec 15, 2026 or cheque sent by mail, or waiting for property management yes or no for big repair, or tenant cheque bounced — bank returned it, or tenant paying rent to court, or owner bank details missing, or house is empty. Tap a house to see the reason in easy words.'
-      :'Yet to Pay means tenant has not paid rent yet. Owners payout will be sent after tenant pays rent and money clears in bank. Use Mark Paid to record money actually received — it updates straight away: part payment stays Part Paid with the balance tracked, full payment removes the tenant from this list and owners payout is worked out.')
+      :'Yet to Pay means tenant has not paid rent yet. owners payout will be sent after tenant pays rent and money clears in bank. Use Mark Paid to record money actually received — it updates straight away: part payment stays Part Paid with the balance tracked, full payment removes the tenant from this list and owners payout is worked out.')
       +' Sorted by owners payout amount, high to low (same amount: tenant name A-Z).';
     body=payoutStatusSum()
       +(list.length?list.map(payoutHouseItem).join(''):'<p>No houses in this group.</p>');
   } else if(kind=='payout'){
     const courtR=rows.find(r=>r.id==COURT_ID);
-    title='\uD83D\uDCB5 OWNERS PAYOUT — DECEMBER 2026';
+    title='\uD83D\uDCB5 owners payout — DECEMBER 2026';
     sub='Tenant pays property management \u2192 property management deducts applicable fee per house \u2192 other deductions are repairs and HOA only \u2192 balance goes to the owner. Owners below are sorted by owners payout amount, high to low.';
     body=sum([['Amount due received from tenants — December 2026',money(payTot.collected),paid.length+' tenants paid money \u2022 rent '+money(rentCollected)+' + late fees '+money(lateFeesCollected)+(payTot.overpaid?' \u2022 cash received '+money(payTot.cashCollected)+' incl. '+money(payTot.overpaid)+' overpaid extra held separate':''),'collected'],
       ['Overpaid extra held separate',money(payTot.overpaid),payTot.overpaidHouses+' tenant(s) \u2022 credit/refund, not owner money yet','overpaid'],
       ['Property management fee deducted',money(payTot.pmFee),'Applicable fee per house deducted','payout'],
       ['Other deductions',money(payTot.otherDeductions),'Repairs and HOA only','payout'],
-      ['OWNERS PAYOUT AMOUNT — December 2026',money(payoutTotal),'Received \u2212 property management fee deducted \u2212 other deductions','payout'],
+      ['owners payout AMOUNT — December 2026',money(payoutTotal),'Received \u2212 property management fee deducted \u2212 other deductions','payout'],
       ['Security deposits kept safe in trust — updated received total',money(payTot.deposit),money(payTot.baseDeposit)+' before today + '+money(payTot.depositReceivedToday)+' received today \u2022 In Progress '+money(payTot.depositInProgress)+' not added until received \u2022 separate — not part of owners payout','deposits']])
       +payoutStatusSum()
       +'<h4>How rent is received — Mark Paid</h4><div class="scen">'
       +'<div><b>Tenant pays online</b><br>Bank / card / payment link \u2192 system auto-marks rent Paid and sends a receipt.</div>'
       +'<div><b>Cash / cheque — Mark Paid</b><br>Staff enters the amount actually received and date, clicks <b>Mark Paid</b>, and it updates straight away. Less than the total still to pay = <b>Part Paid</b>, balance stays tracked. Full amount = <b>Paid</b>, tenant leaves the late list. More = <b>Overpaid</b>, extra tracked as credit/refund, owners payout only on amount due.</div>'
       +'<div><b>Excel / AppFolio import</b><br>Payments come in and are matched to tenant + house. Anything not matched is shown to staff.</div>'
-      +'<div><b>Owner gets money</b><br>Owners payout is worked out from money actually received. Paid / Waiting / Yet to Pay, date, how owner gets money, and owner report update straight away.</div></div>'
+      +'<div><b>Owner gets money</b><br>owners payout is worked out from money actually received. Paid / Waiting / Yet to Pay, date, how owner gets money, and owner report update straight away.</div></div>'
       +'<h4>Cases between tenant, property management and owner</h4><div class="scen">'
-      +'<div><b>Tenant late / part payment</b><br>'+payTot.counts['Yet to Pay']+' houses Yet to Pay ('+money(payTot.amounts['Yet to Pay'])+' owners payout amount). Owners payout will be sent after rent comes and clears in bank. If tenant pays only part, only that part (after property management fee deducted) will be sent to owner.</div>'
+      +'<div><b>Tenant late / part payment</b><br>'+payTot.counts['Yet to Pay']+' houses Yet to Pay ('+money(payTot.amounts['Yet to Pay'])+' owners payout amount). owners payout will be sent after rent comes and clears in bank. If tenant pays only part, only that part (after property management fee deducted) will be sent to owner.</div>'
       +'<div><b>\u2696\uFE0F Court case — tenant paying rent to court</b><br>'+courtR.tenant+', '+fullAddr(courtR)+'. Tenant has not paid rent to property management. Tenant raised repair concerns and the case went to court. Tenant paid '+money(courtR.rent)+' rent to the court. Owner not paid yet — owners payout is Waiting. Court date: Jan 12, 2027. Next step: property management will take repair photos, repair records and rent records to court. Judge will decide when money goes to owner. Tap the tenant in the late rent list to open the full court case.</div>'
       +'<div><b>Tenant cheque bounced — bank returned it</b><br>'+payAll.filter(p=>p.bounced).length+' houses Waiting. Owner will be paid after tenant pays again — rent + $50 late fee (the total still to pay shown in the late list) — and money clears in bank.</div>'
       +'<div><b>Owner bank details missing</b><br>'+(payTot.waitCounts['bank']||0)+' houses Waiting. Rent received from tenant, but owner bank details are missing. Money is kept safe with property management and will be sent direct to owner bank account after owner gives bank details.</div>'
