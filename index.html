@@ -1,0 +1,960 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Property Automation Demo</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f4f6f8;color:#17202a}
+header{background:#0f3d2e;color:#fff;padding:22px} h1{margin:0;font-size:28px} .sub{opacity:.9;margin-top:6px}
+.wrap{max-width:1180px;margin:auto;padding:18px} .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card,.panel{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.07)} .big{font-size:28px;font-weight:800}
+button{background:#0f7a4d;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer} button.alt{background:#e8eef2;color:#17202a}
+input,select{padding:11px;border:1px solid #ccd;border-radius:10px;margin:4px;max-width:100%;box-sizing:border-box} select#house{display:block;width:100%;margin:4px 0 10px} #q{width:min(100%,420px)} button{max-width:100%} table{width:100%;border-collapse:collapse;background:#fff} th,td{padding:10px;border-bottom:1px solid #e5e8eb;text-align:left;font-size:14px}
+.badge{padding:3px 8px;border-radius:999px;background:#e8f5ee;font-weight:700} .Late{background:#fde8e8} .Maintenance{background:#fff3cd} .Vacant{background:#e8eef2}
+#log,.demolog{scroll-margin-top:16px;white-space:pre-wrap;background:#10231c;color:#dff5e8;border-radius:12px;padding:16px;min-height:150px;line-height:1.55}
+.demolog{background:#10231c;color:#dff5e8;border-radius:12px;padding:16px;margin-top:14px;line-height:1.55;border:3px solid #22c55e}
+.demolog b{color:#fff}
+@keyframes flash{0%{outline:6px solid #facc15}100%{outline:0}}
+.flash{animation:flash 1.2s ease-out}
+.note{background:#fff8db;border:1px solid #f0d36b;padding:12px;border-radius:12px}
+.searchbox{width:100%;box-sizing:border-box;font-size:20px;padding:16px;border:2px solid #0f7a4d}
+.result{display:block;width:100%;text-align:left;margin:6px 0;background:#eef6f1;color:#17202a}
+tr.clickable{cursor:pointer} tr.clickable:hover{background:#eef6f1}
+.profile{border:3px solid #0f7a4d} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.kv{background:#f4f6f8;border-radius:10px;padding:12px} .kv b{display:block;font-size:13px;color:#555}
+.toggle button{margin-right:6px}.toggle button.off{background:#e8eef2;color:#17202a}.alert{display:block;width:100%;text-align:left;margin:6px 0;background:#fff8db;color:#17202a;border:1px solid #f0d36b}.small{font-size:13px;color:#555}.dash h3{margin:18px 0 8px}
+.card.clickable{cursor:pointer;border:2px solid #b45309}.card.clickable:hover{background:#fff8db}
+.open{color:#b45309;font-weight:800}.closed{color:#0f7a4d;font-weight:800}.overdue{color:#b91c1c;font-weight:800}
+.maint{table-layout:fixed;width:100%}
+.maint th,.maint td{padding:8px 6px;font-size:13px;word-break:break-word;vertical-align:top}
+.maint .amt{background:#e8f5ee;font-weight:800;font-size:15px;white-space:nowrap}
+.maint .est{color:#b45309;font-weight:700;font-size:11px;display:block}
+@media(max-width:700px){
+ .households th:nth-child(5),.households td:nth-child(5),.households th:nth-child(8),.households td:nth-child(8){display:none} .households th,.households td{padding:8px 5px;font-size:12px;word-break:break-word} .wrap{padding:12px}
+ .maint th,.maint td{padding:6px 3px;font-size:12px}
+ .maint .amt{font-size:13px}
+ .panel{padding:12px}
+}
+
+/* Colorful customer-facing theme */
+body{background:#edf2f5}
+header{background:linear-gradient(120deg,#0b3d2e 0%,#0f7a4d 48%,#0e7490 100%);padding:30px 22px}
+header h1{letter-spacing:.2px}
+.panel{border:1px solid #d9e6de;box-shadow:0 3px 14px rgba(11,61,46,.08)}
+.panel h2{color:#0b3d2e}
+button{background:linear-gradient(120deg,#0f7a4d,#0e7490);box-shadow:0 2px 8px rgba(14,116,144,.25);transition:filter .15s ease,transform .15s ease}
+button:hover{filter:brightness(1.08)}
+button.alt,.toggle button.off{background:#e3edf5;color:#164e63;box-shadow:none}
+.card{border:1px solid rgba(11,61,46,.08)}
+.card .big{margin:4px 0}
+.c-green{background:#e8f7ee}.c-green .big{color:#15803d}
+.c-blue{background:#e8f1fc}.c-blue .big{color:#1d4ed8}
+.c-orange{background:#fff2df}.c-orange .big{color:#c2410c}
+.c-red{background:#fdecec}.c-red .big{color:#b91c1c}
+.c-purple{background:#f1eafd}.c-purple .big{color:#6d28d9}
+.badge.Paid{background:#dcfce7;color:#166534}
+.badge.Late{background:#fee2e2;color:#991b1b}
+.badge.Due{background:#ffedd5;color:#9a3412}
+.badge.Maintenance{background:#fef3c7;color:#92400e}
+.badge.Vacant{background:#e0e7ff;color:#3730a3}
+th{background:#0f3d2e;color:#fff}
+.alert{background:#fff7e0;border-color:#f0b429}
+.alert:hover{background:#ffefc2}
+.result{background:#e8f1fc}
+.result:hover{background:#d7e7fa}
+.kv{background:#eef4fb}
+.kv b{color:#0e7490}
+.searchbox{border-color:#0e7490}
+.searchbox:focus{outline:3px solid rgba(14,116,144,.3);border-color:#0e7490}
+.profile{border-color:#0e7490}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* Clean modern dashboard theme (white cards, icon chips, soft shadows) */
+.wrap{padding:22px 18px}
+.panel{border-radius:18px;padding:20px;box-shadow:0 4px 20px rgba(15,45,35,.06);border-color:#e3ece7}
+.panel h2{margin-top:0}
+.cards{gap:14px}
+.card{background:#fff;border:1px solid #e6edf2;border-radius:16px;box-shadow:0 3px 14px rgba(15,45,35,.06);padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:14px;margin:14px 0 18px}
+.kpi{background:#fff;border:1px solid #e6edf2;border-radius:16px;box-shadow:0 3px 14px rgba(15,45,35,.06);padding:16px;min-width:0}
+.kpi .big{font-size:26px;margin:8px 0 2px;overflow-wrap:break-word}
+.kpi .lbl{font-size:13px;font-weight:700;color:#5b6b62;margin-top:10px}
+.kpi .sub2{font-size:13px;color:#5b6b62}
+.chip{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}
+.chip svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip-green{background:linear-gradient(135deg,#16a34a,#0f7a4d)}
+.chip-blue{background:linear-gradient(135deg,#2563eb,#0e7490)}
+.chip-orange{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+.chip-red{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.chip-purple{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.chip-teal{background:linear-gradient(135deg,#14b8a6,#0e7490)}
+.cardhead{display:flex;align-items:center;gap:10px;font-weight:700;color:#334155}
+.cardhead .chip{width:34px;height:34px;border-radius:10px}
+.cardhead .chip svg{width:19px;height:19px}
+.progress{height:8px;background:#e5e7eb;border-radius:999px;margin-top:10px;overflow:hidden}
+.progress .bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#16a34a,#14b8a6)}
+.badge{padding:4px 10px;font-size:12px;white-space:nowrap}
+.command{background:linear-gradient(120deg,#082f24 0%,#0f7a4d 52%,#0e7490 100%);color:#fff;border-radius:16px;padding:22px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 8px 24px rgba(8,47,36,.22)}
+.command .live{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.14em;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:5px 10px;border-radius:999px}
+.command .live i{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block}
+.command h2{color:#fff;margin:10px 0 0;font-size:30px;line-height:1.15}
+.command h2 span{display:block;font-size:17px;font-weight:600;opacity:.92;margin-top:6px;letter-spacing:.01em}
+.command .pills{display:flex;gap:8px;flex-wrap:wrap}
+.command .pills span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:8px 13px;border-radius:999px;font-size:13px;font-weight:700}
+.totalhouses{display:inline-block;background:#e8f7ee;color:#0b3d2e;border:1px solid #bfe3cf;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;margin-bottom:16px}
+@media(max-width:700px){.command{padding:18px}.command h2{font-size:24px}.command h2 span{font-size:15px}}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}.panel{padding:14px}.wrap{padding:14px 12px}}
+
+/* === Global premium upgrade: UK / AU / UAE dashboards — navy + emerald === */
+:root{--navy:#1B3A5B;--navy2:#12283F;--emerald:#0F766E;--emerald2:#14B8A6;--gold:#D9A441;--ink:#16283C;--muted:#64748B;--line:#E2E8F0;--bg:#EEF3F7}
+*{font-variant-numeric:tabular-nums}
+body{font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#E8EFF5 0,#EEF3F7 320px,#F6F8FA 100%);color:var(--ink)}
+header{background:linear-gradient(115deg,var(--navy2) 0%,var(--navy) 45%,var(--emerald) 110%);padding:26px 22px}
+header h1{font-weight:900;letter-spacing:-.02em}
+.wrap{max-width:1220px}
+.panel{border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(27,58,91,.08);padding:22px}
+.panel h2{color:var(--navy);letter-spacing:-.01em}
+.command{background:linear-gradient(120deg,var(--navy2) 0%,var(--navy) 48%,var(--emerald) 115%);border-radius:20px;padding:26px;box-shadow:0 16px 36px rgba(18,40,63,.28)}
+.command h2{color:#fff;font-weight:900;letter-spacing:-.02em}
+.totalhouses{background:#ECFDF5;color:var(--navy);border-color:#A7F3D0}
+button{background:linear-gradient(120deg,var(--navy),var(--emerald));border-radius:12px}
+button.alt,.toggle button.off{background:#E8EFF5;color:var(--navy)}
+th{background:var(--navy)}
+.kpi,.card{border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 20px rgba(27,58,91,.07);padding:18px;transition:transform .15s ease,box-shadow .15s ease}
+.kpi:hover,.card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(27,58,91,.12)}
+.kpi .big,.card .big{color:var(--navy);font-weight:900;letter-spacing:-.02em}
+.kpi .lbl{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.chip-green{background:linear-gradient(135deg,#0F766E,#14B8A6)}
+.chip-blue{background:linear-gradient(135deg,#1B3A5B,#2563EB)}
+.chip-teal{background:linear-gradient(135deg,#0F766E,#0EA5A4)}
+.chip-purple{background:linear-gradient(135deg,#5B4CAD,#7C6BD9)}
+.chip-orange{background:linear-gradient(135deg,#D97706,#D9A441)}
+.chip-red{background:linear-gradient(135deg,#DC2626,#E11D48)}
+.trend{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;margin-top:8px}
+.trend.up{background:#DCFCE7;color:#166534}.trend.down{background:#FEE2E2;color:#991B1B}.trend.flat{background:#E8EFF5;color:var(--navy)}
+.charts{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:14px;margin:6px 0 18px}
+.chart{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 20px rgba(27,58,91,.07);padding:18px;min-width:0}
+.chart h3{margin:0 0 4px;color:var(--navy);font-size:16px}
+.chart .cap{font-size:12px;color:var(--muted);margin-bottom:12px}
+.donutwrap{display:flex;align-items:center;gap:16px}
+.donut{position:relative;width:132px;height:132px;flex:none}
+.donut svg{transform:rotate(-90deg)}
+.donut .ctr{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.donut .ctr b{font-size:28px;color:var(--navy);display:block;line-height:1}
+.donut .ctr span{font-size:11px;color:var(--muted);font-weight:700}
+.legend{font-size:13px;line-height:1.9}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}
+.barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;height:100%;justify-content:flex-end}
+.barcol .val{font-size:11px;font-weight:800;color:var(--navy);white-space:nowrap}
+.barcol .col{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--emerald2),var(--navy));min-height:6px}
+.barcol.now .col{background:linear-gradient(180deg,#F59E0B,var(--emerald))}
+.barcol .mo{font-size:11px;color:var(--muted);font-weight:700}
+.mixrow{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:10px;font-size:13px;margin:10px 0}
+.mixrow b{color:var(--navy);text-align:right}
+.mixtrack{height:10px;background:#E8EFF5;border-radius:999px;overflow:hidden}
+.mixfill{height:100%;border-radius:999px}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #EDF2F7;font-size:14px;align-items:flex-start}
+.feed li:last-child{border-bottom:0}
+.feed .fdot{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:900;flex:none;font-size:15px}
+.feed small{display:block;color:var(--muted);margin-top:2px}
+.badge.Paid{background:#DCFCE7;color:#166534}.badge.Vacant{background:#E0E7FF;color:#1B3A5B}
+.kv{background:#F1F6FA}.kv b{color:var(--emerald)}
+.searchbox{border-color:var(--emerald)} .profile{border-color:var(--navy)}
+@media(max-width:900px){.charts{grid-template-columns:1fr}}
+@media(max-width:700px){.panel{padding:14px}.command{padding:18px}.bars{gap:6px}.barcol .val{font-size:10px}.donutwrap{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.kpi,.card{transition:none}.kpi:hover,.card:hover{transform:none}}
+/* Command Center tiles — clickable */
+.command .pills button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:none;min-height:44px}
+.command .pills button:hover{background:rgba(255,255,255,.32);filter:none}
+.command .pills button.active{background:#fff;color:var(--navy);border-color:#fff}
+.command .pills button:focus-visible,.kpi:focus-visible,.card:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+.kpi,.card,.chart{cursor:pointer}
+#tileDetail,#profile{scroll-margin-top:16px}
+.tile-detail{background:#fff;border:2px solid var(--emerald);border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:0 10px 28px rgba(27,58,91,.12)}
+.tile-detail h3{margin:0 0 4px;color:var(--navy);font-size:22px}
+.tile-detail .tile-sub{color:var(--muted);margin:0 0 12px;font-size:14px}
+.tile-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.tile-summary div{background:#F1F6FA;border-radius:12px;padding:12px}
+.tile-summary b{display:block;color:var(--navy);font-size:20px}
+.tile-summary span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tile-item{display:block;width:100%;text-align:left;margin:7px 0;background:#F8FAFC;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600;box-shadow:none;line-height:1.45}
+.tile-item:hover{background:#ECFDF5;filter:none}
+.tile-item small{display:block;color:var(--muted);font-weight:600;margin-top:2px}
+.tile-close{background:#E8EFF5;color:var(--navy);box-shadow:none;padding:8px 14px;float:right}
+.tile-detail h4{margin:16px 0 6px;color:var(--navy)}
+.feed li{cursor:pointer;border-radius:10px;padding-left:8px;padding-right:8px}
+.feed li:hover{background:#F1F6FA}
+.dash h3[id]{scroll-margin-top:16px}
+.viewhint{margin-top:10px;font-size:12px;font-weight:800;color:var(--emerald)}
+.kpi:focus-visible,.card:focus-visible,.chart:focus-visible,.tile-summary button:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+#tileDetail.in-grid{grid-column:1/-1;min-width:0}
+#tileDetail.in-grid .tile-detail{margin:2px 0 4px}
+.tile-summary button{background:#F1F6FA;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;box-shadow:none;font-weight:600;width:100%}
+.tile-summary button:hover{background:#ECFDF5;filter:none}
+.tile-summary button b{display:block;color:var(--navy);font-size:20px}
+.tile-summary button span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tile-summary button .go{display:block;margin-top:6px;font-size:12px;font-weight:800;color:var(--emerald);text-transform:none;letter-spacing:0}
+button.totalhouses{cursor:pointer;box-shadow:none}
+button.totalhouses:hover{filter:brightness(.97)}
+</style></head><body>
+<header><h1>Property Automation Demo</h1></header>
+<div class="wrap">
+<div class="panel dash" style="margin-top:16px">
+<div class="command"><div><span class="live"><i></i>LIVE PORTFOLIO</span><h2>Your Portfolio Command Center <span>— Every Property. Every Tenant. One View.</span></h2></div><div class="pills" role="group" aria-label="Portfolio sections"><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">Rent</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">Maintenance</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">Repairs</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">Renewals</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">Owners</button></div></div>
+<div id="tileDetail" aria-live="polite"></div>
+<button type="button" class="totalhouses" onclick="showTile('totalHouses',this)">Total Houses: 313 &nbsp;→ View all houses</button>
+<div id="dashboard"></div></div>
+
+<div class="panel" style="margin-top:16px"><h2>Tenant 360°</h2>
+<p>Complete tenant + owner history — payments, maintenance, lease, renewal &amp; every house the owner holds. Search by tenant, owner, or address.</p>
+<input id="bigq" class="searchbox" placeholder="Search tenant, owner, address, phone, or ticket TKT-…" oninput="bigSearch()" autocomplete="off">
+<div id="matches"></div></div>
+<div id="profile"></div>
+<div class="panel" style="margin-top:16px"><h2>Smart Workflows</h2>
+<p>Maintenance &bull; Rent &bull; Leasing &bull; Owner Reports — manager-approved before anything is sent.</p>
+<select id="house"></select>
+<button onclick="run('maintenance',this)">▶ Run maintenance demo</button>
+<button onclick="run('rent',this)">▶ Rent reminder</button>
+<button onclick="run('leasing',this)">▶ Leasing lead</button>
+<button onclick="run('owner',this)">▶ Owner report</button>
+<div id="log" class="demolog">Select a workflow above to preview the manager-approved automation.</div></div>
+
+<div class="panel" style="margin-top:16px"><h2>313 households</h2>
+<input id="q" placeholder="Search city, tenant, owner, address" oninput="render()">
+<select id="f" onchange="render()"><option value="">All status</option><option>Paid</option><option>Due soon</option><option>Late</option><option>Vacant</option><option>Maintenance</option></select>
+<div style="overflow:auto"><table class="households"><thead><tr><th>#</th><th>House</th><th>House details</th><th>Tenant</th><th>Owner</th><th>Rent</th><th>Maintenance amount</th><th>Lease end</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+
+</div>
+<script>
+const rows=[{"id": 1, "address": "3878 Cedar Point Dr", "city": "Matthews", "zip": "28105", "tenant": "James Smith", "phone": "704-555-1000", "owner": "Lake Norman Holdings", "rent": 1450, "status": "Paid", "lease_end": "2027-06-30", "issue": ""}, {"id": 2, "address": "4928 Maple Ridge Dr", "city": "Kannapolis", "zip": "28081", "tenant": "Mary Johnson", "phone": "704-555-1001", "owner": "Cabarrus Homes LLC", "rent": 1550, "status": "Paid", "lease_end": "2027-06-30", "issue": ""}, {"id": 3, "address": "4620 Cedar Point Dr", "city": "Indian Trail", "zip": "28079", "tenant": "Robert Williams", "phone": "704-555-1002", "owner": "Queen City Rentals", "rent": 1250, "status": "Due soon", "lease_end": "2027-08-31", "issue": ""}, {"id": 4, "address": "2386 Lakeview Ter", "city": "Indian Trail", "zip": "28079", "tenant": "Patricia Brown", "phone": "704-555-1003", "owner": "Charlotte Family Trust", "rent": 1850, "status": "Paid", "lease_end": "2027-06-30", "issue": ""}, {"id": 5, "address": "9343 Mallard Creek Rd", "city": "Mooresville", "zip": "28115", "tenant": "John Jones", "phone": "704-555-1004", "owner": "Charlotte Family Trust", "rent": 2100, "status": "Maintenance", "lease_end": "2027-11-30", "issue": "Front door lock issue"}, {"id": 6, "address": "4408 Harrisburg Rd", "city": "Salisbury", "zip": "28144", "tenant": "Jennifer Garcia", "phone": "704-555-1005", "owner": "Blue Ridge Rentals", "rent": 2250, "status": "Paid", "lease_end": "2028-01-31", "issue": ""}, {"id": 7, "address": "7365 Providence Rd", "city": "Davidson", "zip": "28036", "tenant": "Michael Miller", "phone": "704-555-1006", "owner": "Concord Property Group", "rent": 1950, "status": "Maintenance", "lease_end": "2027-08-31", "issue": "Dishwasher not draining"}, {"id": 8, "address": "6181 Harrisburg Rd", "city": "Kannapolis", "zip": "28081", "tenant": "Linda Davis", "phone": "704-555-1007", "owner": "Piedmont Residential", "rent": 1650, "status": "Paid", "lease_end": "2028-01-31", "issue": ""}, {"id": 9, "address": "9557 Old Charlotte Rd", "city": "Matthews", "zip": "28105", "tenant": "David Rodriguez", "phone": "704-555-1008", "owner": "Blue Ridge Rentals", "rent": 1450, "status": "Paid", "lease_end": "2027-06-30", "issue": ""}, {"id": 10, "address": "6104 Cedar Point Dr", "city": "Monroe", "zip": "28110", "tenant": "Elizabeth Martinez", "phone": "704-555-1009", "owner": "Queen City Rentals", "rent": 1550, "status": "Paid", "lease_end": "2027-11-30", "issue": ""}, {"id": 11, "address": "6485 Maple Ridge Dr", "city": "Salisbury", "zip": "28144", "tenant": "William Hernandez", "phone": "704-555-1010", "owner": "Cabarrus Homes LLC", "rent": 1950, "status": "Due soon", "lease_end": "2027-03-31", "issue": ""}, {"id": 12, "address": "4257 Magnolia Way", "city": "Huntersville", "zip": "28078", "tenant": "Barbara Lopez", "phone": "704-555-1011", "owner": "Cabarrus Homes LLC", "rent": 1950, "status": "Paid", "lease_end": "2027-08-31", "issue": ""}, {"id": 13, "address": "3427 Concord Pkwy", "city": "Belmont", "zip": "28012", "tenant": "Richard Gonzalez", "phone": "704-555-1012", "owner": "Blue Ridge Rentals", "rent": 1750, "status": "Late", "lease_end": "2027-06-30", "issue": ""}, {"id": 14, "address": "3994 Old Charlotte Rd", "city": "Belmont", "zip": "28012", "tenant": "Susan Wilson", "phone": "704-555-1013", "owner": "Lake Norman Holdings", "rent": 2250, "status": "Maintenance", "lease_end": "2028-01-31", "issue": "AC not cooling"}, {"id": 15, "address": "5988 Idlewild Rd", "city": "Monroe", "zip": "28110", "tenant": "Joseph Anderson", "phone": "704-555-1014", "owner": "SouthEnd Holdings", "rent": 1250, "status": "Late", "lease_end": "2027-08-31", "issue": ""}, {"id": 16, "address": "9198 Willow Bend Ave", "city": "Kannapolis", "zip": "28081", "tenant": "Jessica Thomas", "phone": "704-555-1015", "owner": "Lake Norman Holdings", "rent": 1450, "status": "Paid", "lease_end": "2027-06-30", "issue": ""}, {"id": 17, "address": "9213 Providence Rd", "city": "Concord", "zip": "28025", "tenant": "Thomas Taylor", "phone": "704-555-1016", "owner": "Carolina Homes LLC", "rent": 2250, "status": "Paid", "lease_end": "2027-11-30", "issue": ""}, {"id": 18, "address": "8728 Maple Ridge Dr", "city": "Indian Trail", "zip": "28079", "tenant": "Sarah Moore", "phone": "704-555-1017", "owner": "Concord Property Group", "rent": 1350, "status": "Paid", "lease_end": "2027-08-31", "issue": ""}, {"id": 19, "address": "9358 Sharon Amity Rd", "city": "Concord", "zip": "28025", "tenant": "Charles Jackson", "phone": "704-555-1018", "owner": "Queen City Rentals", "rent": 1650, "status": "Paid", "lease_end": "2027-11-30", "issue": ""}, {"id": 20, "address": "194 Poplar Tent Rd", "city": "Gastonia", "zip": "28052", "tenant": "Karen Martin", "phone": "704-555-1019", "owner": "Charlotte Family Trust", "rent": 1250, "status": "Paid", "lease_end": "2027-06-30", "issue": ""}, {"id": 21, "address": "8566 Old Charlotte Rd", "city": "Mooresville", "zip": "28115", "tenant": "Daniel Lee", "phone": "704-555-1020", "owner": "Lake Norman Holdings", "rent": 2100, "status": "Due soon", "lease_end": "2027-06-30", "issue": ""}, {"id": 22, "address": "8315 Magnolia Way", "city": "Matthews", "zip": "28105", "tenant": "Nancy Perez", "phone": "704-555-1021", "owner": "Concord Property Group", "rent": 1850, "status": "Late", "lease_end": "2027-08-31", "issue": ""}, {"id": 23, "address": "4337 Mallard Creek Rd", "city": "Harrisburg", "zip": "28075", "tenant": "Matthew Thompson", "phone": "704-555-1022", "owner": "SouthEnd Holdings", "rent": 1550, "status": "Due soon", "lease_end": "2027-06-30", "issue": ""}, {"id": 24, "address": "4809 Mallard Creek Rd", "city": "Mint Hill", "zip": "28227", "tenant": "Lisa White", "phone": "704-555-1023", "owner": "Lake Norman Holdings", "rent": 2250, "status": "Late", "lease_end": "2027-08-31", "issue": ""}, {"id": 25, "address": "7648 Pine Creek Ct", "city": "Harrisburg", "zip": "28075", "tenant": "Anthony Harris", "phone": "704-555-1024", "owner": "Queen City Rentals", "rent": 1850, "status": "Paid", "lease_end": "2027-03-31", "issue": ""}, {"id": 26, "address": "3220 Harrisburg Rd", "city": "Monroe", "zip": "28110", "tenant": "Betty Sanchez", "phone": "704-555-1025", "owner": "Metro NC Properties", "rent": 1650, "status": "Maintenance", "lease_end": "2028-01-31", "issue": "Roof leak stain"}, {"id": 27, "address": "7227 Cedar Point Dr", "city": "Mint Hill", "zip": "28227", "tenant": "Mark Clark", "phone": "704-555-1026", "owner": "Concord Property Group", "rent": 2100, "status": "Paid", "lease_end": "2027-03-31", "issue": ""}, {"id": 28, "address": "3677 Harmony Church Rd", "city": "Concord", "zip": "28025", "tenant": "Margaret Ramirez", "phone": "704-555-1027", "owner": "Piedmont Residential", "rent": 1450, "status": "Paid", "lease_end": "2028-01-31", "issue": ""}, {"id": 29, "address": "2202 Willow Bend Ave", "city": "Harrisburg", "zip": "28075", "tenant": "Donald Lewis", "phone": "704-555-1028", "owner": "Charlotte Family Trust", "rent": 1750, "status": "Paid", "lease_end": "2027-11-30", "issue": ""}, {"id": 30, "address": "7215 Oak Hollow Ln", "city": "Mooresville", "zip": "28115", "tenant": "Sandra Robinson", "phone": "704-555-1029", "owner": "Charlotte Family Trust", "rent": 2250, "status": "Due soon", "lease_end": "2028-01-31", "issue": ""}, {"id": 31, "address": "5388 Magnolia Way", "city": "Matthews", "zip": "28105", "tenant": "Steven Walker", "phone": "704-555-1030", "owner": "Blue Ridge Rentals", "rent": 1250, "status": "Paid", "lease_end": "2027-06-30", "issue": ""}, {"id": 32, "address": "2554 Pine Creek Ct", "city": "Belmont", "zip": "28012", "tenant": "Ashley Young", "phone": "704-555-1031", "owner": "Metro NC Properties", "rent": 1550, "status": "Paid", "lease_end": "2027-08-31", "issue": ""}, {"id": 33, "address": "870 Stonebridge Dr", "city": "Concord", "zip": "28025", "tenant": "Paul Allen", "phone": "704-555-1032", "owner": "Lake Norman Holdings", "rent": 1550, "status": "Paid", "lease_end": "2028-01-31", "issue": ""}, {"id": 34, "address": "3296 Idlewild Rd", "city": "Cornelius", "zip": "28031", "tenant": "Kimberly King", "phone": "704-555-1033", "owner": "Cabarrus Homes LLC", "rent": 1950, "status": "Maintenance", "lease_end": "2028-01-31", "issue": "AC not cooling"}, {"id": 35, "address": "1991 Sharon Amity Rd", "city": "Indian Trail", "zip": "28079", "tenant": "Andrew Wright", "phone": "704-555-1034", "owner": "Concord Property Group", "rent": 1250, "status": "Paid", "lease_end": "2028-01-31", "issue": ""}, {"id": 36, "address": "6598 Harmony Church Rd", "city": "Cornelius", "zip": "28031", "tenant": "Vacant", "phone": "704-555-1035", "owner": "Concord Property Group", "rent": 2100, "status": "Vacant", "lease_end": "2028-01-31", "issue": ""}, {"id": 37, "address": "954 Maple Ridge Dr", "city": "Matthews", "zip": "28105", "tenant": "Joshua Torres", "phone": "704-555-1036", "owner": "Concord Property Group", "rent": 1750, "status": "Paid", "lease_end": "2027-03-31", "issue": ""}, {"id": 38, "address": "1590 Poplar Tent Rd", "city": "Concord", "zip": "28025", "tenant": "Michelle Nguyen", "phone": "704-555-1037", "owner": "Cabarrus Homes LLC", "rent": 1650, "status": "Paid", "lease_end": "2027-06-30", "issue": ""}, {"id": 39, "address": "769 Willow Bend Ave", "city": "Monroe", "zip": "28110", "tenant": "Kevin Hill", "phone": "704-555-1038", "owner": "Queen City Rentals", "rent": 1650, "status": "Maintenance", "lease_end": "2027-08-31", "issue": "Roof leak stain"}, {"id": 40, "address": "2572 Cedar Point Dr", "city": "Harrisburg", "zip": "28075", "tenant": "Dorothy Flores", "phone": "704-555-1039", "owner": "Metro NC Properties", "rent": 1650, "status": "Paid", "lease_end": "2027-08-31", "issue": ""}, {"id": 41, "address": "4627 Poplar Tent Rd", "city": "Charlotte", "zip": "28277", "tenant": "Brian Green", "phone": "704-555-1040", "owner": "Lake Norman Holdings", "rent": 1650, "status": "Paid", "lease_end": "2027-06-30", "issue": ""}, {"id": 42, "address": "6919 Magnolia Way", "city": "Indian Trail", "zip": "28079", "tenant": "Amanda Adams", "phone": "704-555-1041", "owner": "Metro NC Properties", "rent": 1750, "status": "Maintenance", "lease_end": "2027-11-30", "issue": "Heat not working"}, {"id": 43, "address": "7689 Brookfield Ln", "city": "Kannapolis", "zip": "28081", "tenant": "George Nelson", "phone": "704-555-1042", "owner": "Cabarrus Homes LLC", "rent": 2100, "status": "Paid", "lease_end": "2027-11-30", "issue": ""}, {"id": 44, "address": "661 Old Charlotte Rd", "city": "Indian Trail", "zip": "28079", "tenant": "Melissa Baker", "phone": "704-555-1043", "owner": "Blue Ridge Rentals", "rent": 2250, "status": "Paid", "lease_end": "2027-06-30", "issue": ""}, {"id": 45, "address": "2278 Harmony Church Rd", "city": "Kannapolis", "zip": "28081", "tenant": "Timothy Hall", "phone": "704-555-1044", "owner": "Queen City Rentals", "rent": 2250, "status": "Paid", "lease_end": "2027-11-30", "issue": ""}, {"id": 46, "address": "3612 Mallard Creek Rd", "city": "Monroe", "zip": "28110", "tenant": "Deborah Rivera", "phone": "704-555-1045", "owner": "Carolina Homes LLC", "rent": 1250, "status": "Paid", "lease_end": "2028-01-31", "issue": ""}, {"id": 47, "address": "2619 Oak Hollow Ln", "city": "Charlotte", "zip": "28297", "tenant": "Ronald Campbell", "phone": "704-555-1046", "owner": "Blue Ridge Rentals", "rent": 2250, "status": "Paid", "lease_end": "2027-11-30", "issue": ""}, {"id": 48, "address": "8071 Maple Ridge Dr", "city": "Belmont", "zip": "28012", "tenant": "Stephanie Mitchell", "phone": "704-555-1047", "owner": "SouthEnd Holdings", "rent": 1550, "status": "Late", "lease_end": "2027-03-31", "issue": ""}, {"id": 49, "address": "258 Idlewild Rd", "city": "Huntersville", "zip": "28078", "tenant": "Gary Carter", "phone": "704-555-1048", "owner": "Metro NC Properties", "rent": 2100, "status": "Paid", "lease_end": "2027-08-31", "issue": ""}, {"id": 50, "address": "8696 Mallard Creek Rd", "city": "Salisbury", "zip": "28144", "tenant": "Rebecca Roberts", "phone": "704-555-1049", "owner": "Lake Norman Holdings", "rent": 1250, "status": "Paid", "lease_end": "2028-01-31", "issue": ""}];
+// ---- Scale-up: 263 more fake households (313 total), owners mapped to every house ----
+(function(){
+  const FN=['James','Mary','Robert','Patricia','John','Jennifer','Michael','Linda','David','Elizabeth','William','Barbara','Richard','Susan','Joseph','Jessica','Thomas','Sarah','Charles','Karen','Daniel','Nancy','Matthew','Lisa','Anthony','Betty','Mark','Margaret','Donald','Sandra','Steven','Ashley','Paul','Kimberly','Andrew','Emily','Joshua','Michelle','Kevin','Dorothy','Brian','Amanda','George','Melissa','Timothy','Deborah','Ronald','Stephanie','Gary','Rebecca','Ryan','Laura','Eric','Amy','Jason','Angela','Jeffrey','Shirley','Jacob','Anna'];
+  const LN=['Smith','Johnson','Williams','Brown','Jones','Garcia','Miller','Davis','Rodriguez','Martinez','Hernandez','Lopez','Gonzalez','Wilson','Anderson','Thomas','Taylor','Moore','Jackson','Martin','Lee','Perez','Thompson','White','Harris','Sanchez','Clark','Ramirez','Lewis','Robinson','Walker','Young','Allen','King','Wright','Torres','Nguyen','Hill','Flores','Green','Adams','Nelson','Baker','Hall','Rivera','Campbell','Mitchell','Carter','Roberts','Turner','Phillips','Parker','Evans','Edwards','Collins','Stewart','Sanchez','Morris','Rogers','Reed','Cook','Morgan'];
+  const STREETS=['Cedar Point Dr','Maple Ridge Dr','Lakeview Ter','Mallard Creek Rd','Harrisburg Rd','Providence Rd','Old Charlotte Rd','Magnolia Way','Concord Pkwy','Idlewild Rd','Willow Bend Ave','Sharon Amity Rd','Poplar Tent Rd','Pine Creek Ct','Harmony Church Rd','Oak Hollow Ln','Stonebridge Dr','Brookfield Ln','Meadowbrook Ln','Sunset Ridge Dr','Fair Oaks Blvd','Riverbend Dr','Chestnut Hill Rd','Dogwood Ln'];
+  const CITIES=[['Charlotte','28277'],['Concord','28025'],['Matthews','28105'],['Kannapolis','28081'],['Indian Trail','28079'],['Mooresville','28115'],['Salisbury','28144'],['Davidson','28036'],['Monroe','28110'],['Huntersville','28078'],['Belmont','28012'],['Gastonia','28052'],['Harrisburg','28075'],['Mint Hill','28227'],['Cornelius','28031'],['Charlotte','28297']];
+  const OWNERS=['Lake Norman Holdings','Cabarrus Homes LLC','Queen City Rentals','Charlotte Family Trust','Blue Ridge Rentals','Concord Property Group','Piedmont Residential','SouthEnd Holdings','Carolina Homes LLC','Metro NC Properties','Harrisburg Capital Group','Uptown Residential LLC','Ballantyne Homes Trust','North Charlotte Holdings','Union County Rentals','Mecklenburg Family Trust'];
+  const LEASES=['2027-02-28','2027-06-30','2027-06-30','2027-08-31','2027-08-31','2027-08-31','2027-11-30','2027-11-30','2028-01-31','2028-01-31'];
+  const URGENT=['AC not cooling','Heat not working','Roof leak stain','Water leak under kitchen sink','Water heater no hot water'];
+  const NORMAL=['Dishwasher not draining','Front door lock issue','Clogged drain','Garage door not opening','Broken window blind'];
+  // Status mix for the 263 new houses -> totals: Paid 201, Due soon 31, Late 31, Maintenance 44, Vacant 6
+  const statuses=[];
+  [['Paid',169],['Due soon',26],['Late',26],['Maintenance',37],['Vacant',5]].forEach(([st,n])=>{for(let i=0;i<n;i++)statuses.push(st);});
+  let seed=31337; const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+  for(let i=statuses.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[statuses[i],statuses[j]]=[statuses[j],statuses[i]];}
+  let maintSeen=0;
+  const extraCandidates=[];
+  for(let i=0;i<263;i++){
+    const id=51+i, city=CITIES[(i*5+3)%CITIES.length], status=statuses[i];
+    const r={id:id,
+      address:(120+((i*137+421)%9600))+' '+STREETS[(i*7+2)%STREETS.length],
+      city:city[0],zip:city[1],
+      tenant:status=='Vacant'?'Vacant':FN[i%FN.length]+' '+LN[(i*11+Math.floor(i/FN.length)*3+7)%LN.length],
+      phone:'704-555-'+(1050+i),
+      owner:OWNERS[(i*5+1)%OWNERS.length],
+      rent:1250+50*((i*7+3)%21),
+      status:status,
+      lease_end:LEASES[(i+Math.floor(i/7))%LEASES.length],
+      issue:''};
+    if(status=='Maintenance'){
+      r.issue=maintSeen<22?URGENT[maintSeen%URGENT.length]:NORMAL[maintSeen%NORMAL.length];
+      maintSeen++;
+    } else if(status!='Vacant'){ extraCandidates.push(r); }
+    rows.push(r);
+  }
+  // 42 more open tickets on otherwise-paid houses -> 86 open work orders, 44 urgent in total
+  let extraSeen=0;
+  for(let k=0;k<extraCandidates.length&&extraSeen<42;k+=5){
+    const r=extraCandidates[k];
+    r.extraIssue=extraSeen<17?URGENT[extraSeen%URGENT.length]:NORMAL[extraSeen%NORMAL.length];
+    extraSeen++;
+  }
+  // Every house: type, sq ft, bedrooms, baths — rent is based on sq ft + type
+  rows.forEach(r=>{
+    const t=r.id%10;
+    r.type=t<5?'Single Family':t<8?'Townhome':'Condo';
+    if(r.type=='Single Family'){r.sqft=1500+((r.id*137)%1301);r.bed=3+(r.id%3);r.bath=[2,2.5,3,3.5][r.id%4];r.rate=0.95;}
+    else if(r.type=='Townhome'){r.sqft=1200+((r.id*113)%701);r.bed=3+(r.id%2);r.bath=[2,2.5,3][r.id%3];r.rate=1.05;}
+    else{r.sqft=850+((r.id*97)%551);r.bed=2+(r.id%2);r.bath=[1.5,2,2][r.id%3];r.rate=1.15;}
+    r.sqft=Math.round(r.sqft/10)*10;
+    r.rent=Math.round(r.sqft*r.rate/25)*25;
+  });
+})();
+function specs(r){return r.type+' \u2022 '+r.sqft.toLocaleString()+' sq ft \u2022 '+r.bed+' bd \u2022 '+r.bath+' ba'}
+function fullAddr(r){return r.address+', '+r.city+', NC '+r.zip}
+// Demo owner contacts — every house is tagged to one owner below
+const OWNER_INFO={
+ 'Lake Norman Holdings':{contact:'David Whitmore',phone:'704-555-2101',address:'4500 Park Rd, Charlotte, NC 28209'},
+ 'Cabarrus Homes LLC':{contact:'Priya Nair',phone:'704-555-2102',address:'812 Union St S, Concord, NC 28025'},
+ 'Queen City Rentals':{contact:'Marcus Bell',phone:'704-555-2103',address:'2210 South Blvd, Charlotte, NC 28203'},
+ 'Charlotte Family Trust':{contact:'Eleanor Vance',phone:'704-555-2104',address:'6000 Fairview Rd, Charlotte, NC 28210'},
+ 'Blue Ridge Rentals':{contact:'Tom Hargrove',phone:'704-555-2105',address:'1550 W Morehead St, Charlotte, NC 28208'},
+ 'Concord Property Group':{contact:'Alicia Grant',phone:'704-555-2106',address:'30 Cabarrus Ave W, Concord, NC 28025'},
+ 'Piedmont Residential':{contact:'Henry Okafor',phone:'704-555-2107',address:'9300 Monroe Rd, Charlotte, NC 28270'},
+ 'SouthEnd Holdings':{contact:'Rachel Kim',phone:'704-555-2108',address:'1800 Camden Rd, Charlotte, NC 28203'},
+ 'Carolina Homes LLC':{contact:'Victor Ramos',phone:'704-555-2109',address:'7200 Albemarle Rd, Charlotte, NC 28227'},
+ 'Metro NC Properties':{contact:'Grace Liu',phone:'704-555-2110',address:'5100 Central Ave, Charlotte, NC 28205'},
+ 'Harrisburg Capital Group':{contact:'Nathan Cole',phone:'704-555-2111',address:'4250 Main St, Harrisburg, NC 28075'},
+ 'Uptown Residential LLC':{contact:'Sofia Marino',phone:'704-555-2112',address:'112 S Tryon St, Charlotte, NC 28202'},
+ 'Ballantyne Homes Trust':{contact:'Walter Hughes',phone:'704-555-2113',address:'13850 Ballantyne Corporate Pl, Charlotte, NC 28277'},
+ 'North Charlotte Holdings':{contact:'Denise Parker',phone:'704-555-2114',address:'8801 J M Keynes Dr, Charlotte, NC 28262'},
+ 'Union County Rentals':{contact:'Carlos Mendez',phone:'704-555-2115',address:'500 N Main St, Monroe, NC 28112'},
+ 'Mecklenburg Family Trust':{contact:'Harriet Boyd',phone:'704-555-2116',address:'330 S Tryon St, Charlotte, NC 28202'}
+};
+function ownerInfo(owner){return OWNER_INFO[owner]||{contact:'—',phone:'—',address:'—'}}
+function ownerHouses(owner){return rows.filter(r=>r.owner==owner)}
+function ownerStats(owner){
+  const houses=ownerHouses(owner), occ=houses.filter(r=>r.status!='Vacant');
+  const rentMo=occ.reduce((a,r)=>a+r.rent,0);
+  let coll=0,late=0,overdue=0;
+  houses.forEach(r=>{const pay=paymentsFor(r),dec=pay.list.find(x=>x.m=='Dec 2026');
+    if(dec&&dec.paid)coll+=dec.amt; if(pay.balance){late++;overdue+=pay.balance;}});
+  let maint=0; houses.forEach(r=>ticketsFor(r).forEach(t=>{
+    if(t.closed&&t.closed.getFullYear()==2026&&t.closed.getMonth()==11&&t.pays=='Owner')maint+=t.cost;}));
+  return {houses,occ,rentMo,coll,late,overdue,maint,payout:Math.round(coll*0.92-maint)};
+}
+function ownerBlockHtml(owner,currentId){
+  const info=ownerInfo(owner), st=ownerStats(owner);
+  return `<h3>🏠 Owner — ${owner} (${st.houses.length} house${st.houses.length==1?'':'s'})</h3>
+   <p class="small">Demo owner contact details. Every house below is tagged to this owner — tap a house to open that tenant.</p>
+   <div class="grid">
+    <div class="kv"><b>Owner</b>${owner}</div>
+    <div class="kv"><b>Owner name (contact)</b>${info.contact}</div>
+    <div class="kv"><b>Owner phone</b>${info.phone}</div>
+    <div class="kv"><b>Owner address</b>${info.address}</div>
+    <div class="kv"><b>Houses held</b>${st.houses.length} houses • ${st.occ.length} occupied${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' vacant':''}</div>
+    <div class="kv"><b>Rent / payout (est.)</b>${money(st.rentMo)}/mo rent • Payout ${money(st.payout)}${st.late?' • '+st.late+' late ('+money(st.overdue)+' overdue)':''}</div>
+   </div>
+   <h4>All houses this owner holds (${st.houses.length})</h4>
+   ${st.houses.map(h=>`<button type="button" class="tile-item" onclick="showProfile(${h.id})"><b>${fullAddr(h)}</b>${h.id==currentId?' &nbsp;← This house':''}<small>${specs(h)}<br>Tenant: ${h.tenant} • Rent ${money(h.rent)}/mo • Status: ${h.status} • Lease ends ${h.lease_end} &nbsp;→ View tenant</small></button>`).join('')}`;
+}
+function scrollToProfile(){
+  const box=document.getElementById('profile');
+  box.scrollIntoView({behavior:'auto',block:'start'});
+  const panel=box.firstElementChild;
+  if(panel){panel.classList.remove('flash');void panel.offsetWidth;panel.classList.add('flash');}
+}
+function showOwnerProfile(owner){
+  const info=ownerInfo(owner), st=ownerStats(owner);
+  document.getElementById('profile').innerHTML=`
+  <div class="panel profile" style="margin-top:16px">
+   <h2>🏠 Owner 360° — ${owner}</h2>
+   <p class="small">Demo owner contact details.</p>
+   <div class="grid">
+    <div class="kv"><b>Owner</b>${owner}</div>
+    <div class="kv"><b>Owner name (contact)</b>${info.contact}</div>
+    <div class="kv"><b>Owner phone</b>${info.phone}</div>
+    <div class="kv"><b>Owner address</b>${info.address}</div>
+    <div class="kv"><b>Houses held</b>${st.houses.length} houses • ${st.occ.length} occupied${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' vacant':''}</div>
+    <div class="kv"><b>Rent / payout (est.)</b>${money(st.rentMo)}/mo rent • Collected Dec ${money(st.coll)} • Payout ${money(st.payout)}${st.late?' • '+st.late+' late ('+money(st.overdue)+' overdue)':''}</div>
+   </div>
+   <h3>All houses this owner holds (${st.houses.length})</h3>
+   ${st.houses.map(h=>`<button type="button" class="tile-item" onclick="showProfile(${h.id})"><b>${fullAddr(h)}</b><small>${specs(h)}<br>Tenant: ${h.tenant} • ${h.phone} • Rent ${money(h.rent)}/mo • Status: ${h.status} • Lease ends ${h.lease_end} &nbsp;→ View tenant</small></button>`).join('')}
+   <button class="alt" onclick="document.getElementById('profile').innerHTML=''">Close owner</button>
+  </div>`;
+  scrollToProfile();
+}
+const house=document.getElementById('house');
+rows.forEach(r=>{let o=document.createElement('option');o.value=r.id;o.textContent='#'+r.id+' '+fullAddr(r)+' — '+r.tenant+' \u2022 '+specs(r);house.appendChild(o)});
+function render(){
+ const q=document.getElementById('q').value.toLowerCase(), f=document.getElementById('f').value;
+ document.getElementById('tb').innerHTML=rows.filter(r=>(!f||r.status==f)&&(JSON.stringify(r)+' '+ownerInfo(r.owner).contact+' '+ownerInfo(r.owner).phone+' '+ownerInfo(r.owner).address).toLowerCase().includes(q))
+ .map(r=>`<tr class="clickable" onclick="showProfile(${r.id})"><td>${r.id}</td><td><b>${r.address}</b><br>${r.city}, NC ${r.zip}</td><td><b>${r.type}</b><br>${r.sqft.toLocaleString()} sq ft<br>${r.bed} bd \u2022 ${r.bath} ba</td><td>${r.tenant}<br>${r.phone}</td><td><b>${r.owner}</b><br><span class="small">${ownerInfo(r.owner).contact} • ${ownerInfo(r.owner).phone}</span></td><td>$${r.rent.toLocaleString()}</td><td>${(()=>{const o=ticketsFor(r).find(x=>x.status!='Closed');return o?('<b>'+money(o.cost)+'</b><br><span class="small">Estimate — '+o.issue+'</span>'):'—'})()}</td><td>${r.lease_end}</td><td><span class="badge ${r.status}">${r.status}</span>${r.issue?'<br>'+r.issue:''}<br><button class="alt" onclick="event.stopPropagation();showProfile(${r.id})">${r.status=='Vacant'?'View vacant details':'View all details'}</button></td></tr>`).join('');
+}
+function run(type,btn){
+ const r=rows.find(x=>x.id==house.value); if(!r)return; let steps=[]; const vacant=r.status=='Vacant';
+ const who=vacant?'Manager / turn crew':('Tenant '+r.tenant);
+ if(type=='maintenance') steps=[`1. ${who} texts: "Water leaking under kitchen sink" + photo`,`2. Reply sent in about 2 minutes: "Sorry. Is water still flowing? Can you turn off valve under sink?"`,`3. Ticket created: ${fullAddr(r)} • Priority: Urgent • Lease check: owner pays plumbing`,`4. Manager sees ticket and clicks APPROVE`,`5. Plumber texted with address, ${vacant?'manager':('tenant phone '+r.phone)}, photo. Plumber confirms today 4 PM.`,`6. ${vacant?'Manager':'Tenant'} updated. Job done \u2192 photo proof \u2192 ${vacant?'manager':'tenant'} confirms fixed \u2192 owner ${r.owner} notified.`];
+ if(type=='rent') steps=vacant?[`House: ${fullAddr(r)} — VACANT`,`No tenant, no rent reminder. Listing $${r.rent.toLocaleString()}/month.`,`1. Leasing leads are followed up instead`,`2. Owner ${r.owner} gets vacancy-days + rent-loss update weekly`]:[`House: ${fullAddr(r)}`,`Tenant: ${r.tenant} • Rent: $${r.rent.toLocaleString()} • Status: ${r.status}`,`1. Reminder 3 days before due date with payment link`,`2. Due date reminder if unpaid`,`3. Late notice follows lease rule only — no fee is added beyond the lease`,`4. Manager approves escalated message`,`5. Owner notified only if serious delay`];
+ if(type=='leasing') steps=[`New lead asks about ${fullAddr(r)} at 9:40 PM`,`1. Instant reply sent — asks move date, income, pets, occupants`,`2. Sends application link ($50 application / screening handled by screening service)`,`3. Books tour and sends reminders`,`4. Screening result returns \u2192 manager makes final yes/no`,`5. Approved next steps are sent, or a polite decline`];
+ if(type=='owner') steps=[`Owner report for ${r.owner}`,`House: ${fullAddr(r)}`,`Rent: $${r.rent.toLocaleString()} • Status: ${r.status}`,`Maintenance this month: ${r.issue||'None open'}`,`Vacancy / lease end: ${r.lease_end}`,`PDF auto-generated at month end. Manager reviews before sending.`];
+ const titles={maintenance:'🔧 Maintenance demo',rent:'💵 Rent reminder demo',leasing:'📣 Leasing lead demo',owner:'📄 Owner report demo'};
+ const text=titles[type]+' — '+r.tenant+', '+fullAddr(r)+'\n\n'+steps.join('\n\n')+'\n\n✅ Manager approval required before sending.';
+ const log=document.getElementById('log'); if(log)log.textContent=text;
+ // Show result directly under the tapped button
+ let target=log;
+ const slot=document.getElementById('profileLog');
+ if(btn&&slot&&btn.closest&&btn.closest('#profile')){
+   slot.innerHTML='<div class="demolog flash" id="profileLogBox"></div>';
+   target=document.getElementById('profileLogBox'); target.textContent=text;
+ } else if(log){ log.classList.remove('flash'); void log.offsetWidth; log.classList.add('flash'); }
+ if(target&&target.scrollIntoView)target.scrollIntoView({behavior:'smooth',block:'start'});
+}
+// ---- One-stop tenant profile (same history every time for same tenant) ----
+function seedRand(seed){let x=seed*9301+49297;return function(){x=(x*9301+49297)%233280;return x/233280}}
+function fmtD(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function fmtDT(d){return fmtD(d)+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+function money(n){return '$'+n.toLocaleString()}
+const ISSUES=[['AC not cooling','Carolina HVAC','Owner'],['Water leak under kitchen sink','Queen City Plumbing','Owner'],['Dishwasher not draining','Appliance Pros','Owner'],['Garage door not opening','Garage Door Co.','Owner'],['Heat not working','Carolina HVAC','Owner'],['Front door lock issue','Locksmith 704','Tenant'],['Roof leak stain','Roofing NC','Owner'],['Clogged drain','Queen City Plumbing','Tenant'],['Water heater no hot water','Queen City Plumbing','Owner'],['Broken window blind','Handyman Mike','Tenant']];
+function ticketsFor(r){
+  const rnd=seedRand(r.id), out=[], n=2+Math.floor(rnd()*3);
+  for(let i=0;i<n;i++){
+    const iss=ISSUES[Math.floor(rnd()*ISSUES.length)];
+    const raised=new Date(2026,Math.floor(rnd()*11),1+Math.floor(rnd()*27)); // Jan-Nov 2026
+    const closed=new Date(raised); closed.setDate(closed.getDate()+2+Math.floor(rnd()*8));
+    out.push({issue:iss[0],vendor:iss[1],pays:iss[2],raised,closed,status:'Closed',cost:95+Math.floor(rnd()*36)*10});
+  }
+  if(r.id==1){const g=out.find(x=>x.issue=='Garage door not opening');if(g){g.raised=new Date(2026,10,1);g.closed=new Date(2026,10,24);g.vendor='Garage Door Co.';g.pays='Owner';g.status='Closed';}}
+  if(r.id%9==0){const iss=ISSUES[r.id%ISSUES.length];
+    const cr=new Date(2026,11,1+(r.id%8)), cc=new Date(cr); cc.setDate(cc.getDate()+1+(r.id%6)); if(cc>new Date(2026,11,13))cc.setDate(13);
+    out.push({issue:iss[0],vendor:iss[1],pays:iss[2],raised:cr,closed:cc,status:'Closed',cost:120+(r.id%8)*35});}
+  if(r.extraIssue){const iss=ISSUES.find(x=>x[0]==r.extraIssue)||[r.extraIssue,'Handyman Mike','Owner'];
+    out.unshift({issue:r.extraIssue,vendor:iss[1],pays:iss[2],raised:new Date(2026,11,2+(r.id%10)),closed:null,status:(r.id%2?'In progress':'Open'),cost:140+(r.id%6)*45});}
+  if(r.issue){const iss=ISSUES.find(x=>x[0]==r.issue)||[r.issue,'Handyman Mike','Owner'];
+    out.unshift({issue:r.issue,vendor:iss[1],pays:iss[2],raised:new Date(2026,11,5+(r.id%7)),closed:null,status:(r.id%2?'Open':'In progress'),cost:150+(r.id%5)*50});}
+  out.forEach((t,i)=>{
+    t.no='TKT-'+(1000+r.id*10+i);
+    t.created=new Date(t.raised); t.created.setHours(8+((r.id+i*3)%10),(r.id*7+i*13)%60);
+    t.delay=t.closed?Math.round((t.closed-t.raised)/864e5):Math.round((new Date(2026,11,13)-t.raised)/864e5);
+    const DESC={'AC not cooling':'Tenant reports AC running but blowing warm air; indoor temperature rising.','Heat not working':'No heat overnight; thermostat set to 72\u00b0 but the house stays cold.','Roof leak stain':'Brown stain spreading on the ceiling after rain; possible active leak.','Water leak under kitchen sink':'Water pooling under the kitchen sink; valve turned off, bucket in place.','Water heater no hot water':'No hot water since morning; heating element suspected.','Dishwasher not draining':'Standing water in the bottom; cycle stops before draining.','Front door lock issue':'Front door lock sticking; tenant was locked out once this week.','Clogged drain':'Drain backing up and emptying very slowly.','Garage door not opening':'Garage door will not open with remote or wall button.','Broken window blind':'Window blind slats broken; replacement needed for privacy.'};
+    t.desc=DESC[t.issue]||'Tenant reported issue; vendor to inspect and confirm.';
+    const PARTS={'AC not cooling':'AC condenser fan motor','Heat not working':'Furnace igniter','Roof leak stain':'Roof flashing kit','Water leak under kitchen sink':'P-trap + supply line kit','Water heater no hot water':'Water heater element','Dishwasher not draining':'Dishwasher drain pump','Front door lock issue':'Smart lock actuator','Clogged drain':'Drain cable head','Garage door not opening':'Garage door torsion spring','Broken window blind':'Blind slat pack'};
+    if(!t.closed&&t.delay>=4&&(r.id+i)%3==0){
+      const ordered=new Date(t.raised); ordered.setDate(ordered.getDate()+1+(r.id%2));
+      const eta=new Date(ordered); eta.setDate(eta.getDate()+3+((r.id+i)%4));
+      t.parts={name:PARTS[t.issue]||'Replacement part',ordered:ordered,eta:eta};
+    }
+  });
+  return out.sort((a,b)=>b.raised-a.raised);
+}
+function paymentsFor(r){
+  const rnd=seedRand(r.id*7), out=[]; let balance=0;
+  const months=['Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
+  months.forEach((m,i)=>{
+    const due=new Date(2026,6+i,1); let paid=null,kind='On time',fee=0,amt=r.rent;
+    const roll=rnd();
+    if(i==5 && r.status=='Late'){kind='Overdue — not paid';fee=50;balance=r.rent+fee;}
+    else if(r.status=='Vacant'){kind='Vacant — no tenant';amt=0;}
+    else if(roll<0.18){kind='Early / upfront';paid=new Date(due);paid.setDate(paid.getDate()-(2+Math.floor(rnd()*4)));}
+    else if(roll<0.38){kind='Late';fee=50;amt=r.rent+fee;paid=new Date(due);paid.setDate(paid.getDate()+4+Math.floor(rnd()*9));}
+    else {paid=new Date(due);paid.setDate(paid.getDate()+Math.floor(rnd()*3));}
+    out.push({m,due,paid,kind,fee,amt});
+  });
+  return {list:out.reverse(),balance};
+}
+function renewalFor(r){
+  const end=new Date(r.lease_end+'T12:00:00');
+  const decision=new Date(end); decision.setDate(decision.getDate()-60);
+  const offer=new Date(end); offer.setDate(offer.getDate()-90);
+  let status='Not started',detail='Renewal offer will be sent '+fmtD(offer)+'.';
+  const near=(end-new Date(2026,11,13))/864e5<150;
+  if(r.status=='Vacant'){status='Not started';detail='House is vacant. No renewal.';}
+  else if(near && r.id%10<4){status='Signed ✅';detail='Renewal signed Dec 5, 2026. New lease starts after '+fmtD(end)+'.';}
+  else if(near && r.id%10<8){status='Sent — waiting';detail='Renewal offer sent Dec 1, 2026. Tenant has not signed yet.';}
+  else if(near){status='Declined';detail='Tenant declined Dec 8, 2026. Plan move-out / find new tenant.';}
+  return {end,decision,offer,status,detail};
+}
+
+function vacantInfo(r){
+  const today=new Date(2026,11,13);
+  const first=r.id==36;
+  const since=first?new Date(2026,10,18):new Date(2026,10,10+(r.id%18));
+  const days=Math.round((today-since)/864e5);
+  const lastRent=r.rent-150;
+  const loss=Math.round(r.rent/30*days);
+  const lastTenants=['Emily Carter','Noah Bennett','Ava Thompson','Liam Foster','Mia Sullivan','Lucas Reed','Harper Quinn'];
+  const ready=new Date(since); ready.setDate(ready.getDate()+30);
+  const listed=new Date(since); listed.setDate(listed.getDate()+13);
+  const dOff=n=>{const d=new Date(since);d.setDate(d.getDate()+n);return fmtD(d);};
+  return {today,since,days,lastTenant:lastTenants[r.id%lastTenants.length],lastRent,
+    movedOut:new Date(since.getTime()-864e5),
+    loss,ready,listed,listing:r.rent,
+    leads:first?14:11+(r.id%6),tours:first?6:4+(r.id%4),applications:first?2:1+(r.id%3),
+    turn:[['Move-out inspection','Done — '+dOff(1)],['Paint touch-up','Done — '+dOff(8)],['Lock change','Done — '+dOff(2)],['Carpet deep clean','Pending — booked '+dOff(27)],['HVAC check','Pending — booked '+dOff(28)],['Final walk-through / photos','Pending — '+dOff(30)]],
+    next:'Follow up applications today. Manager makes final yes/no after screening. If no approval by the ready date, drop listing by $50 and push to more sites.'};
+}
+function showVacantProfile(r){
+  const v=vacantInfo(r);
+  document.getElementById('house').value=r.id;
+  document.getElementById('profile').innerHTML=`
+  <div class="panel profile" style="margin-top:16px">
+   <h2>🏠 Vacant house — ${fullAddr(r)}</h2>
+   <p class="note"><b>Vacant for ${v.days} days</b> — since ${fmtD(v.since)}. Rent loss so far: <b>${money(v.loss)}</b> (${money(r.rent)}/month ÷ 30 × ${v.days} days).</p>
+   <div class="grid">
+    <div class="kv"><b>How long vacant</b>${v.days} days<br>Vacant since ${fmtD(v.since)}</div>
+    <div class="kv"><b>Last tenant</b>${v.lastTenant}<br>Moved out ${fmtD(v.movedOut)}</div>
+    <div class="kv"><b>Last rent</b>${money(v.lastRent)}/month</div>
+    <div class="kv"><b>Rent loss so far</b><span class="overdue">${money(v.loss)}</span><br>Every extra day ≈ ${money(Math.round(r.rent/30))} lost</div>
+    <div class="kv"><b>Owner</b>${r.owner}<br>${ownerInfo(r.owner).contact} • ${ownerInfo(r.owner).phone}</div>
+    <div class="kv"><b>House details</b>${specs(r)}<br><span class="small">Rent based on ${r.sqft.toLocaleString()} sq ft \u00d7 $${r.rate.toFixed(2)}/sq ft (${r.type})</span></div>
+    <div class="kv"><b>Listing price</b>${money(v.listing)}/month<br>Listed ${fmtD(v.listed)} (Zillow / Apartments.com / Facebook)</div>
+    <div class="kv"><b>Ready date</b>${fmtD(v.ready)}<br>Turn work finishing</div>
+    <div class="kv"><b>Leads for this house</b>${v.leads} leads • ${v.tours} tours • ${v.applications} applications</div>
+   </div>
+   <h3>🛠️ Turn work — make-ready</h3>
+   <div style="overflow:auto"><table><thead><tr><th>Work</th><th>Status</th></tr></thead>
+   <tbody>${v.turn.map(x=>`<tr><td><b>${x[0]}</b></td><td class="${x[1].startsWith('Done')?'closed':'open'}">${x[1]}</td></tr>`).join('')}</tbody></table></div>
+   <h3>📣 Leasing for this house</h3>
+   <p>${v.leads} people asked • ${v.tours} tours booked/done • ${v.applications} applications submitted ($50 screening by screening service).<br>Every lead gets a reply in about 2 minutes; tours are booked and reminders sent. Manager makes final yes/no.</p>
+   ${ownerBlockHtml(r.owner,r.id)}
+   <h3>➡️ Next action</h3>
+   <p><b>${v.next}</b></p>
+   <button onclick="run('leasing',this)">▶ Run leasing demo for this house</button>
+   <button class="alt" onclick="document.getElementById('profile').innerHTML=''">Close</button>
+   <div id="profileLog"></div>
+  </div>`;
+  scrollToProfile();
+}
+function showProfile(id){
+  const r=rows.find(x=>x.id==id); if(!r)return;
+  if(r.status=='Vacant'){showVacantProfile(r);return;}
+  document.getElementById('house').value=r.id;
+  const t=ticketsFor(r), pay=paymentsFor(r), ren=renewalFor(r);
+  const open=t.filter(x=>x.status!='Closed').length;
+  const lateCount=pay.list.filter(x=>x.kind.startsWith('Late')||x.kind.startsWith('Overdue')).length;
+  const earlyCount=pay.list.filter(x=>x.kind.startsWith('Early')).length;
+  document.getElementById('profile').innerHTML=`
+  <div class="panel profile" style="margin-top:16px">
+   <h2>👤 Tenant 360° — ${r.tenant}</h2>
+   <div class="grid">
+    <div class="kv"><b>House</b>${r.address}<br>${r.city}, NC ${r.zip}<br>${specs(r)}</div>
+    <div class="kv"><b>Phone</b>${r.phone}</div>
+    <div class="kv"><b>Owner</b>${r.owner}<br>${ownerInfo(r.owner).contact} • ${ownerInfo(r.owner).phone}</div>
+    <div class="kv"><b>Rent</b>${money(r.rent)}/month • Status: ${r.status}<br><span class="small">Based on ${r.sqft.toLocaleString()} sq ft \u00d7 $${r.rate.toFixed(2)}/sq ft (${r.type})</span></div>
+    <div class="kv"><b>Balance due now</b><span class="${pay.balance?'overdue':''}">${pay.balance?money(pay.balance)+' overdue':'$0 — nothing due'}</span></div>
+    <div class="kv"><b>Lease ends / renewal date</b>${fmtD(ren.end)}<br>Decision needed by ${fmtD(ren.decision)}</div>
+   </div>
+   ${ownerBlockHtml(r.owner,r.id)}
+   <h3>🔧 Maintenance — ${open} open, ${t.length-open} past/closed</h3>
+   <table class="maint"><colgroup><col style="width:24%"><col style="width:15%"><col style="width:15%"><col style="width:18%"><col style="width:12%"><col style="width:16%"></colgroup>
+   <thead><tr><th>Problem</th><th>Raised</th><th>Closed</th><th>Vendor</th><th>Who pays</th><th>Amount paid</th></tr></thead>
+   <tbody>${t.map(x=>`<tr><td><b>${x.issue}</b><br>${x.no}<br><span class="small">${x.desc}</span><br><span class="${x.status=='Closed'?'closed':'open'}">${x.status}</span>${x.parts?'<br><span class="small">⏳ Waiting for Parts: '+x.parts.name+'<br>Ordered '+fmtD(x.parts.ordered)+' • ETA '+fmtD(x.parts.eta)+'</span>':''}</td><td>${fmtDT(x.created)}<br><span class="small">${x.closed?'Done in '+x.delay+' days':'Delay: '+x.delay+' days'}</span></td><td>${x.closed?fmtD(x.closed):'Not closed yet'}</td><td>${x.vendor}</td><td>${x.pays}</td><td class="amt">${x.status=='Closed'?money(x.cost):'<span class="est">Estimate</span>'+money(x.cost)}</td></tr>`).join('')}</tbody></table>
+   <h3>💵 Rent payments — last 6 months (${lateCount} late/overdue, ${earlyCount} early/upfront)</h3>
+   <div style="overflow:auto"><table><thead><tr><th>Month</th><th>Due date</th><th>Date paid</th><th>How paid</th><th>Amount</th></tr></thead>
+   <tbody>${pay.list.map(x=>`<tr><td>${x.m}</td><td>${fmtD(x.due)}</td><td>${x.paid?fmtD(x.paid):'<span class="overdue">Not paid</span>'}</td><td class="${x.kind.startsWith('Overdue')||x.kind.startsWith('Late')?'overdue':''}">${x.kind}${x.fee?' (incl. $50 late fee)':''}</td><td>${x.amt?money(x.amt):'—'}</td></tr>`).join('')}</tbody></table></div>
+   <h3>📝 Lease renewal</h3>
+   <p><b>Renewal status: ${ren.status}</b><br>${ren.detail}<br>Lease ends ${fmtD(ren.end)}. Renewal offer date: ${fmtD(ren.offer)}. Tenant must decide by ${fmtD(ren.decision)}.</p>
+   <button onclick="run('maintenance',this)">▶ Run maintenance demo for ${r.tenant.split(' ')[0]}</button>
+   <button class="alt" onclick="document.getElementById('profile').innerHTML=''">Close profile</button>
+   <div id="profileLog"></div>
+  </div>`;
+  scrollToProfile();
+}
+function bigSearch(){
+  const q=document.getElementById('bigq').value.trim().toLowerCase();
+  document.getElementById('q').value=q; render();
+  const box=document.getElementById('matches');
+  if(!q){box.innerHTML='';return;}
+  const hay=r=>{const o=ownerInfo(r.owner);
+    return (r.tenant+' '+r.address+' '+r.city+' '+r.zip+' '+r.phone+' '+r.owner+' '+o.contact+' '+o.phone+' '+o.address+' '+specs(r)+' '+ticketsFor(r).map(t=>t.no+' '+t.issue+' '+t.desc).join(' ')).toLowerCase();};
+  const hits=rows.filter(r=>hay(r).includes(q));
+  // Owners matching the search (by owner name, contact name, phone or address)
+  const owners=[...new Set(hits.map(r=>r.owner))]
+    .filter(owner=>{const o=ownerInfo(owner);
+      return (owner+' '+o.contact+' '+o.phone+' '+o.address).toLowerCase().includes(q);});
+  let h=owners.map(owner=>{const o=ownerInfo(owner),st=ownerStats(owner);
+    return `<button class="result" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')">🏠 <b>Owner: ${owner}</b> — ${o.contact} • ${o.phone} • ${o.address}<br>${st.houses.length} houses • ${money(st.rentMo)}/mo rent • Payout (est.) ${money(st.payout)} &nbsp;→ View owner &amp; all houses</button>`;}).join('');
+  h+=hits.slice(0,12).map(r=>`<button class="result" onclick="showProfile(${r.id})">${r.status=='Vacant'?'🏠':'👤'} <b>${r.tenant}</b> — ${fullAddr(r)} • ${r.phone} • ${money(r.rent)}/mo • ${r.status}<br>${specs(r)}<br>Owner: ${r.owner} (${ownerInfo(r.owner).contact}, ${ownerInfo(r.owner).phone})</button>`).join('');
+  if(hits.length>12)h+='<p class="small">Showing 12 of '+hits.length+' houses. Tap the owner above to see every house they hold.</p>';
+  box.innerHTML=h||'<p>No match. Try a tenant first name (James), an owner name (Lake Norman), or a street name.</p>';
+}
+
+// ---- Overall dashboard (computed from rows + history functions) ----
+function sc(n){return Math.round(n).toLocaleString()}
+function scm(n){return money(Math.round(n))}
+const ICONS={
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+ dollar:'<path d="M12 2v20"/><path d="M17 6.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.7 0 5 10 2.8 10 7.1 0 2.1-2 3.7-5 3.7-2.4 0-4.2-.8-5-2"/>',
+ alert:'<path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17.2" r=".4" fill="#fff"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ wrench:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/>',
+ key:'<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M13.5 9.5l2.5 2.5"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18.5 14.8c1.6.8 2.5 2.4 2.5 5.2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'};
+function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]||ICONS.home}</svg></span>`}
+function tileForLabel(label){const l=label.toLowerCase();
+ if(/waiting for parts/.test(l))return 'parts';
+ if(/on time/.test(l))return 'onTime';
+ if(/late repairs/.test(l))return 'lateRepairs';
+ if(/yet to repair|immediate attention/.test(l))return 'yetToRepair';
+ if(/urgent/.test(l))return 'urgent';
+ if(/closed/.test(l))return 'closedDec';
+ if(/maintenance open|open work/.test(l))return 'openTickets';
+ if(/overdue|late rent/.test(l))return 'late';
+ if(/total rent/.test(l))return 'totalRent';
+ if(/rent collected/.test(l))return 'collected';
+ if(/rent expected/.test(l))return 'expected';
+ if(/total houses/.test(l))return 'totalHouses';
+ if(/vacant/.test(l))return 'vacant';
+ if(/occupancy/.test(l))return 'occupancy';
+ if(/waiting for manager|approvals/.test(l))return 'approvals';
+ if(/lease ends in 30/.test(l))return 'exp30';
+ if(/lease ends in 60/.test(l))return 'exp60';
+ if(/lease ends in 90|leases expiring/.test(l))return 'exp90';
+ if(/signed/.test(l))return 'signed';
+ if(/waiting/.test(l))return 'waiting';
+ if(/not started/.test(l))return 'notStarted';
+ if(/declined/.test(l))return 'declined';
+ if(/leads/.test(l))return 'leads';
+ if(/tours/.test(l))return 'tours';
+ if(/applications/.test(l))return 'applications';
+ if(/payout/.test(l))return 'payout';
+ if(/hours/.test(l))return 'hours';
+ if(/owners/.test(l))return 'owners';
+ if(/renewal|lease/.test(l))return 'renewals';
+ if(/repair/.test(l))return 'repairs';
+ if(/maintenance/.test(l))return 'maintenance';
+ return 'rent';}
+function kpi(icon,color,label,big,sub,extra){const t=tileForLabel(label);return `<div class="kpi" role="button" tabindex="0" title="View ${label}" onclick="showTile('${t}',this)" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();showTile('${t}',this)}">${chip(icon,color)}<div class="lbl">${label}</div><div class="big">${big}</div><div class="sub2">${sub}</div>${extra||''}<div class="viewhint">Tap to view list \u2192</div></div>`}
+function card(label,big,sub){const l=label.toLowerCase();let c='c-blue',color='blue',icon='home';
+ if(/overdue|urgent|declined|late repairs/.test(l)){c='c-red';color='red';icon='alert';}
+ else if(/vacant|waiting|maintenance open|ends in|yet to repair|waiting for parts/.test(l)){c='c-orange';color='orange';icon=/ends in/.test(l)?'calendar':(/maintenance/.test(l)?'wrench':'key');}
+ else if(/collected|payout|signed|hours saved|closed|on time/.test(l)){c='c-green';color='green';icon=/collected|payout/.test(l)?'dollar':'check';}
+ else if(/leads|tours|applications|owners/.test(l)){c='c-purple';color='purple';icon='users';}
+ else if(/expected/.test(l)){icon='dollar';}
+ else if(/not started/.test(l)){icon='clock';}
+ const t=tileForLabel(label);
+ return `<div class="card ${c}" role="button" tabindex="0" title="View ${label}" onclick="showTile('${t}',this)" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();showTile('${t}',this)}"><div class="cardhead">${chip(icon,color)}<span>${label}</span></div><div class="big">${big}</div><div>${sub}</div><div class="viewhint">Tap to view list \u2192</div></div>`}
+function renderDashboard(){
+ const today=new Date(2026,11,13);
+ const occupied=rows.filter(r=>r.status!='Vacant'), vacant=rows.filter(r=>r.status=='Vacant');
+ const expected=occupied.reduce((a,r)=>a+r.rent,0);
+ let collected=0, overdueAmt=0, lateTenants=[];
+ rows.forEach(r=>{const pay=paymentsFor(r);const dec=pay.list.find(x=>x.m=='Dec 2026');
+   if(dec&&dec.paid)collected+=dec.amt;
+   if(pay.balance){overdueAmt+=pay.balance;lateTenants.push(r);}});
+ const allT=[]; rows.forEach(r=>ticketsFor(r).forEach(t=>allT.push({r,t})));
+ const open=allT.filter(x=>x.t.status=='Open'), prog=allT.filter(x=>x.t.status=='In progress');
+ const closedDec=allT.filter(x=>x.t.closed&&x.t.closed.getFullYear()==2026&&x.t.closed.getMonth()==11);
+ const EMERG=['AC not cooling','Heat not working','Water leak under kitchen sink','Roof leak stain','Water heater no hot water'];
+ const emerg=allT.filter(x=>x.t.status!='Closed'&&EMERG.includes(x.t.issue));
+ const exp=d=>occupied.filter(r=>{const days=(new Date(r.lease_end+'T12:00:00')-today)/864e5;return days>=0&&days<=d}).length;
+ const nextEnd=occupied.map(r=>r.lease_end).sort()[0];
+ const nextCount=occupied.filter(r=>r.lease_end==nextEnd).length;
+ const ren={}; rows.forEach(r=>{const st=renewalFor(r).status;ren[st]=(ren[st]||0)+1});
+ const declined=ren['Declined']||0;
+ const leads=vacant.reduce((a,r)=>a+vacantInfo(r).leads,0)+declined*3, tours=Math.round(leads*0.45), apps=Math.round(tours*0.4);
+ const owners=new Set(rows.map(r=>r.owner)).size;
+ const ownerMaint=closedDec.filter(x=>x.t.pays=='Owner').reduce((a,x)=>a+x.t.cost,0);
+ const payout=[...new Set(rows.map(r=>r.owner))].reduce((a,o)=>a+ownerStats(o).payout,0);
+ const hours=Math.round((open.length+prog.length+closedDec.length)*1.5)+Math.round(occupied.length*0.25)+owners+Math.round(leads*0.5);
+ const occPct=Math.round(occupied.length/rows.length*100);
+ const collPct=expected?Math.round(collected/expected*100):0;
+ const approvals=open.length+(ren['Sent — waiting']||0);
+ const vacDays=vacant.length?vacantInfo(vacant[0]).days:0;
+ const months=['Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
+ const monthly=months.map(m=>{let t=0;rows.forEach(r=>{const x=paymentsFor(r).list.find(y=>y.m==m);if(x&&x.paid)t+=x.amt});return t});
+ const maxM=Math.max.apply(null,monthly.concat([1]));
+ const decVsNov=monthly[4]?Math.round((monthly[5]-monthly[4])/monthly[4]*100):0;
+ const statusMix=['Paid','Due soon','Late','Maintenance','Vacant'].map(st=>({st,n:rows.filter(r=>r.status==st).length}));
+ const mixColors={Paid:'#0F766E','Due soon':'#D9A441',Late:'#DC2626',Maintenance:'#F59E0B',Vacant:'#1B3A5B'};
+ const circ=2*Math.PI*54, occArc=circ*occupied.length/rows.length;
+ const trend=(v,goodWhenUp)=>{const up=v>0,flat=v==0;const good=flat||(up===goodWhenUp);return '<span class="trend '+(flat?'flat':good?'up':'down')+'">'+(flat?'\u2192':up?'\u2191':'\u2193')+' '+Math.abs(v)+'% vs Nov</span>'};
+ let h='<div class="kpis">'
+  +kpi('home','green','Occupancy',occPct+'%',sc(occupied.length)+' of '+sc(rows.length)+' occupied',trend(0,true))
+  +kpi('dollar','teal','Rent collected',collPct+'%',scm(collected)+' of '+scm(expected)+' billed','<div class="progress"><div class="bar" style="width:'+collPct+'%"></div></div>'+trend(decVsNov,true))
+  +kpi('alert','red','Late Rent',scm(overdueAmt),sc(lateTenants.length)+' late tenants',trend(decVsNov<0?Math.abs(decVsNov):-decVsNov,false))
+  +kpi('calendar','orange','Leases expiring',sc(exp(90)),'Next 90 days')
+  +kpi('wrench','blue','Open work orders',sc(open.length+prog.length),sc(open.length)+' open • '+sc(prog.length)+' in progress')
+  +kpi('key','purple','Vacant days',vacDays+' days',sc(vacant.length)+' vacant houses')
+  +kpi('check','orange','Waiting for Manager OK',sc(approvals),'Repairs + renewals need your OK')
+  +kpi('alert','red','Urgent Repairs',sc(emerg.length),'AC / heat / leak / hot water')
+  +'</div>'
+  +'<div class="charts">'
+  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'occupancy\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'occupancy\',this)}"><h3>Occupancy</h3><div class="cap">Houses with a tenant today</div><div class="donutwrap"><div class="donut"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="#E2E8F0" stroke-width="16"/><circle cx="66" cy="66" r="54" fill="none" stroke="#0F766E" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+occArc+' '+circ+'"/></svg><div class="ctr"><div><b>'+occPct+'%</b><span>OCCUPIED</span></div></div></div><div class="legend"><span class="dot" style="background:#0F766E"></span>Occupied — '+sc(occupied.length)+'<br><span class="dot" style="background:#1B3A5B"></span>Vacant — '+sc(vacant.length)+'<br><span class="dot" style="background:#D9A441"></span>Total Houses: '+sc(rows.length)+'</div></div><div class="viewhint">Tap to view list \u2192</div></div>'
+  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'monthly\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'monthly\',this)}"><h3>Rent collected — last 6 months</h3><div class="cap">Money actually received each month</div><div class="bars">'+monthly.map((v,i)=>'<div class="barcol'+(i==5?' now':'')+'"><span class="val">'+scm(v)+'</span><div class="col" style="height:'+Math.max(6,Math.round(v/maxM*100))+'px"></div><span class="mo">'+months[i].slice(0,3)+'</span></div>').join('')+'</div><div class="viewhint">Tap to view list \u2192</div></div>'
+  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'mix\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'mix\',this)}"><h3>Portfolio mix</h3><div class="cap">All '+sc(rows.length)+' houses by status today</div>'+statusMix.map(x=>'<div class="mixrow"><span>'+x.st+'</span><span class="mixtrack"><span class="mixfill" style="display:block;width:'+(x.n/rows.length*100)+'%;background:'+mixColors[x.st]+'"></span></span><b>'+x.n+'</b></div>').join('')+'<div class="viewhint">Tap to view list \u2192</div></div>'
+  +'</div><h3 id="sec-rent">Rent &amp; maintenance</h3><div class="cards">';
+ h+=card('Total houses',sc(rows.length),sc(occupied.length)+' occupied • '+sc(vacant.length)+' vacant');
+ vacant.forEach(v0=>{const vi=vacantInfo(v0);h+=`<div class="card clickable c-orange" role="button" tabindex="0" onclick="showProfile(${v0.id})" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();showProfile(${v0.id})}" title="View vacant property"><div>🏠 Vacant Property &nbsp;→</div><div class="big">${vi.days} days vacant</div><div>${fullAddr(v0)}<br>Since ${fmtD(vi.since)} • Loss ${money(vi.loss)} • Ready ${fmtD(vi.ready)}</div><div class="viewhint">Tap to view vacant details →</div></div>`;});
+ h+=card('Total rent — all 313 houses',scm(rows.reduce((a,r)=>a+r.rent,0)),sc(occupied.length)+' occupied '+scm(expected)+' expected \u2022 '+sc(vacant.length)+' vacant '+scm(vacant.reduce((a,r)=>a+r.rent,0))+' listing');
+ h+=card('Rent expected (Dec)',scm(expected),'Occupied houses');
+ h+=card('Rent collected (Dec)',scm(collected),Math.round(collected/expected*100)+'% of expected');
+ h+=card('Overdue now',scm(overdueAmt),sc(lateTenants.length)+' late tenants');
+ h+=card('Maintenance open',sc(open.length),sc(prog.length)+' in progress');
+ h+=card('Closed this month',sc(closedDec.length)+' \u2022 '+scm(closedDec.reduce((a,x)=>a+x.t.cost,0)),'December 2026 \u2022 closed cost');
+ h+=card('Urgent Repairs',sc(emerg.length),'AC / heat / leak / hot water');
+ const onTime=closedDec.filter(x=>x.t.delay<=3), lateRep=(open.concat(prog)).filter(x=>x.t.delay>=4);
+ h+=card('On Time Repairs',sc(onTime.length),'Closed in Dec within 3 days');
+ h+=card('Late Repairs',sc(lateRep.length),'Open 4+ days — delayed');
+ h+=card('Yet to Repair / Immediate Attention',sc(open.length+prog.length),'All open tickets \u2022 '+sc(emerg.length)+' urgent');
+ h+=card('Waiting for Parts',sc((open.concat(prog)).filter(x=>x.t.parts).length),'Part ordered • ETA in list');
+ h+='</div><h3 id="sec-renewals">Leases &amp; renewals</h3><div class="cards">';
+ h+=card('Lease ends in 30 days',sc(exp(30)),'From Dec 13, 2026');
+ h+=card('Lease ends in 60 days',sc(exp(60)),'');
+ h+=card('Lease ends in 90 days',sc(exp(90)),'Next leases end '+fmtD(new Date(nextEnd+'T12:00:00'))+' ('+sc(nextCount)+' houses)');
+ h+=card('Renewals signed',sc(ren['Signed ✅']||0),'');
+ h+=card('Renewal sent — waiting',sc(ren['Sent — waiting']||0),'Follow up these tenants');
+ h+=card('Renewal not started',sc(ren['Not started']||0),'Includes vacant houses');
+ h+=card('Renewal declined',sc(declined),'Plan move-out / new tenant');
+ h+='</div><h3 id="sec-owners">Leasing, owners &amp; time saved (this month)</h3><div class="cards">';
+ h+=card('New leasing leads',sc(leads),'This month');
+ h+=card('Tours booked',sc(tours),'Booked + reminded');
+ h+=card('Applications',sc(apps),'Screening by screening service');
+ h+=card('Owner payouts (est.)',scm(payout),'Collected − 8% fee − owner maintenance');
+ h+=card('Staff hours saved (est.)',sc(hours)+' hrs','Replies, reminders, tickets, reports');
+ h+=card('Owners',sc(owners),'Monthly report for each');
+ h+='</div><h3 id="sec-maintenance">Recent activity</h3><div class="chart" style="margin-bottom:6px" role="button" tabindex="0" onclick="showTile(\'activity\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'activity\',this)}"><ul class="feed">'
+  +emerg.slice(0,2).map(x=>'<li onclick="event.stopPropagation();showProfile('+x.r.id+')"><span class="fdot" style="background:#DC2626">!</span><span><b>Urgent repair '+x.t.no+'</b> — '+x.t.issue+'<small>'+x.r.tenant+', '+fullAddr(x.r)+' \u2022 raised '+fmtD(x.t.raised)+'</small></span></li>').join('')
+  +lateTenants.slice(0,2).map(r=>'<li onclick="event.stopPropagation();showProfile('+r.id+')"><span class="fdot" style="background:#D97706">$</span><span><b>Late Rent</b> — '+money(paymentsFor(r).balance)+' overdue<small>'+r.tenant+', '+fullAddr(r)+'</small></span></li>').join('')
+  +closedDec.slice(0,2).map(x=>'<li onclick="event.stopPropagation();showProfile('+x.r.id+')"><span class="fdot" style="background:#0F766E">\u2713</span><span><b>Repair closed '+x.t.no+'</b> — '+x.t.issue+'<small>'+x.r.tenant+', '+fullAddr(x.r)+' \u2022 '+money(x.t.cost)+' \u2022 '+fmtD(x.t.closed)+'</small></span></li>').join('')
+  +rows.filter(r=>renewalFor(r).status.indexOf('Signed')==0).slice(0,2).map(r=>'<li onclick="event.stopPropagation();showProfile('+r.id+')"><span class="fdot" style="background:#1B3A5B">\u2713</span><span><b>Renewal signed</b><small>'+r.tenant+', '+fullAddr(r)+' \u2022 lease ends '+fmtD(new Date(r.lease_end+'T12:00:00'))+'</small></span></li>').join('')
+  +'</ul><div class="viewhint">Tap to view all activity \u2192</div></div><h3 id="sec-repairs">🚨 Priority Queue — Action Required Today</h3>';
+ const alerts=[];
+ emerg.forEach(x=>alerts.push({id:x.r.id,txt:'🔴 Urgent repair '+x.t.no+': '+x.t.issue+' — '+x.r.tenant+', '+fullAddr(x.r)+' ('+x.t.status+', raised '+fmtD(x.t.raised)+(x.t.parts?', ⏳ Waiting for Parts: '+x.t.parts.name+', ETA '+fmtD(x.t.parts.eta):'')+')'}));
+ vacant.forEach(r=>{const vi=vacantInfo(r);alerts.push({id:r.id,txt:'🏠 Vacant '+vi.days+' days (since '+fmtD(vi.since)+') — '+fullAddr(r)+' • loss '+money(vi.loss)+' • ready '+fmtD(vi.ready)});});
+ lateTenants.forEach(r=>alerts.push({id:r.id,txt:'💵 Overdue '+money(paymentsFor(r).balance)+' — '+r.tenant+', '+fullAddr(r)}));
+ rows.filter(r=>renewalFor(r).status=='Declined').forEach(r=>alerts.push({id:r.id,txt:'📝 Renewal declined — '+r.tenant+', '+fullAddr(r)+', lease ends '+fmtD(new Date(r.lease_end+'T12:00:00'))}));
+ open.filter(x=>!EMERG.includes(x.t.issue)).forEach(x=>alerts.push({id:x.r.id,txt:'🔧 Open '+x.t.no+': '+x.t.issue+' — '+x.r.tenant+', '+fullAddr(x.r)}));
+ h+=alerts.slice(0,12).map(a=>`<button class="alert" onclick="showProfile(${a.id})">${a.txt}</button>`).join('');
+ h+='<p class="small">Top '+Math.min(12,alerts.length)+' of '+alerts.length+' priority items &bull; Synced with tenant profiles</p>';
+ document.getElementById('dashboard').innerHTML=h;
+}
+// ---- Command Center tiles + every KPI/card detail (opens below the tapped tile) ----
+function closeTile(){
+  document.getElementById('tileDetail').innerHTML='';
+  document.querySelectorAll('.command .pills button').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});
+}
+function showTile(kind,el){
+  const today=new Date(2026,11,13);
+  const occupied=rows.filter(r=>r.status!='Vacant'), vacant=rows.filter(r=>r.status=='Vacant');
+  const allT=[]; rows.forEach(r=>ticketsFor(r).forEach(t=>allT.push({r,t})));
+  const openT=allT.filter(x=>x.t.status!='Closed').sort((a,b)=>b.t.raised-a.t.raised);
+  const EMERG=['AC not cooling','Heat not working','Water leak under kitchen sink','Roof leak stain','Water heater no hot water'];
+  const emerg=openT.filter(x=>EMERG.includes(x.t.issue));
+  const otherOpen=openT.filter(x=>!EMERG.includes(x.t.issue));
+  const closedDec=allT.filter(x=>x.t.closed&&x.t.closed.getFullYear()==2026&&x.t.closed.getMonth()==11)
+    .sort((a,b)=>b.t.closed-a.t.closed);
+  const closedDecCost=closedDec.reduce((a,x)=>a+x.t.cost,0);
+  const expected=occupied.reduce((a,r)=>a+r.rent,0);
+  let collected=0; const late=[],paid=[],due=[];
+  rows.forEach(r=>{const pay=paymentsFor(r),dec=pay.list.find(x=>x.m=='Dec 2026');
+    if(dec&&dec.paid){collected+=dec.amt;paid.push({r,dec});}
+    if(pay.balance)late.push({r,balance:pay.balance});
+    else if(r.status=='Due soon')due.push(r);});
+  const overdue=late.reduce((a,x)=>a+x.balance,0);
+  const ownerNames=[...new Set(rows.map(r=>r.owner))].sort();
+  const renList=rows.map(r=>({r,ren:renewalFor(r)})).sort((a,b)=>a.ren.end-b.ren.end);
+  const renCnt=s=>renList.filter(x=>x.ren.status==s).length;
+  const declinedHouses=renList.filter(x=>x.ren.status=='Declined').map(x=>x.r);
+  const leads=vacant.reduce((a,r)=>a+vacantInfo(r).leads,0)+declinedHouses.length*3, tours=Math.round(leads*0.45), apps=Math.round(tours*0.4);
+  const ownerMaintDec=closedDec.filter(x=>x.t.pays=='Owner').reduce((a,x)=>a+x.t.cost,0);
+  const payoutTotal=ownerNames.reduce((a,o)=>a+ownerStats(o).payout,0);
+
+  const item=(id,main,sub)=>`<button type="button" class="tile-item" onclick="showProfile(${id})">${main}<small>${sub} &nbsp;→ View ${rows.find(r=>r.id==id)&&rows.find(r=>r.id==id).status=='Vacant'?'vacant house':'tenant'}</small></button>`;
+  const goItem=(k,main,sub)=>`<button type="button" class="tile-item" onclick="showTile('${k}',this)">${main}<small>${sub} &nbsp;→ View list</small></button>`;
+  const ticketItem=x=>item(x.r.id,`<b>${x.t.no} \u2022 ${x.t.issue}</b> — ${x.t.status} • ${x.t.status=='Closed'?'Paid':'Estimate'} ${money(x.t.cost)}`,
+    x.t.desc+' Created '+fmtDT(x.t.created)+' • '+(x.t.closed?'Done in '+x.t.delay+' day'+(x.t.delay==1?'':'s')+' • Closed '+fmtD(x.t.closed):'Delay: '+x.t.delay+' day'+(x.t.delay==1?'':'s'))
+    +(x.t.parts?' • ⏳ Waiting for Parts: '+x.t.parts.name+' • Ordered '+fmtD(x.t.parts.ordered)+' • ETA delivery '+fmtD(x.t.parts.eta)+(x.t.parts.eta<new Date(2026,11,13)?' (ETA passed \u2014 chase vendor)':''):'')
+    +' • '+x.r.tenant+', '+fullAddr(x.r)+' • Vendor: '+x.t.vendor+' • '+x.t.pays+' pays • Owner: '+x.r.owner);
+  const houseItem=r=>item(r.id,`<b>${r.tenant}</b> — ${fullAddr(r)}`,
+    specs(r)+' • Rent '+money(r.rent)+'/mo • Status: '+r.status+' • Lease ends '+fmtD(new Date(r.lease_end+'T12:00:00'))+' • Owner: '+r.owner+' • '+r.phone);
+  const renItem=x=>item(x.r.id,`<b>${x.r.tenant}</b> — Renewal: ${x.ren.status}`,
+    fullAddr(x.r)+' • Lease ends '+fmtD(x.ren.end)+' • Decide by '+fmtD(x.ren.decision)+' • '+money(x.r.rent)+'/mo • Owner: '+x.r.owner);
+  // Summary cells are buttons too — no dead numbers
+  const sum=cells=>'<div class="tile-summary">'+cells.map(c=>c[3]
+    ?`<button type="button" onclick="showTile('${c[3]}',this)"><span>${c[0]}</span><b>${c[1]}</b>${c[2]||''}<span class="go">Tap to view list →</span></button>`
+    :`<div><span>${c[0]}</span><b>${c[1]}</b>${c[2]||''}</div>`).join('')+'</div>';
+  const ownerCards=()=>ownerNames.map(owner=>{
+      const st=ownerStats(owner);
+      return `<button type="button" class="tile-item" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')"><b>${owner}</b> — ${st.houses.length} house${st.houses.length==1?'':'s'} • Payout (est.) ${money(st.payout)}<small>${ownerInfo(owner).contact} • ${ownerInfo(owner).phone} • ${ownerInfo(owner).address}<br>${st.occ.length} occupied${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' vacant':''} • Rent ${money(st.rentMo)}/mo • Collected Dec ${money(st.coll)}${st.late?' • '+st.late+' late':''} &nbsp;→ View owner &amp; houses</small></button>`;
+    }).join('');
+  const leasingSources=()=>{
+    const src=vacant.map(r=>({r,n:14,t:vacantInfo(r).tours,a:vacantInfo(r).applications,why:'Vacant house — listed '+fmtD(vacantInfo(r).listed)}));
+    let tLeft=tours-src.reduce((a,x)=>a+x.t,0), aLeft=apps-src.reduce((a,x)=>a+x.a,0);
+    declinedHouses.forEach((r,i)=>{
+      const t=i<declinedHouses.length-1?Math.max(0,Math.round(tLeft/(declinedHouses.length-i))):Math.max(0,tLeft);
+      const a=i<declinedHouses.length-1?Math.max(0,Math.round(aLeft/(declinedHouses.length-i))):Math.max(0,aLeft);
+      tLeft-=t; aLeft-=a;
+      src.push({r,n:3,t:t,a:a,why:'Renewal declined — finding next tenant'});
+    });
+    return src;
+  };
+
+  let title='',sub='',body='';
+  const expWithin=d=>occupied.filter(r=>{const days=(new Date(r.lease_end+'T12:00:00')-today)/864e5;return days>=0&&days<=d})
+    .sort((a,b)=>a.lease_end<b.lease_end?-1:1);
+  const upcoming=occupied.slice().sort((a,b)=>a.lease_end<b.lease_end?-1:1).slice(0,8);
+
+  if(kind=='rent'){
+    title='💵 Rent — December 2026'; sub='Late tenants first, then rent already collected. Tap any number or tenant.';
+    body=sum([['Total rent (all '+rows.length+')',money(rows.reduce((a,r)=>a+r.rent,0)),'Per month','totalRent'],['Expected',money(expected),occupied.length+' occupied houses','expected'],['Collected',money(collected),Math.round(collected/expected*100)+'% of expected','collected'],['Overdue',money(overdue),late.length+' late tenants','late'],['Due soon',due.length+' tenants','Reminder going out','dueSoon']])
+      +'<h4>🔴 Late / overdue ('+late.length+')</h4>'
+      +(late.length?late.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.balance)} overdue`,fullAddr(x.r)+' • Rent '+money(x.r.rent)+'/mo • '+x.r.phone)).join(''):'<p>No late tenants.</p>')
+      +'<h4>🟠 Due soon ('+due.length+')</h4>'+due.map(r=>houseItem(r)).join('')
+      +'<h4>🟢 Collected in December ('+paid.length+')</h4>'
+      +paid.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.dec.amt)} paid`,fullAddr(x.r)+' • Paid '+fmtD(x.dec.paid)+' • '+x.dec.kind)).join('');
+  } else if(kind=='totalRent'){
+    const totalAll=rows.reduce((a,r)=>a+r.rent,0), vacRent=vacant.reduce((a,r)=>a+r.rent,0);
+    title='💵 Total rent — all '+rows.length+' houses: '+money(totalAll)+'/mo';
+    sub='Every house, occupied and vacant. Rent is based on sq ft and house type. Tap a house for tenant + owner.';
+    body=sum([['Total rent (all '+rows.length+')',money(totalAll),'Per month','totalRent'],['Expected (occupied)',money(expected),occupied.length+' houses','expected'],['Collected (Dec)',money(collected),paid.length+' tenants paid','collected'],['Vacant listing rent',money(vacRent),vacant.length+' vacant houses','vacant']])
+      +rows.slice().sort((a,b)=>b.rent-a.rent).map(r=>houseItem(r)).join('');
+  } else if(kind=='expected'){
+    title='💵 Rent expected — December 2026'; sub='Rent billed to every occupied house this month.';
+    body=sum([['Expected',money(expected),occupied.length+' occupied houses','expected'],['Collected',money(collected),Math.round(collected/expected*100)+'% of expected','collected'],['Overdue',money(overdue),late.length+' late tenants','late']])
+      +occupied.map(r=>houseItem(r)).join('');
+  } else if(kind=='collected'){
+    title='🟢 Rent collected — December 2026'; sub=paid.length+' tenants have paid '+money(collected)+' of '+money(expected)+' expected.';
+    body=sum([['Collected',money(collected),paid.length+' tenants paid','collected'],['Expected',money(expected),occupied.length+' occupied houses','expected'],['Overdue',money(overdue),late.length+' late tenants','late']])
+      +paid.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.dec.amt)} paid`,fullAddr(x.r)+' • Paid '+fmtD(x.dec.paid)+' • '+x.dec.kind+' • Owner: '+x.r.owner)).join('');
+  } else if(kind=='late'){
+    title='🔴 Late Rent — overdue now'; sub=late.length+' tenants owe '+money(overdue)+' (rent + $50 late fee each). Tap a tenant for payment history.';
+    body=sum([['Overdue now',money(overdue),late.length+' late tenants','late'],['Collected',money(collected),'December so far','collected'],['Expected',money(expected),occupied.length+' occupied houses','expected']])
+      +(late.length?late.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.balance)} overdue`,fullAddr(x.r)+' • Rent '+money(x.r.rent)+'/mo • '+x.r.phone+' • Owner: '+x.r.owner)).join(''):'<p>No late tenants.</p>');
+  } else if(kind=='dueSoon'){
+    title='🟠 Rent due soon'; sub='These tenants get an automatic reminder with a payment link.';
+    body=sum([['Due soon',due.length+' tenants','','dueSoon'],['Collected',money(collected),'December so far','collected'],['Overdue',money(overdue),late.length+' late tenants','late']])
+      +due.map(r=>houseItem(r)).join('');
+  } else if(kind=='monthly'||kind.indexOf('month:')==0){
+    const months=['Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
+    const totals=months.map(m=>{let t=0,n=0;rows.forEach(r=>{const x=paymentsFor(r).list.find(y=>y.m==m);if(x&&x.paid){t+=x.amt;n++;}});return {m,t,n};});
+    if(kind=='monthly'){
+      title='💵 Rent collected — last 6 months'; sub='Tap a month to see every tenant who paid that month.';
+      body=totals.map(x=>goItem('month:'+x.m,`<b>${x.m}</b> — ${money(x.t)} collected`,x.n+' tenants paid')).join('');
+    } else {
+      const m=kind.slice(6), list=[];
+      rows.forEach(r=>{const x=paymentsFor(r).list.find(y=>y.m==m);if(x&&x.paid)list.push({r,x});});
+      title='💵 Rent collected — '+m; sub=list.length+' tenants paid '+money(list.reduce((a,y)=>a+y.x.amt,0))+' in '+m+'.';
+      body=sum(months.map(mm=>{const tt=totals.find(y=>y.m==mm);return [mm,money(tt.t),tt.n+' paid','month:'+mm];}))
+        +list.map(y=>item(y.r.id,`<b>${y.r.tenant}</b> — ${money(y.x.amt)} paid`,fullAddr(y.r)+' • Paid '+fmtD(y.x.paid)+' • '+y.x.kind)).join('');
+    }
+  } else if(kind=='maintenance'||kind=='openTickets'||kind=='openOnly'||kind=='inProgress'){
+    const open=openT.filter(x=>x.t.status=='Open'), prog=openT.filter(x=>x.t.status=='In progress');
+    const list=kind=='openOnly'?open:kind=='inProgress'?prog:openT;
+    title=kind=='openOnly'?'🔧 Maintenance — open (waiting to start)':kind=='inProgress'?'🔧 Maintenance — in progress':'🔧 Maintenance — all open tickets';
+    sub=list.length+' ticket'+(list.length==1?'':'s')+' shown. Tap any number to filter, or a ticket for the tenant.';
+    body=sum([['All open tickets',openT.length,'Open + in progress','openTickets'],['Open',open.length,'Waiting to start','openOnly'],['In progress',prog.length,'Vendor working','inProgress'],['Urgent repairs',emerg.length,'AC / heat / leak','urgent'],['Closed in Dec',closedDec.length,'December 2026','closedDec'],['Closed cost (Dec)',money(closedDecCost),'Repairs finished','closedDec']])
+      +list.map(ticketItem).join('');
+  } else if(kind=='repairs'||kind=='urgent'){
+    title=kind=='urgent'?'🚨 Urgent Repairs — action today ('+emerg.length+')':'🚨 Repairs — urgent first';
+    sub='Urgent = AC, heat, leak or hot water. Tap any number to filter, or a repair for the tenant.';
+    body=sum([['Urgent repairs',emerg.length,'AC / heat / leak / hot water','urgent'],['All open tickets',openT.length,'Open + in progress','openTickets'],['Closed in Dec',closedDec.length,'December 2026','closedDec'],['Closed cost (Dec)',money(closedDecCost),'Repairs finished','closedDec']])
+      +'<h4>🔴 Urgent — action today ('+emerg.length+')</h4>'
+      +(emerg.length?emerg.map(ticketItem).join(''):'<p>No urgent repairs.</p>');
+    if(kind=='repairs'){
+      body+='<h4>🔧 Other open tickets ('+otherOpen.length+')</h4>'+otherOpen.map(ticketItem).join('')
+        +'<h4>✅ Closed in December ('+closedDec.length+' • '+money(closedDecCost)+')</h4>'+closedDec.map(ticketItem).join('');
+    }
+  } else if(kind=='closedDec'){
+    title='✅ Closed in December — '+money(closedDecCost); sub=closedDec.length+' repairs finished in December 2026. Tap a repair for the tenant and full history.';
+    body=sum([['Closed in Dec',closedDec.length,'December 2026','closedDec'],['Closed cost (Dec)',money(closedDecCost),'Total paid','closedDec'],['Urgent repairs',emerg.length,'Still open','urgent'],['All open tickets',openT.length,'Open + in progress','openTickets']])
+      +(closedDec.length?closedDec.map(ticketItem).join(''):'<p>No repairs closed in December yet.</p>');
+  } else if(kind=='onTime'||kind=='lateRepairs'||kind=='yetToRepair'||kind=='parts'){
+    const onTime=closedDec.filter(x=>x.t.delay<=3).sort((a,b)=>a.t.delay-b.t.delay);
+    const lateRep=openT.filter(x=>x.t.delay>=4).sort((a,b)=>b.t.delay-a.t.delay);
+    const partsList=openT.filter(x=>x.t.parts).sort((a,b)=>a.t.parts.eta-b.t.parts.eta);
+    const list=kind=='onTime'?onTime:kind=='lateRepairs'?lateRep:kind=='parts'?partsList:openT.slice().sort((a,b)=>b.t.delay-a.t.delay);
+    title=kind=='onTime'?'✅ On Time Repairs — '+onTime.length:kind=='lateRepairs'?'🔴 Late Repairs — '+lateRep.length:kind=='parts'?'⏳ Waiting for Parts — '+partsList.length:'🚨 Yet to Repair / Immediate Attention — '+openT.length;
+    sub=kind=='onTime'?'Repairs closed in December within 3 days of the ticket being created.'
+      :kind=='lateRepairs'?'Open tickets delayed 4 or more days — longest delay first.'
+      :kind=='parts'?'Late / immediate tickets waiting on a part — soonest ETA delivery first.'
+      :'Every open ticket still to repair — longest delay first. '+emerg.length+' are urgent.';
+    body=sum([['On Time Repairs',onTime.length,'Closed in Dec \u2264 3 days','onTime'],['Late Repairs',lateRep.length,'Open 4+ days','lateRepairs'],['Yet to Repair',openT.length,'All open tickets','yetToRepair'],['Waiting for Parts',partsList.length,'Part ordered, ETA in list','parts'],['Urgent repairs',emerg.length,'Immediate attention','urgent'],['Closed cost (Dec)',money(closedDecCost),closedDec.length+' closed','closedDec']])
+      +(list.length?list.map(ticketItem).join(''):'<p>None.</p>');
+  } else if(kind=='approvals'){
+    const open=openT.filter(x=>x.t.status=='Open');
+    const waiting=renList.filter(x=>x.ren.status=='Sent — waiting');
+    title='✔️ Waiting for Manager OK — '+(open.length+waiting.length); sub='Nothing is sent until the manager says OK. Tap an item to open it.';
+    body=sum([['Waiting for Manager OK',open.length+waiting.length,'Total needing OK','approvals'],['Open tickets',open.length,'Approve vendor dispatch','openOnly'],['Renewals waiting',waiting.length,'Follow up tenants','waiting']])
+      +'<h4>🔧 Repairs needing Manager OK ('+open.length+')</h4>'+open.map(ticketItem).join('')
+      +'<h4>📝 Renewals sent — waiting ('+waiting.length+')</h4>'+waiting.map(renItem).join('');
+  } else if(kind=='occupancy'||kind=='occupied'){
+    const pct=Math.round(occupied.length/rows.length*100);
+    title='🏠 Occupancy — '+pct+'%'; sub=occupied.length+' of '+rows.length+' houses have a tenant today.';
+    body=sum([['Occupied',occupied.length+' houses',pct+'% of portfolio','occupied'],['Vacant',vacant.length+(vacant.length==1?' house':' houses'),vacant.length?vacantInfo(vacant[0]).days+' days vacant':'','vacant'],['Total houses',rows.length,'All houses','totalHouses']])
+      +(vacant.length?'<h4>🏠 Vacant ('+vacant.length+')</h4>'+vacant.map(r=>houseItem(r)).join(''):'')
+      +'<h4>👤 Occupied ('+occupied.length+')</h4>'+occupied.map(r=>houseItem(r)).join('');
+  } else if(kind=='totalHouses'){
+    title='🏠 Total Houses: '+rows.length; sub=occupied.length+' occupied • '+vacant.length+' vacant. Tap any house for tenant + owner details.';
+    body=sum([['Total houses',rows.length,'','totalHouses'],['Occupied',occupied.length,'','occupied'],['Vacant',vacant.length,'','vacant'],['Owners',ownerNames.length,'','owners']])
+      +rows.map(r=>houseItem(r)).join('');
+  } else if(kind=='vacant'){
+    title='🏠 Vacant — '+vacant.length+' house'+(vacant.length==1?'':'s');
+    sub=vacant.length?'Vacant '+vacantInfo(vacant[0]).days+' days • rent loss '+money(vacantInfo(vacant[0]).loss)+' so far. Tap the house for turn work and leasing.':'No vacant houses.';
+    body=sum([['Vacant',vacant.length+' houses','','vacant'],['Occupied',occupied.length+' houses','','occupied'],['Leasing leads',leads,'This month','leads']])
+      +vacant.map(r=>{const v=vacantInfo(r);
+        return item(r.id,`<b>${fullAddr(r)}</b> — ${v.days} days vacant`,
+          'Since '+fmtD(v.since)+' • Loss '+money(v.loss)+' • Listed '+money(v.listing)+'/mo • Ready '+fmtD(v.ready)+' • '+v.leads+' leads, '+v.tours+' tours, '+v.applications+' applications • Owner: '+r.owner);}).join('');
+  } else if(kind=='mix'||kind.indexOf('status:')==0){
+    const statuses=['Paid','Due soon','Late','Maintenance','Vacant'];
+    if(kind=='mix'){
+      title='🏠 Portfolio mix — all '+rows.length+' houses'; sub='Tap a status to see those houses.';
+      body=sum(statuses.map(st=>[st,rows.filter(r=>r.status==st).length+' houses','','status:'+st]))
+        +statuses.map(st=>goItem('status:'+st,`<b>${st}</b> — ${rows.filter(r=>r.status==st).length} houses`,'See these houses')).join('');
+    } else {
+      const st=kind.slice(7), list=rows.filter(r=>r.status==st);
+      title='🏠 Houses — '+st+' ('+list.length+')'; sub='Tap a house for tenant + owner details.';
+      body=sum(statuses.map(s2=>[s2,rows.filter(r=>r.status==s2).length+' houses','','status:'+s2]))
+        +list.map(r=>houseItem(r)).join('');
+    }
+  } else if(kind=='renewals'||kind=='signed'||kind=='waiting'||kind=='notStarted'||kind=='declined'){
+    const map={signed:'Signed ✅',waiting:'Sent — waiting',notStarted:'Not started',declined:'Declined'};
+    const list=kind=='renewals'?renList:renList.filter(x=>x.ren.status==map[kind]);
+    title=kind=='renewals'?'📝 Renewals — lease endings':'📝 Renewals — '+map[kind]+' ('+list.length+')';
+    sub='Soonest lease endings first. Tap any number to filter, or a tenant for renewal dates.';
+    body=sum([['Signed',renCnt('Signed ✅'),'Renewal done','signed'],['Sent — waiting',renCnt('Sent — waiting'),'Follow up these','waiting'],['Declined',renCnt('Declined'),'Plan move-out','declined'],['Not started',renCnt('Not started'),'Offer coming later','notStarted']])
+      +(list.length?list.map(renItem).join(''):'<p>None in this group.</p>');
+  } else if(kind=='exp30'||kind=='exp60'||kind=='exp90'){
+    const d=kind=='exp30'?30:kind=='exp60'?60:90, list=expWithin(d);
+    title='📅 Leases expiring — next '+d+' days ('+list.length+')';
+    sub=list.length?'These leases end within '+d+' days of Dec 13, 2026.':'No leases end in the next '+d+' days. The next lease endings are below.';
+    body=sum([['Ends in 30 days',expWithin(30).length,'','exp30'],['Ends in 60 days',expWithin(60).length,'','exp60'],['Ends in 90 days',expWithin(90).length,'','exp90'],['Renewals waiting',renCnt('Sent — waiting'),'Follow up','waiting']])
+      +(list.length?list.map(r=>houseItem(r)).join('')
+        :'<h4>Next lease endings</h4>'+upcoming.map(r=>houseItem(r)).join(''));
+  } else if(kind=='owners'){
+    title='🏠 Owners — houses & payouts'; sub='The people who own the houses. Tap an owner for contact details and every house they hold.';
+    body=sum([['Owners',ownerNames.length,'Monthly report for each','owners'],['Total houses',rows.length,occupied.length+' occupied • '+vacant.length+' vacant','totalHouses'],['Owner payouts (est.)',money(payoutTotal),'December','payout']])
+      +ownerCards();
+  } else if(kind=='payout'){
+    title='💵 Owner payouts (est.) — '+money(payoutTotal);
+    sub='Collected rent − 8% management fee − owner-paid December repairs. Tap an owner for their houses.';
+    body=sum([['Collected (Dec)',money(collected),'','collected'],['Management fee (8%)','−'+money(Math.round(collected*0.08)),'','payout'],['Owner repairs (Dec)','−'+money(ownerMaintDec),'Closed, owner pays','closedDec'],['Payouts (est.)',money(payoutTotal),'','payout']])
+      +ownerCards();
+  } else if(kind=='leads'||kind=='tours'||kind=='applications'){
+    const src=leasingSources();
+    const label=kind=='leads'?'New leasing leads':kind=='tours'?'Tours booked':'Applications';
+    const total=kind=='leads'?leads:kind=='tours'?tours:apps;
+    title='📣 '+label+' — '+total+' this month';
+    sub='Every lead gets a reply in about 2 minutes; tours are booked and reminders sent. Manager makes the final yes/no. Tap a house to open it.';
+    body=sum([['Leads',leads,'This month','leads'],['Tours booked',tours,'Booked + reminded','tours'],['Applications',apps,'Screening service','applications'],['Vacant',vacant.length+' houses','','vacant']])
+      +src.map(x=>item(x.r.id,`<b>${fullAddr(x.r)}</b> — ${kind=='leads'?x.n+' leads':kind=='tours'?x.t+' tours booked':x.a+' applications'}`,
+          x.why+' • '+x.n+' leads • '+x.t+' tours • '+x.a+' applications • '+money(x.r.rent)+'/mo • Owner: '+x.r.owner)).join('');
+  } else if(kind=='hours'){
+    const tix=openT.length+closedDec.length;
+    const parts=[
+      ['openTickets','🔧 Maintenance tickets handled',tix+' tickets × 1.5 hrs',Math.round(tix*1.5)],
+      ['rent','💵 Rent reminders & follow-ups',occupied.length+' tenants × 0.25 hrs',Math.round(occupied.length*0.25)],
+      ['owners','📄 Owner reports',ownerNames.length+' owners × 1 hr',ownerNames.length],
+      ['leads','📣 Leasing lead replies',leads+' leads × 0.5 hrs',Math.round(leads*0.5)]];
+    const totalH=parts.reduce((a,x)=>a+x[3],0);
+    title='⏱️ Staff hours saved (est.) — '+totalH+' hrs this month';
+    sub='Time the automation saves on replies, reminders, tickets and reports. Tap a row to see that work.';
+    body=sum([['Hours saved',totalH+' hrs','This month','hours'],['Tickets handled',tix,'','openTickets'],['Leads answered',leads,'','leads']])
+      +parts.map(x=>goItem(x[0],`<b>${x[1]}</b> — ${x[3]} hrs saved`,x[2])).join('');
+  } else if(kind=='activity'){
+    title='🕘 Recent activity'; sub='Latest urgent repairs, late rent, closed repairs and signed renewals. Tap any item to open it.';
+    body=sum([['Urgent repairs',emerg.length,'','urgent'],['Late tenants',late.length,money(overdue)+' overdue','late'],['Closed in Dec',closedDec.length,money(closedDecCost),'closedDec'],['Renewals signed',renCnt('Signed ✅'),'','signed']])
+      +'<h4>🔴 Urgent repairs</h4>'+emerg.map(ticketItem).join('')
+      +'<h4>💵 Late rent</h4>'+late.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.balance)} overdue`,fullAddr(x.r))).join('')
+      +'<h4>✅ Repairs closed in December</h4>'+closedDec.map(ticketItem).join('')
+      +'<h4>📝 Renewals signed</h4>'+renList.filter(x=>x.ren.status=='Signed ✅').map(renItem).join('');
+  } else { return; }
+
+  const box=document.getElementById('tileDetail');
+  // Open the detail directly below the tapped tile/card (in its grid),
+  // below the command pills for the top tiles, or in place when a number
+  // inside the detail itself was tapped.
+  const inDetail=el&&el.closest&&el.closest('#tileDetail');
+  if(el&&!inDetail&&el.closest&&el.closest('.command')){
+    const anchor=document.querySelector('.totalhouses');
+    anchor.parentNode.insertBefore(box,anchor);
+    box.classList.remove('in-grid');
+  } else if(el&&!inDetail&&el.parentNode){
+    el.parentNode.insertBefore(box,el.nextSibling);
+    const grid=el.closest&&el.closest('.kpis,.cards,.charts');
+    box.classList.toggle('in-grid',!!grid);
+  }
+  box.innerHTML=`<div class="tile-detail" id="tileDetailBox"><button type="button" class="tile-close" onclick="closeTile()">Close ✕</button><h3>${title}</h3><p class="tile-sub">${sub}</p>${body}</div>`;
+  document.querySelectorAll('.command .pills button').forEach(b=>{
+    const on=b.getAttribute('data-tile')==kind;
+    b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  const detail=document.getElementById('tileDetailBox');
+  detail.classList.remove('flash'); void detail.offsetWidth; detail.classList.add('flash');
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+renderDashboard();
+
+render();
+</script></body></html>
