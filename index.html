@@ -1436,6 +1436,7 @@ function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox=
 function tileForLabel(label){const l=label.toLowerCase();
  if(/new tenant checking|prescreen/.test(l))return 'prescreen';
  if(/waiting for your yes|yes \/ no/.test(l))return 'yesNo';
+ if(/showmojo/.test(l))return 'showmojo';
  if(/prescreen/.test(l))return 'prescreenFeed';
  if(/how rent is received|mark paid/.test(l))return 'howRent';
  if(/overpaid/.test(l))return 'overpaid';
@@ -1907,6 +1908,7 @@ function renderDashboard(){
  h+=card('House visits scheduled',sc(tours),'People coming to see houses');
  h+=card('Applications received',sc(apps),'Waiting for approval');
  h+=card('How prescreening is fed','Step by step','Applicant fills form \u2022 staff ticks each check \u2022 Approve / Conditional / Decline');
+ h+=card('ShowMojo — house tours','8 tours today','6 vacant houses \u2022 one-time code sent \u2022 tour done / applied or not');
  h+=card('ALL OWNERS',sc(owners)+' owners','16 owners — tap to see houses each owner holds');
  const mi=moveIns(), mo=moveOuts();
  h+='</div>'; h+='</div><h3 id="sec-payouts">OWNERS PAYOUT — DECEMBER 2026</h3>'
@@ -2166,6 +2168,24 @@ function showTile(kind,el){
     title='✋ WAITING FOR YOUR YES / NO — '+info.waiting+' waiting';
     sub='Property management must say yes or no on each case. Tap YES — Approve or NO — Reject. Counts by type add up to '+info.total+' cases.';
     body='<div class="yesno-wrap">'+approvalSectionHtml(false)+'</div>';
+  } else if(kind=='showmojo'){
+    const vac=vacantSorted(vacant);
+    const tourNames=['Alex Morgan','Jordan Lee','Taylor Reed','Casey Brooks','Riley Hart','Jamie Cole','Drew Parker','Sam Ortiz'];
+    const tourTimes=['9:00 AM','10:30 AM','11:00 AM','12:30 PM','1:00 PM','2:30 PM','3:00 PM','4:30 PM'];
+    const tourState=['Tour done — applied','Tour done — not applied yet','Tour done — applied','Tour done — not applied yet','Tour done — not applied yet','Code sent — tour at 2:30 PM','Code sent — tour at 3:00 PM','Code sent — tour at 4:30 PM'];
+    title='🔑 SHOWMOJO — HOUSE TOURS TODAY';
+    sub='Vacant houses people can visit on their own. ShowMojo sends a one-time code for the lock, only for that tour time.';
+    body='<p><b>1. Vacant houses on ShowMojo: '+vac.length+'</b> &nbsp;•&nbsp; <b>2. Tours today: 8</b> &nbsp;•&nbsp; <b>3. One-time code sent: 8</b> &nbsp;•&nbsp; <b>4. Tour done: 5</b> &nbsp;•&nbsp; <b>5. Applied: 2</b> &nbsp;•&nbsp; <b>6. Tour done, not applied yet: 3</b> &nbsp;•&nbsp; <b>7. Tour still to come today: 3</b></p>'
+    +'<h4>Tours today — serial number order, tour time first</h4>'
+    +tourNames.map((n,i)=>{const r=vac[i%vac.length];return item(r.id,'<b>'+(i+1)+'. '+n+'</b> — '+tourTimes[i]+' — '+fullAddr(r),tourState[i]+' • one-time code sent • rent '+money(r.rent)+'/month');}).join('')
+    +'<h4>How we connect ShowMojo — no username, no password</h4><ol>'
+    +'<li><b>1.</b> Client logs in to ShowMojo and opens <b>Settings &gt; Listing Import</b> (showmojo.com/settings/import).</li>'
+    +'<li><b>2.</b> Client copies the <b>API Token</b> shown there. Token means a secret key — like a house key for software only.</li>'
+    +'<li><b>3.</b> Client pastes that token in our system once. We never ask for ShowMojo username or password.</li>'
+    +'<li><b>4.</b> Vacant houses, tour times, one-time code sent, tour done, and applied / not applied then come here automatically.</li>'
+    +'<li><b>5.</b> Client can cancel the token in ShowMojo anytime. Then connection stops at once.</li></ol>'
+    +'<p>Demo only — ShowMojo is not connected yet, names and tours above are demo data. After a person applies, prescreening checks start.</p>'
+    +'<p><button type="button" onclick="showTile(\'prescreenFeed\',this)">📝 How prescreening is fed →</button></p>';
   } else if(kind=='prescreenFeed'){
     title='📝 HOW PRESCREENING IS FED — NEW TENANT CHECKS';
     sub='No one has to type everything twice. Information comes in once, then each check is ticked done, missing, or problem found.';
