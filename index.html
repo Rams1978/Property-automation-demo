@@ -380,7 +380,85 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px;fl
  .paid-row .sno::before{content:"S.No. ";font-size:11px;color:var(--muted)}
  .paid-row .pdate::before{content:"Paid: ";font-size:12px;color:var(--muted)}
 }
-</style></head><body>
+
+/* Client copy protection: access gate + watermark + no select/copy.
+   Note (code only): this is a deterrent for a shared client demo, not
+   absolute security — anyone given the link and code can still screenshot
+   what they see. Real protection needs a server-side login. */
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+body.locked{overflow:hidden}
+.watermark{position:fixed;inset:-40%;z-index:9990;pointer-events:none;display:grid;grid-template-columns:repeat(3,1fr);align-content:space-around;transform:rotate(-24deg);overflow:hidden}
+.watermark span{display:block;text-align:center;font-size:22px;font-weight:800;letter-spacing:.04em;color:var(--navy,#1B3A5B);opacity:.055;white-space:nowrap;padding:26px 0}
+.gate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:linear-gradient(130deg,#12283F 0%,#1B3A5B 48%,#0F766E 115%);overflow:auto}
+.gate[hidden]{display:none}
+.gate-card{background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);max-width:420px;width:100%;box-sizing:border-box;padding:34px 30px;text-align:center}
+.gate-card .gate-brand{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0F766E;margin:0 0 10px}
+.gate-card h2{margin:0 0 8px;color:#1B3A5B;font-size:27px;letter-spacing:-.01em}
+.gate-card p{color:#475569;line-height:1.55;margin:0 0 20px;font-size:15px}
+.gate-card label{display:block;text-align:left;font-size:13px;font-weight:800;color:#1B3A5B;margin-bottom:7px}
+.gate-card input{width:100%;box-sizing:border-box;margin:0 0 12px;padding:14px;font-size:18px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-align:center;border:2px solid #CBD5E1;border-radius:12px;color:#16283C;background:#F8FAFC}
+.gate-card input:focus{outline:3px solid rgba(15,118,110,.35);border-color:#0F766E}
+.gate-card button{width:100%;padding:15px;font-size:16px;border-radius:12px}
+.gate-card .gate-error{min-height:22px;color:#B91C1C;font-weight:700;font-size:14px;margin:12px 0 0}
+.gate-card .gate-note{font-size:13px;color:#64748B;margin:16px 0 0}
+@media(max-width:700px){.watermark span{font-size:17px}.gate-card{padding:28px 22px}}
+@media print{.watermark{position:fixed}.gate{display:none!important}}
+</style></head><body class="locked">
+<div class="watermark" aria-hidden="true"><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span></div>
+<div class="gate" id="clientGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <p class="gate-brand">Property Automation by Ram</p>
+    <h2 id="gateTitle">Client demo access</h2>
+    <p>Enter the access code Ram gave you to open this demo.</p>
+    <label for="gateCode">Access code</label>
+    <input id="gateCode" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" aria-describedby="gateError">
+    <button type="submit">Unlock demo</button>
+    <p class="gate-error" id="gateError" role="alert" aria-live="polite"></p>
+    <p class="gate-note">Client demo — please do not copy, share, or replicate.<br>Need access? Please ask Ram.</p>
+  </form>
+</div>
+<script>
+(function(){
+  // Deterrent only (see CSS note): the code is checked against a hash so it
+  // is not sitting in plain text, and unlock lasts for this browser session.
+  var EXPECTED=872639573;
+  function hashCode(v){var h=2166136261;for(var i=0;i<v.length;i++){h^=v.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+  var gate=document.getElementById('clientGate');
+  function unlock(){gate.hidden=true;document.body.classList.remove('locked');}
+  try{if(sessionStorage.getItem('pa-demo-unlocked')==='1')unlock();}catch(e){}
+  document.getElementById('gateForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var input=document.getElementById('gateCode');
+    var code=input.value.trim().toUpperCase();
+    if(hashCode(code)===EXPECTED){
+      try{sessionStorage.setItem('pa-demo-unlocked','1');}catch(e){}
+      document.getElementById('gateError').textContent='';
+      unlock();
+    }else{
+      document.getElementById('gateError').textContent='That code is not correct. Please check it and try again.';
+      input.value='';input.focus();
+    }
+  });
+  if(!gate.hidden){var first=document.getElementById('gateCode');if(first)first.focus();}
+  // Copy protection: no right-click menu, no text selection, no copy/cut/drag.
+  // Typing and pasting into search/access fields still work normally.
+  document.addEventListener('contextmenu',function(ev){ev.preventDefault();});
+  document.addEventListener('copy',function(ev){ev.preventDefault();});
+  document.addEventListener('cut',function(ev){ev.preventDefault();});
+  document.addEventListener('dragstart',function(ev){ev.preventDefault();});
+  document.addEventListener('selectstart',function(ev){
+    var t=ev.target;
+    if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
+    ev.preventDefault();
+  });
+  document.addEventListener('keydown',function(ev){
+    if(!(ev.ctrlKey||ev.metaKey))return;
+    var k=(ev.key||'').toLowerCase();
+    if(k==='c'||k==='x'||k==='u'||k==='s')ev.preventDefault();
+  });
+})();
+</script>
 <header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
