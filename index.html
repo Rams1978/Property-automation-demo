@@ -220,11 +220,34 @@ button.totalhouses:hover{filter:brightness(.97)}
 /* Section headings & labels in UPPERCASE consistently */
 header h1,.command h2,.panel>h2,.dash h3,.chart h3,.cardhead,.tile-detail h3,.tile-detail h4,.profile h2,.profile h3,.profile h4,.vacant-group h4,.dashsearch label,.command .pills button,.dashsearch-go,th{text-transform:uppercase;letter-spacing:.02em}
 .command h2 span{text-transform:none;letter-spacing:.01em}
+
+/* Property Manager to Owner payouts */
+.payflow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0}
+.payflow div{flex:1 1 150px;background:#F1F6FA;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.payflow b{display:block;color:var(--navy);font-size:19px;margin-top:2px}
+.payflow span{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.payflow .arrow{flex:0 0 auto;align-self:center;background:none;border:0;padding:0;font-size:20px;color:var(--emerald);font-weight:900}
+.paybadge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.pay-Completed{background:#DCFCE7;color:#166534}.pay-InProgress{background:#DBEAFE;color:#1E40AF}
+.pay-YetToPay{background:#FFEDD5;color:#9A3412}.pay-Held{background:#FEE2E2;color:#991B1B}
+.pay-NoPayout{background:#E0E7FF;color:#3730A3}
+.paylines{margin:10px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.payline{display:flex;justify-content:space-between;gap:14px;padding:9px 12px;background:#fff;border-bottom:1px solid #EDF2F7;font-size:14px}
+.payline:last-child{border-bottom:0}
+.payline span{flex:1 1 auto;min-width:0}.payline b{color:var(--navy);text-align:right;overflow-wrap:anywhere;min-width:0}
+.payline.total{background:#ECFDF5;font-weight:800}
+.payline.total b{font-size:17px}
+.payhouse{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:#F8FAFC}
+.payhouse h5{margin:0 0 4px;color:var(--navy);font-size:16px}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0}
+.scen div{background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;font-size:13px;line-height:1.5}
+.scen b{color:var(--navy)}
+@media(max-width:700px){.payflow .arrow{transform:rotate(90deg);margin:auto}.payline{font-size:13px}}
 </style></head><body>
 <header><h1>PROPERTY AUTOMATION DEMO</h1></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
-<div class="command"><div><span class="live"><i></i>LIVE PORTFOLIO</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="Portfolio sections"><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">OWNERS</button></div></div>
+<div class="command"><div><span class="live"><i></i>LIVE PORTFOLIO</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="Portfolio sections"><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">OWNER PAYOUTS</button></div></div>
 <div class="dashsearch" role="search">
 <label for="dashq">SEARCH EVERYTHING</label>
 <div class="dashsearch-bar">
@@ -337,15 +360,192 @@ const OWNER_INFO={
 };
 function ownerInfo(owner){return OWNER_INFO[owner]||{contact:'—',phone:'—',address:'—'}}
 function ownerHouses(owner){return rows.filter(r=>r.owner==owner)}
+
+// ---- Property Manager to Owner payouts — December 2026 ----
+// Tenant pays the manager. Manager keeps a flat fee ($80-$100 per house),
+// deducts owner repairs / HOA / tax / insurance / reserve / renewal fee,
+// then transfers the balance to the owner. Example: $2,000 rent - $80 fee
+// = $1,920 to the owner before any other deduction.
+const PAYOUT_STATUSES=['Completed','In Progress','Yet to Pay','Held','No Payout — Vacant'];
+function payoutMethod(owner){
+  return (owner=='Charlotte Family Trust'||owner=='Mecklenburg Family Trust')?'Check mailed':'ACH bank transfer';
+}
+function payoutFor(r){
+  const pay=paymentsFor(r), dec=pay.list.find(x=>x.m=='Dec 2026');
+  const vacant=r.status=='Vacant';
+  const collected=(dec&&dec.paid)?dec.amt:0;
+  const lateFee=(dec&&dec.paid)?(dec.fee||0):0;
+  const feeRate=80+(r.id%3)*10; // $80 / $90 / $100 per house
+  const managerFee=collected>0?feeRate:0;
+  const lateFeeShare=lateFee?25:0; // $50 late fee split: $25 manager / $25 owner
+  let repairs=0; ticketsFor(r).forEach(t=>{
+    if(t.closed&&t.closed.getFullYear()==2026&&t.closed.getMonth()==11&&t.pays=='Owner')repairs+=t.cost;});
+  const majorIds=[67,134,201,268];
+  const major=majorIds.includes(r.id)?r.rent+700:0;
+  const majorLabel=r.id==67?'HVAC system replacement':r.id==134?'Roof replacement':r.id==201?'HVAC system replacement':'Sewer line replacement';
+  const renewalFee=(collected>0&&renewalFor(r).status.indexOf('Signed')==0)?150:0;
+  const hoa=collected>0?(r.type=='Condo'?110:r.type=='Townhome'?65:0):0;
+  const taxIns=(collected>0&&r.id%11==0)?140:0;
+  const reserve=(collected>0&&r.id%4==0)?50:0;
+  const reserveBalance=300+(r.id%4)*50+reserve;
+  const nsf=[13,92,148,217,285].includes(r.id)&&!PAID_OVERRIDES[r.id]; // clears when tenant re-pays (Mark Paid)
+  const otherDeductions=lateFeeShare+repairs+major+renewalFee+hoa+taxIns+reserve;
+  const deductions=managerFee+otherDeductions;
+  const net=collected-deductions;
+  const deposit=vacant?0:r.rent; // security deposit held in trust — never part of payout
+  const method=payoutMethod(r.owner);
+  let status,payoutDate,statement,reason;
+  if(vacant){
+    status='No Payout — Vacant'; payoutDate='—';
+    statement='Shown on Dec 15, 2026 owner statement with vacancy update';
+    reason='No tenant, no rent collected, so no payout. Manager fee is $0 until a tenant is placed; a leasing fee is charged only when a new tenant signs.';
+  } else if(nsf){
+    status='Held'; payoutDate='After tenant re-pays and funds clear';
+    statement='Shown on Dec 15, 2026 owner statement as Held — NSF';
+    reason='Tenant check returned NSF (bounced) on Dec 4, 2026. Payout is held/reduced to $0 until the tenant re-pays rent + $50 late fee + $35 NSF fee and the money clears.';
+  } else if(major){
+    status='Held'; payoutDate='After owner approval';
+    statement='Shown on Dec 15, 2026 owner statement as Held — approval needed';
+    reason=majorLabel+' invoice '+money(major)+' is bigger than one month rent and over the $500 approval limit, so owner approval is needed first. Net is negative — owner owes the difference or it is carried to next month.';
+  } else if(collected>0&&pay.balance){
+    status='In Progress'; payoutDate='Dec 15, 2026 (scheduled) — partial amount only';
+    statement='On owner statement Dec 15, 2026 as partial payment';
+    reason='Tenant paid part of the rent ('+money(collected)+' collected, '+money(pay.balance)+' still to collect). Only the collected part, minus the manager fee and deductions, is released to the owner; the rest stays Yet to Pay until the tenant pays it.';
+  } else if(pay.balance){
+    status='Yet to Pay'; payoutDate='Within 3 business days after tenant rent clears';
+    statement='Shown on Dec 15, 2026 owner statement as Yet to Pay — tenant late';
+    reason='Tenant is late ('+money(pay.balance)+' overdue), so the owner payout is delayed. If the tenant pays only part, only that part (minus the manager fee) is released; the rest stays Yet to Pay.';
+  } else if(dec&&dec.paid&&dec.paid<=new Date(2026,11,5)&&method=='ACH bank transfer'){
+    status='Completed'; payoutDate='Dec 10, 2026';
+    statement='Included in owner statement sent Dec 10, 2026';
+    reason='Rent cleared early, so the balance was transferred to the owner on the Dec 10, 2026 payout run.';
+  } else if(dec&&dec.paid&&dec.paid<=new Date(2026,11,5)){
+    status='In Progress'; payoutDate='Check mailed Dec 10, 2026';
+    statement='Included in owner statement sent Dec 10, 2026';
+    reason='Rent cleared early. This owner is paid by check, so the check was mailed Dec 10, 2026 and is in progress until it reaches the owner.';
+  } else {
+    status='In Progress'; payoutDate='Dec 15, 2026 (scheduled)';
+    statement='On owner statement Dec 15, 2026';
+    reason='Rent collected after Dec 5, 2026, so the balance goes to the owner on the Dec 15, 2026 payout run.';
+  }
+  let ytd=0; pay.list.forEach(x=>{if(x.paid)ytd+=x.amt;});
+  ytd+=vacant?0:6*r.rent; // Jan-Jun 2026 estimated at current rent
+  return {r,owner:r.owner,expected:vacant?0:r.rent,listing:r.rent,collected,rentCollected:collected-lateFee,
+    lateFee,feeRate,managerFee,lateFeeShare,repairs,major,majorLabel,renewalFee,hoa,taxIns,reserve,
+    reserveBalance,otherDeductions,deductions,net,deposit,method,status,payoutDate,statement,reason,nsf,ytd1099:ytd,
+    paidDate:dec&&dec.paid?dec.paid:null,balance:pay.balance};
+}
+function payoutTotals(list){
+  const t={houses:list.length,collected:0,managerFee:0,lateFeeShare:0,repairs:0,major:0,renewalFee:0,
+    hoa:0,taxIns:0,reserve:0,otherDeductions:0,deductions:0,net:0,deposit:0,ytd1099:0,paidHouses:0,counts:{},amounts:{}};
+  PAYOUT_STATUSES.forEach(st=>{t.counts[st]=0;t.amounts[st]=0;});
+  list.forEach(p=>{['collected','managerFee','lateFeeShare','repairs','major','renewalFee','hoa','taxIns',
+    'reserve','otherDeductions','deductions','net','deposit','ytd1099'].forEach(k=>t[k]+=p[k]);
+    if(p.collected>0)t.paidHouses++;
+    t.counts[p.status]++; t.amounts[p.status]+=p.net;});
+  return t;
+}
+function ownerPayout(owner){
+  const houses=ownerHouses(owner), list=houses.map(payoutFor), t=payoutTotals(list);
+  return {owner,houses,list,totals:t,method:payoutMethod(owner),
+    transferred:t.amounts['Completed'],inProgress:t.amounts['In Progress'],
+    yetToPay:t.amounts['Yet to Pay'],held:t.amounts['Held'],
+    ownerOwes:Math.abs(list.filter(p=>p.net<0).reduce((a,p)=>a+p.net,0)),
+    statement:(t.counts['Completed']||t.counts['In Progress'])
+      ?'First statement sent Dec 10, 2026 • Final December 2026 statement Dec 15, 2026'
+      :'December 2026 statement Dec 15, 2026'};
+}
+function payoutBadge(status){
+  const cls=status=='Completed'?'pay-Completed':status=='In Progress'?'pay-InProgress':
+    status=='Yet to Pay'?'pay-YetToPay':status=='Held'?'pay-Held':'pay-NoPayout';
+  return '<span class="paybadge '+cls+'">'+status+'</span>';
+}
+function payoutDeductionText(p){
+  const parts=[];
+  if(p.managerFee)parts.push('manager fee −'+money(p.managerFee));
+  if(p.lateFeeShare)parts.push('manager late-fee share −'+money(p.lateFeeShare));
+  if(p.repairs)parts.push('owner repairs −'+money(p.repairs));
+  if(p.major)parts.push(p.majorLabel.toLowerCase()+' −'+money(p.major));
+  if(p.renewalFee)parts.push('renewal fee −'+money(p.renewalFee));
+  if(p.hoa)parts.push('HOA paid for owner −'+money(p.hoa));
+  if(p.taxIns)parts.push('tax/insurance paid for owner −'+money(p.taxIns));
+  if(p.reserve)parts.push('reserve held −'+money(p.reserve));
+  return parts.length?parts.join(' • '):'no deductions';
+}
+function payoutLine(p){
+  return 'Collected from tenant '+money(p.collected)+' • '+payoutDeductionText(p)
+    +' • <b>Net to owner '+money(p.net)+'</b> • '+p.status+' • Payout: '+p.payoutDate+' • '+p.method;
+}
+function payoutLinesHtml(p){
+  const line=(label,val,total)=>'<div class="payline'+(total?' total':'')+'"><span>'+label+'</span><b>'+val+'</b></div>';
+  return '<div class="paylines">'
+    +line('Rent expected — December 2026',p.expected?money(p.expected):money(p.listing)+' listing (vacant)')
+    +line('Rent collected from tenant'+(p.paidDate?' ('+fmtD(p.paidDate)+')':''),money(p.collected))
+    +(p.lateFee?line('of which late fee collected (split $25 manager / $25 owner)',money(p.lateFee)):'')
+    +line('Manager fee kept ($'+p.feeRate+'/house'+(p.managerFee?'':', $0 — nothing collected')+')','−'+money(p.managerFee))
+    +line('Manager share of late fee','−'+money(p.lateFeeShare))
+    +line('Repair / vendor deductions (owner-paid, closed December 2026)','−'+money(p.repairs))
+    +(p.major?line(p.majorLabel+' (over $500 — owner approval needed)','−'+money(p.major)):'')
+    +line('Leasing / renewal fee'+(p.renewalFee?' (renewal signed)':' (none this month)'),'−'+money(p.renewalFee))
+    +line('HOA paid from rent for owner','−'+money(p.hoa))
+    +line('Tax / insurance paid from rent for owner','−'+money(p.taxIns))
+    +line('Reserve held back (balance held: '+money(p.reserveBalance)+')','−'+money(p.reserve))
+    +line('NET TO OWNER — December 2026',money(p.net)+(p.net<0?' (owner owes / carried forward)':''),true)
+    +line('Payout status / date / method',p.status+' • '+p.payoutDate+' • '+p.method)
+    +line('Owner statement',p.statement)
+    +line('Security deposit held in trust (separate — NOT in payout)',money(p.deposit))
+    +line('2026 total for year-end 1099 (est., gross collected)',money(p.ytd1099))
+    +'</div><p class="small">'+p.reason+'</p>';
+}
+function housePayoutHtml(r){
+  const p=payoutFor(r);
+  return '<h3>💵 PROPERTY MANAGER TO OWNER PAYOUT — DECEMBER 2026</h3>'
+    +'<div class="payflow"><div><span>Tenant pays manager</span><b>'+money(p.collected)+'</b></div>'
+    +'<div class="arrow">→</div><div><span>Manager keeps fee</span><b>−'+money(p.managerFee)+'</b></div>'
+    +'<div class="arrow">→</div><div><span>Other deductions</span><b>−'+money(p.otherDeductions)+'</b></div>'
+    +'<div class="arrow">→</div><div><span>Owner receives</span><b>'+money(p.net)+'</b></div></div>'
+    +'<p>'+payoutBadge(p.status)+' &nbsp;<b>'+p.payoutDate+'</b> • '+p.method+' • Owner: '+r.owner+'</p>'
+    +payoutLinesHtml(p);
+}
+function ownerPayoutHtml(owner){
+  const op=ownerPayout(owner), t=op.totals;
+  const line=(label,val,total)=>'<div class="payline'+(total?' total':'')+'"><span>'+label+'</span><b>'+val+'</b></div>';
+  let h='<h3>💵 PROPERTY MANAGER TO OWNER PAYOUT — DECEMBER 2026</h3>'
+    +'<p class="small">Tenant pays manager → manager keeps $80–$100 fee per house → repairs / HOA / tax / insurance / reserve deducted → balance to '+owner+' by '+op.method+'. '+op.statement+'.</p>'
+    +'<div class="paylines">'
+    +line('Rent collected from tenants ('+op.houses.length+' houses)',money(t.collected))
+    +line('Manager fees kept ($80–$100 per paid house)','−'+money(t.managerFee))
+    +line('Manager share of late fees','−'+money(t.lateFeeShare))
+    +line('Repair / vendor deductions (owner-paid)','−'+money(t.repairs+t.major))
+    +line('Leasing / renewal fees','−'+money(t.renewalFee))
+    +line('HOA paid from rent for owner','−'+money(t.hoa))
+    +line('Tax / insurance paid from rent for owner','−'+money(t.taxIns))
+    +line('Reserve held back','−'+money(t.reserve))
+    +line('NET TO OWNER — December 2026',money(t.net),true)
+    +line('Already transferred — Completed ('+t.counts['Completed']+' houses)',money(op.transferred))
+    +line('In Progress ('+t.counts['In Progress']+' houses)',money(op.inProgress))
+    +line('Yet to Pay — tenant late ('+t.counts['Yet to Pay']+' houses)',money(op.yetToPay))
+    +line('Held — NSF / owner approval ('+t.counts['Held']+' houses)',money(op.held))
+    +line('No payout — vacant ('+t.counts['No Payout — Vacant']+' houses)',money(0))
+    +(op.ownerOwes?line('Owner owes / carried forward (repair bigger than rent)',money(op.ownerOwes)):'')
+    +line('Security deposits held in trust (separate — NOT in payout)',money(t.deposit))
+    +line('2026 total for year-end 1099 (est., gross collected) — sent Jan 2027',money(t.ytd1099))
+    +'</div><h4>House-by-house breakdown ('+op.houses.length+')</h4>';
+  h+=op.list.map(p=>'<div class="payhouse"><h5>'+fullAddr(p.r)+' &nbsp;'+payoutBadge(p.status)+'</h5>'
+    +'<p class="small" style="margin:0">Tenant: '+p.r.tenant+' • Rent '+money(p.r.rent)+'/mo • Payout: '+p.payoutDate+' • '+p.method+'</p>'
+    +payoutLinesHtml(p)
+    +'<button type="button" class="alt" onclick="showProfile('+p.r.id+')">View tenant / house →</button></div>').join('');
+  return h;
+}
 function ownerStats(owner){
   const houses=ownerHouses(owner), occ=houses.filter(r=>r.status!='Vacant');
   const rentMo=occ.reduce((a,r)=>a+r.rent,0);
-  let coll=0,late=0,overdue=0;
-  houses.forEach(r=>{const pay=paymentsFor(r),dec=pay.list.find(x=>x.m=='Dec 2026');
-    if(dec&&dec.paid)coll+=dec.amt; if(pay.balance){late++;overdue+=pay.balance;}});
-  let maint=0; houses.forEach(r=>ticketsFor(r).forEach(t=>{
-    if(t.closed&&t.closed.getFullYear()==2026&&t.closed.getMonth()==11&&t.pays=='Owner')maint+=t.cost;}));
-  return {houses,occ,rentMo,coll,late,overdue,maint,payout:Math.round(coll*0.92-maint)};
+  let late=0,overdue=0;
+  houses.forEach(r=>{const pay=paymentsFor(r);if(pay.balance){late++;overdue+=pay.balance;}});
+  const op=ownerPayout(owner), t=op.totals;
+  return {houses,occ,rentMo,coll:t.collected,late,overdue,maint:t.repairs,payout:t.net,
+    managerFee:t.managerFee,otherDeductions:t.otherDeductions,counts:t.counts,amounts:t.amounts,
+    deposit:t.deposit,ytd1099:t.ytd1099,method:op.method};
 }
 function ownerBlockHtml(owner,currentId){
   const info=ownerInfo(owner), st=ownerStats(owner);
@@ -357,8 +557,9 @@ function ownerBlockHtml(owner,currentId){
     <div class="kv"><b>Owner phone</b>${info.phone}</div>
     <div class="kv"><b>Owner address</b>${info.address}</div>
     <div class="kv"><b>Houses held</b>${st.houses.length} houses • ${st.occ.length} occupied${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' vacant':''}</div>
-    <div class="kv"><b>Rent / payout (est.)</b>${money(st.rentMo)}/mo rent • Payout ${money(st.payout)}${st.late?' • '+st.late+' late ('+money(st.overdue)+' overdue)':''}</div>
+    <div class="kv"><b>Rent / net to owner — December 2026</b>${money(st.rentMo)}/mo rent • Collected ${money(st.coll)} • Net to owner ${money(st.payout)}${st.late?' • '+st.late+' late ('+money(st.overdue)+' overdue)':''}<br><span class="small">Completed ${st.counts['Completed']} • In Progress ${st.counts['In Progress']} • Yet to Pay ${st.counts['Yet to Pay']} • Held ${st.counts['Held']} • ${st.method}</span></div>
    </div>
+   ${currentId?housePayoutHtml(rows.find(x=>x.id==currentId)):''}
    <h4>All houses this owner holds (${st.houses.length})</h4>
    ${st.houses.map(h=>`<button type="button" class="tile-item" onclick="showProfile(${h.id})"><b>${fullAddr(h)}</b>${h.id==currentId?' &nbsp;← This house':''}<small>${specs(h)}<br>Tenant: ${h.tenant} • Rent ${money(h.rent)}/mo • Status: ${h.status} • Lease ends ${h.lease_end} &nbsp;→ View tenant</small></button>`).join('')}`;
 }
@@ -380,8 +581,9 @@ function showOwnerProfile(owner){
     <div class="kv"><b>Owner phone</b>${info.phone}</div>
     <div class="kv"><b>Owner address</b>${info.address}</div>
     <div class="kv"><b>Houses held</b>${st.houses.length} houses • ${st.occ.length} occupied${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' vacant':''}</div>
-    <div class="kv"><b>Rent / payout (est.)</b>${money(st.rentMo)}/mo rent • Collected Dec ${money(st.coll)} • Payout ${money(st.payout)}${st.late?' • '+st.late+' late ('+money(st.overdue)+' overdue)':''}</div>
+    <div class="kv"><b>Rent / net to owner — December 2026</b>${money(st.rentMo)}/mo rent • Collected December 2026 ${money(st.coll)} • Net to owner ${money(st.payout)}${st.late?' • '+st.late+' late ('+money(st.overdue)+' overdue)':''}</div>
    </div>
+   ${ownerPayoutHtml(owner)}
    <h3>All houses this owner holds (${st.houses.length})</h3>
    ${st.houses.map(h=>`<button type="button" class="tile-item" onclick="showProfile(${h.id})"><b>${fullAddr(h)}</b><small>${specs(h)}<br>Tenant: ${h.tenant} • ${h.phone} • Rent ${money(h.rent)}/mo • Status: ${h.status} • Lease ends ${h.lease_end} &nbsp;→ View tenant</small></button>`).join('')}
    <button class="alt" onclick="document.getElementById('profile').innerHTML=''">Close owner</button>
@@ -403,7 +605,7 @@ function run(type,btn){
  if(type=='maintenance') steps=[`1. ${who} texts: "Water leaking under kitchen sink" + photo`,`2. Reply sent in about 2 minutes: "Sorry. Is water still flowing? Can you turn off valve under sink?"`,`3. Ticket created: ${fullAddr(r)} • Priority: Urgent • Lease check: owner pays plumbing`,`4. Manager sees ticket and clicks APPROVE`,`5. Plumber texted with address, ${vacant?'manager':('tenant phone '+r.phone)}, photo. Plumber confirms today 4 PM.`,`6. ${vacant?'Manager':'Tenant'} updated. Job done \u2192 photo proof \u2192 ${vacant?'manager':'tenant'} confirms fixed \u2192 owner ${r.owner} notified.`];
  if(type=='rent') steps=vacant?[`House: ${fullAddr(r)} — VACANT`,`No tenant, no rent reminder. Listing $${r.rent.toLocaleString()}/month.`,`1. Leasing leads are followed up instead`,`2. Owner ${r.owner} gets vacancy-days + rent-loss update weekly`]:[`House: ${fullAddr(r)}`,`Tenant: ${r.tenant} • Rent: $${r.rent.toLocaleString()} • Status: ${r.status}`,`1. Reminder 3 days before due date with payment link`,`2. Due date reminder if unpaid`,`3. Late notice follows lease rule only — no fee is added beyond the lease`,`4. Manager approves escalated message`,`5. Owner notified only if serious delay`];
  if(type=='leasing') steps=[`New lead asks about ${fullAddr(r)} at 9:40 PM`,`1. Instant reply sent — asks move date, income, pets, occupants`,`2. Sends application link ($50 application / screening handled by screening service)`,`3. Books tour and sends reminders`,`4. Screening result returns \u2192 manager makes final yes/no`,`5. Approved next steps are sent, or a polite decline`];
- if(type=='owner') steps=[`Owner report for ${r.owner}`,`House: ${fullAddr(r)}`,`Rent: $${r.rent.toLocaleString()} • Status: ${r.status}`,`Maintenance this month: ${r.issue||'None open'}`,`Vacancy / lease end: ${r.lease_end}`,`PDF auto-generated at month end. Manager reviews before sending.`];
+ if(type=='owner'){const p=payoutFor(r);steps=[`Owner payout + report for ${r.owner} — December 2026`,`House: ${fullAddr(r)}`,`Tenant paid manager: ${money(p.collected)} (rent expected December 2026: ${money(p.expected||p.listing)})`,`Manager fee kept: −${money(p.managerFee)} • Other deductions: −${money(p.otherDeductions)} (${payoutDeductionText(p)})`,`NET TO OWNER: ${money(p.net)} • Status: ${p.status} • Payout: ${p.payoutDate} • ${p.method}`,`Statement: ${p.statement}. Security deposit ${money(p.deposit)} held in trust separately — not in payout.`,`PDF auto-generated at month end. Manager reviews before sending.`];}
  const titles={maintenance:'🔧 Maintenance demo',rent:'💵 Rent reminder demo',leasing:'📣 Leasing lead demo',owner:'📄 Owner report demo'};
  const text=titles[type]+' — '+r.tenant+', '+fullAddr(r)+'\n\n'+steps.join('\n\n')+'\n\n✅ Manager approval required before sending.';
  const log=document.getElementById('log'); if(log)log.textContent=text;
@@ -453,6 +655,7 @@ function ticketsFor(r){
   });
   return out.sort((a,b)=>b.raised-a.raised);
 }
+const PAID_OVERRIDES={}; // Mark Paid demo entries (this session only)
 function paymentsFor(r){
   const rnd=seedRand(r.id*7), out=[]; let balance=0;
   const months=['Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
@@ -464,6 +667,10 @@ function paymentsFor(r){
     else if(roll<0.18){kind='Early / upfront';paid=new Date(due);paid.setDate(paid.getDate()-(2+Math.floor(rnd()*4)));}
     else if(roll<0.38){kind='Late';fee=50;amt=r.rent+fee;paid=new Date(due);paid.setDate(paid.getDate()+4+Math.floor(rnd()*9));}
     else {paid=new Date(due);paid.setDate(paid.getDate()+Math.floor(rnd()*3));}
+    if(i==5&&PAID_OVERRIDES[r.id]){
+      const o=PAID_OVERRIDES[r.id];
+      paid=o.date; amt=o.amt; fee=o.fee; kind=o.kind; balance=o.balanceAfter;
+    }
     out.push({m,due,paid,kind,fee,amt});
   });
   return {list:out.reverse(),balance};
@@ -571,6 +778,7 @@ function showProfile(id){
     <div class="kv"><b>Balance due now</b><span class="${pay.balance?'overdue':''}">${pay.balance?money(pay.balance)+' overdue':'$0 — nothing due'}</span></div>
     <div class="kv"><b>Lease ends / renewal date</b>${fmtD(ren.end)}<br>Decision needed by ${fmtD(ren.decision)}</div>
    </div>
+   ${pay.balance?'<p><button type="button" onclick="startMarkPaid('+r.id+')">💵 Mark Paid — '+r.tenant+' owes '+money(pay.balance)+' (demo)</button></p>':''}
    ${ownerBlockHtml(r.owner,r.id)}
    <h3>🔧 Maintenance — ${open} open, ${t.length-open} past/closed</h3>
    <table class="maint"><colgroup><col style="width:24%"><col style="width:15%"><col style="width:15%"><col style="width:18%"><col style="width:12%"><col style="width:16%"></colgroup>
@@ -631,7 +839,7 @@ function dashSearch(openFirst){
     +(dashOwners.length?' • '+dashOwners.length+' owner'+(dashOwners.length==1?'':'s'):'')
     +(dashHits.length>12?' — showing first 12 properties':'')+'. Tap a result to open its details.</p>';
   h+=dashOwners.map(owner=>{const o=ownerInfo(owner),st=ownerStats(owner);
-    return '<button type="button" class="tile-item" onclick="openDashOwner(\''+owner.replace(/'/g,"\\'")+'\')"><b>🏠 Owner: '+owner+'</b><small>'+o.contact+' • '+o.phone+' • '+o.address+'<br>'+st.houses.length+' houses • '+money(st.rentMo)+'/mo rent • Payout (est.) '+money(st.payout)+' &nbsp;→ View owner &amp; all houses</small></button>';}).join('');
+    return '<button type="button" class="tile-item" onclick="openDashOwner(\''+owner.replace(/'/g,"\\'")+'\')"><b>🏠 Owner: '+owner+'</b><small>'+o.contact+' • '+o.phone+' • '+o.address+'<br>'+st.houses.length+' houses • '+money(st.rentMo)+'/mo rent • Net to owner December 2026 '+money(st.payout)+' &nbsp;→ View owner &amp; all houses</small></button>';}).join('');
   h+=dashHits.slice(0,12).map(r=>{
     const hitTickets=tickets(r).filter(t=>terms.some(term=>matches((t.no+' '+t.issue).toLowerCase(),term)));
     const ticketLine=hitTickets.length?'<br>🎫 '+hitTickets.map(t=>t.no+' — '+t.issue+' ('+t.status+')').join(' • '):'';
@@ -671,7 +879,7 @@ function bigSearch(){
     .filter(owner=>{const o=ownerInfo(owner);
       return (owner+' '+o.contact+' '+o.phone+' '+o.address).toLowerCase().includes(q);});
   let h=owners.map(owner=>{const o=ownerInfo(owner),st=ownerStats(owner);
-    return `<button class="result" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')">🏠 <b>Owner: ${owner}</b> — ${o.contact} • ${o.phone} • ${o.address}<br>${st.houses.length} houses • ${money(st.rentMo)}/mo rent • Payout (est.) ${money(st.payout)} &nbsp;→ View owner &amp; all houses</button>`;}).join('');
+    return `<button class="result" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')">🏠 <b>Owner: ${owner}</b> — ${o.contact} • ${o.phone} • ${o.address}<br>${st.houses.length} houses • ${money(st.rentMo)}/mo rent • Net to owner December 2026 ${money(st.payout)} &nbsp;→ View owner &amp; all houses</button>`;}).join('');
   h+=hits.slice(0,12).map(r=>`<button class="result" onclick="showProfile(${r.id})">${r.status=='Vacant'?'🏠':'👤'} <b>${r.tenant}</b> — ${fullAddr(r)} • ${r.phone} • ${money(r.rent)}/mo • ${r.status}<br>${specs(r)}<br>Owner: ${r.owner} (${ownerInfo(r.owner).contact}, ${ownerInfo(r.owner).phone})</button>`).join('');
   if(hits.length>12)h+='<p class="small">Showing 12 of '+hits.length+' houses. Tap the owner above to see every house they hold.</p>';
   box.innerHTML=h||'<p>No match. Try a tenant first name (James), an owner name (Lake Norman), or a street name.</p>';
@@ -692,6 +900,12 @@ const ICONS={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'};
 function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]||ICONS.home}</svg></span>`}
 function tileForLabel(label){const l=label.toLowerCase();
+ if(/payouts completed/.test(l))return 'payout:Completed';
+ if(/payouts in progress/.test(l))return 'payout:In Progress';
+ if(/yet to pay payouts/.test(l))return 'payout:Yet to Pay';
+ if(/held payouts/.test(l))return 'payout:Held';
+ if(/no payout/.test(l))return 'payout:No Payout — Vacant';
+ if(/net to owners|manager fees kept|other deductions|rent collected from tenants|owner payouts|property manager to owner/.test(l))return 'payout';
  if(/waiting for parts/.test(l))return 'parts';
  if(/on time/.test(l))return 'onTime';
  if(/late repairs/.test(l))return 'lateRepairs';
@@ -726,13 +940,127 @@ function tileForLabel(label){const l=label.toLowerCase();
 function kpi(icon,color,label,big,sub,extra){const t=tileForLabel(label);return `<div class="kpi" role="button" tabindex="0" title="View ${label}" onclick="showTile('${t}',this)" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();showTile('${t}',this)}">${chip(icon,color)}<div class="lbl">${label}</div><div class="big">${big}</div><div class="sub2">${sub}</div>${extra||''}<div class="viewhint">Tap to view list \u2192</div></div>`}
 function card(label,big,sub){const l=label.toLowerCase();let c='c-blue',color='blue',icon='home';
  if(/overdue|urgent|declined|late repairs/.test(l)){c='c-red';color='red';icon='alert';}
- else if(/vacant|waiting|maintenance open|ends in|yet to repair|waiting for parts/.test(l)){c='c-orange';color='orange';icon=/ends in/.test(l)?'calendar':(/maintenance/.test(l)?'wrench':'key');}
+ else if(/vacant|waiting|maintenance open|ends in|yet to repair|waiting for parts|held payouts|yet to pay|in progress/.test(l)){c='c-orange';color='orange';icon=/ends in/.test(l)?'calendar':(/maintenance/.test(l)?'wrench':'key');}
  else if(/collected|payout|signed|closed|on time/.test(l)){c='c-green';color='green';icon=/collected|payout/.test(l)?'dollar':'check';}
  else if(/leads|tours|applications|owners/.test(l)){c='c-purple';color='purple';icon='users';}
  else if(/expected/.test(l)){icon='dollar';}
  else if(/not started/.test(l)){icon='clock';}
  const t=tileForLabel(label);
  return `<div class="card ${c}" role="button" tabindex="0" title="View ${label}" onclick="showTile('${t}',this)" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();showTile('${t}',this)}"><div class="cardhead">${chip(icon,color)}<span>${label}</span></div><div class="big">${big}</div><div>${sub}</div><div class="viewhint">Tap to view list \u2192</div></div>`}
+
+// ---- How rent gets entered, then owner payout calculates ----
+let pendingPayment=null, markPaidMsg='';
+function unpaidTenants(){return rows.filter(r=>paymentsFor(r).balance>0);}
+function howRentEnteredHtml(){
+  const unpaid=unpaidTenants();
+  const first=unpaid[0];
+  let h='<h3 id="howRent">HOW RENT GETS ENTERED — THEN THE OWNER GETS PAID</h3>'
+    +'<div class="scen">'
+    +'<div><b>1. Tenant pays online</b><br>Tenant pays by bank, card or payment link. The system <b>auto-marks the rent Paid</b>, sends a receipt, and no staff entry is needed.</div>'
+    +'<div><b>2. Cash / check</b><br>Tenant pays cash or check at the office. Staff clicks <b>Mark Paid</b> and enters the amount and date. Receipt is sent to the tenant.</div>'
+    +'<div><b>3. Excel / AppFolio import</b><br>Payments are imported or synced from Excel / AppFolio and matched to the tenant and house. Anything unmatched is flagged for staff.</div>'
+    +'<div><b>4. Manager approves → owner payout</b><br>Manager checks and approves the payment. Only then the owner payout calculates: collected − $80–$100 manager fee − deductions = <b>net to owner</b>, with payout date, method, status and statement updated.</div>'
+    +'</div>';
+  if(markPaidMsg)h+='<p class="note">'+markPaidMsg+'</p>';
+  if(pendingPayment){
+    const r=rows.find(x=>x.id==pendingPayment.id);
+    h+='<div class="payhouse"><h5>⏳ Waiting for Manager OK — payment entered</h5>'
+      +'<p><b>'+r.tenant+'</b> — '+fullAddr(r)+'<br>Amount: <b>'+money(pendingPayment.amt)+'</b> • Date: '+fmtD(pendingPayment.date)
+      +' • Entered by: '+pendingPayment.sourceLabel+'<br>Owner: '+r.owner
+      +' • Balance before: '+money(pendingPayment.balanceBefore)
+      +(pendingPayment.balanceAfter?' • Partial payment — '+money(pendingPayment.balanceAfter)+' will still be due':' • Full payment — balance will become $0')
+      +'</p><p class="small">Owner payout is NOT calculated until the manager approves.</p>'
+      +'<button type="button" onclick="approveMarkPaid()">✔ Manager Approve — calculate owner payout</button> '
+      +'<button type="button" class="alt" onclick="rejectMarkPaid()">Reject</button></div>';
+  }
+  if(unpaid.length){
+    h+='<div class="payhouse"><h5>💵 Mark Paid demo — try it on an unpaid tenant ('+unpaid.length+' unpaid)</h5>'
+      +'<label class="small"><b>Unpaid tenant</b></label><br>'
+      +'<select id="mpTenant" onchange="mpTenantChanged()" style="width:100%">'
+      +unpaid.map(r=>'<option value="'+r.id+'">'+r.tenant+' — '+fullAddr(r)+' — '+money(paymentsFor(r).balance)+' overdue • Owner: '+r.owner+'</option>').join('')
+      +'</select><br>'
+      +'<label class="small"><b>Amount paid ($)</b></label> <input id="mpAmount" type="number" min="1" step="1" value="'+(first?paymentsFor(first).balance:0)+'"> '
+      +'<label class="small"><b>Date paid</b></label> <input id="mpDate" type="date" value="2026-12-13"> '
+      +'<label class="small"><b>How was it paid / entered?</b></label> '
+      +'<select id="mpSource"><option value="link">Payment link / bank / card — system auto-marks Paid</option>'
+      +'<option value="staff" selected>Cash / check — staff clicks Mark Paid</option>'
+      +'<option value="import">Excel / AppFolio import sync</option></select><br>'
+      +'<button type="button" onclick="submitMarkPaid()">💵 Mark Paid</button> '
+      +'<span class="small">Then approve it above — rent status and the owner payout status update on this page. Try a smaller amount to see a partial payment.</span></div>';
+  } else {
+    h+='<p class="note">✅ Every tenant has paid December 2026 rent. No unpaid tenant left for the Mark Paid demo.</p>';
+  }
+  return h;
+}
+function mpTenantChanged(){
+  const sel=document.getElementById('mpTenant'), amt=document.getElementById('mpAmount');
+  if(sel&&amt){const r=rows.find(x=>x.id==sel.value); if(r)amt.value=paymentsFor(r).balance;}
+}
+function resetTileForRerender(){
+  const box=document.getElementById('tileDetail');
+  if(box){box.innerHTML='';box.classList.remove('in-grid');
+    const anchor=document.querySelector('.totalhouses');
+    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(box,anchor);}
+  document.querySelectorAll('.command .pills button').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false');});
+}
+function refreshAfterPayment(scroll){
+  resetTileForRerender(); renderDashboard(); render();
+  if(scroll){const el=document.getElementById('howRent');
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+}
+function startMarkPaid(id){
+  const sel=document.getElementById('mpTenant');
+  if(sel){sel.value=id; mpTenantChanged();}
+  const el=document.getElementById('howRent');
+  if(el){el.scrollIntoView({behavior:'smooth',block:'start'});
+    const box=el.nextElementSibling; }
+  const amt=document.getElementById('mpAmount'); if(amt)amt.focus();
+}
+function submitMarkPaid(){
+  const sel=document.getElementById('mpTenant'), amtEl=document.getElementById('mpAmount'),
+        dateEl=document.getElementById('mpDate'), srcEl=document.getElementById('mpSource');
+  if(!sel||!amtEl)return;
+  const r=rows.find(x=>x.id==sel.value); if(!r)return;
+  const amt=Math.round(Number(amtEl.value)||0);
+  const balanceBefore=paymentsFor(r).balance;
+  if(amt<=0){markPaidMsg='⚠️ Enter an amount above $0, then click Mark Paid.';refreshAfterPayment(true);return;}
+  const labels={link:'Payment link / bank / card — system auto-marked Paid',
+    staff:'Cash / check — staff clicked Mark Paid',import:'Excel / AppFolio import sync'};
+  pendingPayment={id:r.id,amt:amt,
+    date:dateEl&&dateEl.value?new Date(dateEl.value+'T12:00:00'):new Date(2026,11,13),
+    source:srcEl?srcEl.value:'staff',sourceLabel:labels[srcEl?srcEl.value:'staff'],
+    balanceBefore:balanceBefore,balanceAfter:Math.max(0,balanceBefore-amt)};
+  markPaidMsg='';
+  refreshAfterPayment(true);
+}
+function approveMarkPaid(){
+  if(!pendingPayment)return;
+  const r=rows.find(x=>x.id==pendingPayment.id); if(!r)return;
+  const kinds={link:'Paid — payment link (auto-marked)',staff:'Paid — Mark Paid by staff (cash/check)',
+    import:'Paid — Excel/AppFolio import'};
+  PAID_OVERRIDES[r.id]={amt:pendingPayment.amt,date:pendingPayment.date,
+    fee:Math.max(0,Math.min(50,pendingPayment.amt-r.rent)),
+    kind:kinds[pendingPayment.source],balanceAfter:pendingPayment.balanceAfter};
+  if(pendingPayment.balanceAfter==0&&r.status=='Late')r.status='Paid';
+  const p=payoutFor(r);
+  markPaidMsg='✅ <b>Manager approved.</b> '+r.tenant+' rent status is now <b>'
+    +(pendingPayment.balanceAfter?'Partially paid — '+money(pendingPayment.balanceAfter)+' still due':'Paid')
+    +'</b> ('+money(pendingPayment.amt)+' collected December 2026). Owner payout for <b>'+r.owner+'</b>: net <b>'
+    +money(p.net)+'</b> • Status: <b>'+p.status+'</b> • Payout: '+p.payoutDate+' • '+p.method
+    +'. Dashboard totals above are updated.';
+  pendingPayment=null;
+  const prof=document.getElementById('profile');
+  const hadProfile=prof&&prof.innerHTML.trim();
+  refreshAfterPayment(true);
+  if(hadProfile){showProfile(r.id);
+    const el=document.getElementById('howRent');
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+}
+function rejectMarkPaid(){
+  pendingPayment=null;
+  markPaidMsg='Payment rejected by manager — rent status and owner payout are unchanged.';
+  refreshAfterPayment(true);
+}
 function renderDashboard(){
  const today=new Date(2026,11,13);
  const occupied=rows.filter(r=>r.status!='Vacant'), vacant=rows.filter(r=>r.status=='Vacant');
@@ -754,7 +1082,7 @@ function renderDashboard(){
  const leads=vacant.reduce((a,r)=>a+vacantInfo(r).leads,0)+declined*3, tours=Math.round(leads*0.45), apps=Math.round(tours*0.4);
  const owners=new Set(rows.map(r=>r.owner)).size;
  const ownerMaint=closedDec.filter(x=>x.t.pays=='Owner').reduce((a,x)=>a+x.t.cost,0);
- const payout=[...new Set(rows.map(r=>r.owner))].reduce((a,o)=>a+ownerStats(o).payout,0);
+ const payTot=payoutTotals(rows.map(payoutFor)); const payout=payTot.net;
  const occPct=Math.round(occupied.length/rows.length*100);
  const collPct=expected?Math.round(collected/expected*100):0;
  const approvals=open.length+(ren['Sent — waiting']||0);
@@ -769,7 +1097,7 @@ function renderDashboard(){
  const trend=(v,goodWhenUp)=>{const up=v>0,flat=v==0;const good=flat||(up===goodWhenUp);return '<span class="trend '+(flat?'flat':good?'up':'down')+'">'+(flat?'\u2192':up?'\u2191':'\u2193')+' '+Math.abs(v)+'% vs Nov</span>'};
  let h='<div class="kpis">'
   +kpi('home','green','Occupancy',occPct+'%',sc(occupied.length)+' of '+sc(rows.length)+' occupied',trend(0,true))
-  +kpi('dollar','teal','Rent collected',collPct+'%',scm(collected)+' of '+scm(expected)+' billed','<div class="progress"><div class="bar" style="width:'+collPct+'%"></div></div>'+trend(decVsNov,true))
+  +kpi('dollar','teal','Rent collected — December 2026',collPct+'%',scm(collected)+' of '+scm(expected)+' expected in December 2026','<div class="progress"><div class="bar" style="width:'+collPct+'%"></div></div>'+trend(decVsNov,true))
   +kpi('alert','red','Late Rent',scm(overdueAmt),sc(lateTenants.length)+' late tenants',trend(decVsNov<0?Math.abs(decVsNov):-decVsNov,false))
   +kpi('calendar','orange','Leases expiring',sc(exp(90)),'Next 90 days')
   +kpi('wrench','blue','Open work orders',sc(open.length+prog.length),sc(open.length)+' open • '+sc(prog.length)+' in progress')
@@ -779,22 +1107,22 @@ function renderDashboard(){
   +'</div>'
   +'<div class="charts">'
   +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'occupancy\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'occupancy\',this)}"><h3>OCCUPANCY</h3><div class="cap">Houses with a tenant today</div><div class="donutwrap"><div class="donut"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="#E2E8F0" stroke-width="16"/><circle cx="66" cy="66" r="54" fill="none" stroke="#0F766E" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+occArc+' '+circ+'"/></svg><div class="ctr"><div><b>'+occPct+'%</b><span>OCCUPIED</span></div></div></div><div class="legend"><span class="dot" style="background:#0F766E"></span>Occupied — '+sc(occupied.length)+'<br><span class="dot" style="background:#1B3A5B"></span>Vacant — '+sc(vacant.length)+'<br><span class="dot" style="background:#D9A441"></span>Total Houses: '+sc(rows.length)+'</div></div><div class="viewhint">Tap to view list \u2192</div></div>'
-  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'monthly\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'monthly\',this)}"><h3>RENT COLLECTED — LAST 6 MONTHS</h3><div class="cap">Money actually received each month</div><div class="bars">'+monthly.map((v,i)=>'<div class="barcol'+(i==5?' now':'')+'"><span class="val">'+scm(v)+'</span><div class="col" style="height:'+Math.max(6,Math.round(v/maxM*100))+'px"></div><span class="mo">'+months[i].slice(0,3)+'</span></div>').join('')+'</div><div class="viewhint">Tap to view list \u2192</div></div>'
+  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'monthly\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'monthly\',this)}"><h3>RENT COLLECTED — LAST 6 MONTHS</h3><div class="cap">Money actually received each month • July–December 2026</div><div class="bars">'+monthly.map((v,i)=>'<div class="barcol'+(i==5?' now':'')+'"><span class="val">'+scm(v)+'</span><div class="col" style="height:'+Math.max(6,Math.round(v/maxM*100))+'px"></div><span class="mo">'+months[i].slice(0,3)+'</span></div>').join('')+'</div><div class="viewhint">Tap to view list \u2192</div></div>'
   +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'mix\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'mix\',this)}"><h3>PORTFOLIO MIX</h3><div class="cap">All '+sc(rows.length)+' houses by status today</div>'+statusMix.map(x=>'<div class="mixrow"><span>'+x.st+'</span><span class="mixtrack"><span class="mixfill" style="display:block;width:'+(x.n/rows.length*100)+'%;background:'+mixColors[x.st]+'"></span></span><b>'+x.n+'</b></div>').join('')+'<div class="viewhint">Tap to view list \u2192</div></div>'
   +'</div><h3 id="sec-rent">RENT &amp; MAINTENANCE</h3><div class="cards">';
  h+=card('Total houses',sc(rows.length),sc(occupied.length)+' occupied • '+sc(vacant.length)+' vacant');
  if(vacant.length){h+=`<div class="card vacant-groups c-orange"><div class="cardhead">${chip('key','orange')}<span>Vacant houses — ${vacant.length} vacant</span></div><p class="small" style="margin:8px 0 0">Grouped by days vacant, longest first. Tap a property link for vacant details.</p>`
   +vacantGroupHtml(vacant,(v0,vi)=>`<button type="button" class="tile-item vacant-link" onclick="showProfile(${v0.id})"><span class="addr">${fullAddr(v0)}</span><small>Since ${fmtD(vi.since)} \u2022 Loss ${money(vi.loss)} \u2022 Ready ${fmtD(vi.ready)} \u2022 Listed ${money(vi.listing)}/mo \u2022 Owner: ${v0.owner} &nbsp;→ View vacant details</small></button>`)
   +'</div>';}
- h+=card('Total rent — all 313 houses',scm(rows.reduce((a,r)=>a+r.rent,0)),sc(occupied.length)+' occupied '+scm(expected)+' expected \u2022 '+sc(vacant.length)+' vacant '+scm(vacant.reduce((a,r)=>a+r.rent,0))+' listing');
- h+=card('Rent expected (Dec)',scm(expected),'Occupied houses');
- h+=card('Rent collected (Dec)',scm(collected),Math.round(collected/expected*100)+'% of expected');
+ h+=card('Total rent — all 313 houses',scm(rows.reduce((a,r)=>a+r.rent,0)),sc(occupied.length)+' occupied '+scm(expected)+' expected in December 2026 \u2022 '+sc(vacant.length)+' vacant '+scm(vacant.reduce((a,r)=>a+r.rent,0))+' listing');
+ h+=card('Rent expected — December 2026',scm(expected),'Occupied houses • December 2026');
+ h+=card('Rent collected — December 2026',scm(collected),Math.round(collected/expected*100)+'% of expected');
  h+=card('Overdue now',scm(overdueAmt),sc(lateTenants.length)+' late tenants');
  h+=card('Maintenance open',sc(open.length),sc(prog.length)+' in progress');
  h+=card('Closed this month',sc(closedDec.length)+' \u2022 '+scm(closedDec.reduce((a,x)=>a+x.t.cost,0)),'December 2026 \u2022 closed cost');
  h+=card('Urgent Repairs',sc(emerg.length),'AC / heat / leak / hot water');
  const onTime=closedDec.filter(x=>x.t.delay<=3), lateRep=(open.concat(prog)).filter(x=>x.t.delay>=4);
- h+=card('On Time Repairs',sc(onTime.length),'Closed in Dec within 3 days');
+ h+=card('On Time Repairs',sc(onTime.length),'Closed in December 2026 within 3 days');
  h+=card('Late Repairs',sc(lateRep.length),'Open 4+ days — delayed');
  h+=card('Yet to Repair / Immediate Attention',sc(open.length+prog.length),'All open tickets \u2022 '+sc(emerg.length)+' urgent');
  h+=card('Waiting for Parts',sc((open.concat(prog)).filter(x=>x.t.parts).length),'Part ordered • ETA in list');
@@ -810,9 +1138,20 @@ function renderDashboard(){
  h+=card('New leasing leads',sc(leads),'This month');
  h+=card('Tours booked',sc(tours),'Booked + reminded');
  h+=card('Applications',sc(apps),'Screening by screening service');
- h+=card('Owner payouts (est.)',scm(payout),'Collected − 8% fee − owner maintenance');
  h+=card('Owners',sc(owners),'Monthly report for each');
- h+='</div><h3 id="sec-maintenance">RECENT ACTIVITY</h3><div class="chart" style="margin-bottom:6px" role="button" tabindex="0" onclick="showTile(\'activity\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'activity\',this)}"><ul class="feed">'
+ h+='</div><h3 id="sec-payouts">PROPERTY MANAGER TO OWNER PAYOUTS — DECEMBER 2026</h3>'
+  +'<p class="small">Tenant pays the property manager → manager keeps an $80–$100 fee per house → repairs, HOA, tax/insurance and reserve are deducted → the balance is transferred to the owner. Example: $2,000 rent − $80 fee = <b>$1,920 to the owner</b> before other deductions. Tap any card for the full list.</p><div class="cards">';
+ h+=card('Rent collected from tenants — December 2026',scm(payTot.collected),sc(payTot.paidHouses)+' houses paid • incl. late fees');
+ h+=card('Manager fees kept',scm(payTot.managerFee),'$80–$100 per paid house');
+ h+=card('Other deductions','−'+scm(payTot.otherDeductions),'Repairs, HOA, tax/insurance, reserve, renewal fees');
+ h+=card('Net to owners — December 2026',scm(payout),'Collected − manager fees − other deductions');
+ h+=card('Payouts completed',sc(payTot.counts['Completed'])+' houses',scm(payTot.amounts['Completed'])+' transferred Dec 10, 2026');
+ h+=card('Payouts in progress',sc(payTot.counts['In Progress'])+' houses',scm(payTot.amounts['In Progress'])+' • Dec 15, 2026 / check mailed');
+ h+=card('Yet to pay payouts',sc(payTot.counts['Yet to Pay'])+' houses','Tenant late — owner paid after rent clears');
+ h+=card('Held payouts',sc(payTot.counts['Held'])+' houses','NSF check / owner approval for big repair');
+ h+=card('No payout — vacant',sc(payTot.counts['No Payout — Vacant'])+' houses','No tenant, no rent, no payout');
+ h+='</div>'+howRentEnteredHtml()
+  +'<h3 id="sec-maintenance">RECENT ACTIVITY</h3><div class="chart" style="margin-bottom:6px" role="button" tabindex="0" onclick="showTile(\'activity\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'activity\',this)}"><ul class="feed">'
   +emerg.slice(0,2).map(x=>'<li onclick="event.stopPropagation();showProfile('+x.r.id+')"><span class="fdot" style="background:#DC2626">!</span><span><b>Urgent repair '+x.t.no+'</b> — '+x.t.issue+'<small>'+x.r.tenant+', '+fullAddr(x.r)+' \u2022 raised '+fmtD(x.t.raised)+'</small></span></li>').join('')
   +lateTenants.slice(0,2).map(r=>'<li onclick="event.stopPropagation();showProfile('+r.id+')"><span class="fdot" style="background:#D97706">$</span><span><b>Late Rent</b> — '+money(paymentsFor(r).balance)+' overdue<small>'+r.tenant+', '+fullAddr(r)+'</small></span></li>').join('')
   +closedDec.slice(0,2).map(x=>'<li onclick="event.stopPropagation();showProfile('+x.r.id+')"><span class="fdot" style="background:#0F766E">\u2713</span><span><b>Repair closed '+x.t.no+'</b> — '+x.t.issue+'<small>'+x.r.tenant+', '+fullAddr(x.r)+' \u2022 '+money(x.t.cost)+' \u2022 '+fmtD(x.t.closed)+'</small></span></li>').join('')
@@ -857,7 +1196,7 @@ function showTile(kind,el){
   const declinedHouses=renList.filter(x=>x.ren.status=='Declined').map(x=>x.r);
   const leads=vacant.reduce((a,r)=>a+vacantInfo(r).leads,0)+declinedHouses.length*3, tours=Math.round(leads*0.45), apps=Math.round(tours*0.4);
   const ownerMaintDec=closedDec.filter(x=>x.t.pays=='Owner').reduce((a,x)=>a+x.t.cost,0);
-  const payoutTotal=ownerNames.reduce((a,o)=>a+ownerStats(o).payout,0);
+  const payAll=rows.map(payoutFor), payTot=payoutTotals(payAll), payoutTotal=payTot.net;
 
   const item=(id,main,sub)=>`<button type="button" class="tile-item" onclick="showProfile(${id})">${main}<small>${sub} &nbsp;→ View ${rows.find(r=>r.id==id)&&rows.find(r=>r.id==id).status=='Vacant'?'vacant house':'tenant'}</small></button>`;
   const goItem=(k,main,sub)=>`<button type="button" class="tile-item" onclick="showTile('${k}',this)">${main}<small>${sub} &nbsp;→ View list</small></button>`;
@@ -875,8 +1214,17 @@ function showTile(kind,el){
     :`<div><span>${c[0]}</span><b>${c[1]}</b>${c[2]||''}</div>`).join('')+'</div>';
   const ownerCards=()=>ownerNames.map(owner=>{
       const st=ownerStats(owner);
-      return `<button type="button" class="tile-item" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')"><b>${owner}</b> — ${st.houses.length} house${st.houses.length==1?'':'s'} • Payout (est.) ${money(st.payout)}<small>${ownerInfo(owner).contact} • ${ownerInfo(owner).phone} • ${ownerInfo(owner).address}<br>${st.occ.length} occupied${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' vacant':''} • Rent ${money(st.rentMo)}/mo • Collected Dec ${money(st.coll)}${st.late?' • '+st.late+' late':''} &nbsp;→ View owner &amp; houses</small></button>`;
+      return `<button type="button" class="tile-item" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')"><b>${owner}</b> — ${st.houses.length} house${st.houses.length==1?'':'s'} • Net to owner December 2026 ${money(st.payout)}<small>${ownerInfo(owner).contact} • ${ownerInfo(owner).phone} • ${ownerInfo(owner).address}<br>${st.occ.length} occupied${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' vacant':''} • Rent ${money(st.rentMo)}/mo • Collected December 2026 ${money(st.coll)}${st.late?' • '+st.late+' late':''} • Completed ${st.counts['Completed']} • In Progress ${st.counts['In Progress']} • Yet to Pay ${st.counts['Yet to Pay']} • Held ${st.counts['Held']} &nbsp;→ View owner &amp; houses</small></button>`;
     }).join('');
+  const payoutOwnerCards=()=>ownerNames.slice()
+    .sort((a,b)=>ownerStats(b).payout-ownerStats(a).payout)
+    .map(owner=>{const st=ownerStats(owner);
+      return `<button type="button" class="tile-item" onclick="showTile('payoutOwner:${owner.replace(/'/g,"\\'")}',this)"><b>${owner}</b> — Net to owner ${money(st.payout)} • ${st.houses.length} houses<small>Collected December 2026 ${money(st.coll)} − manager fees ${money(st.managerFee)} − other deductions ${money(st.otherDeductions)}<br>Completed ${st.counts['Completed']} (${money(st.amounts['Completed'])}) • In Progress ${st.counts['In Progress']} (${money(st.amounts['In Progress'])}) • Yet to Pay ${st.counts['Yet to Pay']} • Held ${st.counts['Held']} • ${st.method} &nbsp;→ View full payout breakdown</small></button>`;}).join('');
+  const payoutStatusSum=()=>sum(PAYOUT_STATUSES.map(st=>[st,payTot.counts[st]+' houses',money(payTot.amounts[st])+' net','payout:'+st]));
+  const payoutHouseItem=p=>item(p.r.id,`<b>${fullAddr(p.r)}</b> &nbsp;${payoutBadge(p.status)}`,
+      'Tenant: '+p.r.tenant+' • Owner: '+p.owner+' • '+payoutLine(p)+' • Statement: '+p.statement)
+    +((p.status=='Yet to Pay'||p.status=='Held')&&p.balance
+      ?'<button type="button" class="alt" onclick="startMarkPaid('+p.r.id+')" style="margin:0 0 8px">💵 Mark Paid — '+p.r.tenant+' owes '+money(p.balance)+'</button>':'');
   const leasingSources=()=>{
     const src=vacantSorted(vacant).map(r=>({r,n:14,t:vacantInfo(r).tours,a:vacantInfo(r).applications,why:'Vacant house — listed '+fmtD(vacantInfo(r).listed)}));
     let tLeft=tours-src.reduce((a,x)=>a+x.t,0), aLeft=apps-src.reduce((a,x)=>a+x.a,0);
@@ -900,13 +1248,13 @@ function showTile(kind,el){
       +'<h4>🔴 Late / overdue ('+late.length+')</h4>'
       +(late.length?late.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.balance)} overdue`,fullAddr(x.r)+' • Rent '+money(x.r.rent)+'/mo • '+x.r.phone)).join(''):'<p>No late tenants.</p>')
       +'<h4>🟠 Due soon ('+due.length+')</h4>'+due.map(r=>houseItem(r)).join('')
-      +'<h4>🟢 Collected in December ('+paid.length+')</h4>'
+      +'<h4>🟢 Collected in December 2026 ('+paid.length+')</h4>'
       +paid.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.dec.amt)} paid`,fullAddr(x.r)+' • Paid '+fmtD(x.dec.paid)+' • '+x.dec.kind)).join('');
   } else if(kind=='totalRent'){
     const totalAll=rows.reduce((a,r)=>a+r.rent,0), vacRent=vacant.reduce((a,r)=>a+r.rent,0);
     title='💵 Total rent — all '+rows.length+' houses: '+money(totalAll)+'/mo';
     sub='Every house, occupied and vacant. Rent is based on sq ft and house type. Tap a house for tenant + owner.';
-    body=sum([['Total rent (all '+rows.length+')',money(totalAll),'Per month','totalRent'],['Expected (occupied)',money(expected),occupied.length+' houses','expected'],['Collected (Dec)',money(collected),paid.length+' tenants paid','collected'],['Vacant listing rent',money(vacRent),vacant.length+' vacant houses','vacant']])
+    body=sum([['Total rent (all '+rows.length+')',money(totalAll),'Per month','totalRent'],['Expected (occupied)',money(expected),occupied.length+' houses','expected'],['Collected — December 2026',money(collected),paid.length+' tenants paid','collected'],['Vacant listing rent',money(vacRent),vacant.length+' vacant houses','vacant']])
       +rows.slice().sort((a,b)=>b.rent-a.rent).map(r=>houseItem(r)).join('');
   } else if(kind=='expected'){
     title='💵 Rent expected — December 2026'; sub='Rent billed to every occupied house this month.';
@@ -918,11 +1266,11 @@ function showTile(kind,el){
       +paid.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.dec.amt)} paid`,fullAddr(x.r)+' • Paid '+fmtD(x.dec.paid)+' • '+x.dec.kind+' • Owner: '+x.r.owner)).join('');
   } else if(kind=='late'){
     title='🔴 Late Rent — overdue now'; sub=late.length+' tenants owe '+money(overdue)+' (rent + $50 late fee each). Tap a tenant for payment history.';
-    body=sum([['Overdue now',money(overdue),late.length+' late tenants','late'],['Collected',money(collected),'December so far','collected'],['Expected',money(expected),occupied.length+' occupied houses','expected']])
+    body=sum([['Overdue now',money(overdue),late.length+' late tenants','late'],['Collected',money(collected),'December 2026 so far','collected'],['Expected',money(expected),occupied.length+' occupied houses','expected']])
       +(late.length?late.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.balance)} overdue`,fullAddr(x.r)+' • Rent '+money(x.r.rent)+'/mo • '+x.r.phone+' • Owner: '+x.r.owner)).join(''):'<p>No late tenants.</p>');
   } else if(kind=='dueSoon'){
     title='🟠 Rent due soon'; sub='These tenants get an automatic reminder with a payment link.';
-    body=sum([['Due soon',due.length+' tenants','','dueSoon'],['Collected',money(collected),'December so far','collected'],['Overdue',money(overdue),late.length+' late tenants','late']])
+    body=sum([['Due soon',due.length+' tenants','','dueSoon'],['Collected',money(collected),'December 2026 so far','collected'],['Overdue',money(overdue),late.length+' late tenants','late']])
       +due.map(r=>houseItem(r)).join('');
   } else if(kind=='monthly'||kind.indexOf('month:')==0){
     const months=['Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
@@ -942,33 +1290,33 @@ function showTile(kind,el){
     const list=kind=='openOnly'?open:kind=='inProgress'?prog:openT;
     title=kind=='openOnly'?'🔧 Maintenance — open (waiting to start)':kind=='inProgress'?'🔧 Maintenance — in progress':'🔧 Maintenance — all open tickets';
     sub=list.length+' ticket'+(list.length==1?'':'s')+' shown. Tap any number to filter, or a ticket for the tenant.';
-    body=sum([['All open tickets',openT.length,'Open + in progress','openTickets'],['Open',open.length,'Waiting to start','openOnly'],['In progress',prog.length,'Vendor working','inProgress'],['Urgent repairs',emerg.length,'AC / heat / leak','urgent'],['Closed in Dec',closedDec.length,'December 2026','closedDec'],['Closed cost (Dec)',money(closedDecCost),'Repairs finished','closedDec']])
+    body=sum([['All open tickets',openT.length,'Open + in progress','openTickets'],['Open',open.length,'Waiting to start','openOnly'],['In progress',prog.length,'Vendor working','inProgress'],['Urgent repairs',emerg.length,'AC / heat / leak','urgent'],['Closed — December 2026',closedDec.length,'December 2026','closedDec'],['Closed cost — December 2026',money(closedDecCost),'Repairs finished','closedDec']])
       +list.map(ticketItem).join('');
   } else if(kind=='repairs'||kind=='urgent'){
     title=kind=='urgent'?'🚨 Urgent Repairs — action today ('+emerg.length+')':'🚨 Repairs — urgent first';
     sub='Urgent = AC, heat, leak or hot water. Tap any number to filter, or a repair for the tenant.';
-    body=sum([['Urgent repairs',emerg.length,'AC / heat / leak / hot water','urgent'],['All open tickets',openT.length,'Open + in progress','openTickets'],['Closed in Dec',closedDec.length,'December 2026','closedDec'],['Closed cost (Dec)',money(closedDecCost),'Repairs finished','closedDec']])
+    body=sum([['Urgent repairs',emerg.length,'AC / heat / leak / hot water','urgent'],['All open tickets',openT.length,'Open + in progress','openTickets'],['Closed — December 2026',closedDec.length,'December 2026','closedDec'],['Closed cost — December 2026',money(closedDecCost),'Repairs finished','closedDec']])
       +'<h4>🔴 Urgent — action today ('+emerg.length+')</h4>'
       +(emerg.length?emerg.map(ticketItem).join(''):'<p>No urgent repairs.</p>');
     if(kind=='repairs'){
       body+='<h4>🔧 Other open tickets ('+otherOpen.length+')</h4>'+otherOpen.map(ticketItem).join('')
-        +'<h4>✅ Closed in December ('+closedDec.length+' • '+money(closedDecCost)+')</h4>'+closedDec.map(ticketItem).join('');
+        +'<h4>✅ Closed in December 2026 ('+closedDec.length+' • '+money(closedDecCost)+')</h4>'+closedDec.map(ticketItem).join('');
     }
   } else if(kind=='closedDec'){
-    title='✅ Closed in December — '+money(closedDecCost); sub=closedDec.length+' repairs finished in December 2026. Tap a repair for the tenant and full history.';
-    body=sum([['Closed in Dec',closedDec.length,'December 2026','closedDec'],['Closed cost (Dec)',money(closedDecCost),'Total paid','closedDec'],['Urgent repairs',emerg.length,'Still open','urgent'],['All open tickets',openT.length,'Open + in progress','openTickets']])
-      +(closedDec.length?closedDec.map(ticketItem).join(''):'<p>No repairs closed in December yet.</p>');
+    title='✅ Closed in December 2026 — '+money(closedDecCost); sub=closedDec.length+' repairs finished in December 2026. Tap a repair for the tenant and full history.';
+    body=sum([['Closed — December 2026',closedDec.length,'December 2026','closedDec'],['Closed cost — December 2026',money(closedDecCost),'Total paid','closedDec'],['Urgent repairs',emerg.length,'Still open','urgent'],['All open tickets',openT.length,'Open + in progress','openTickets']])
+      +(closedDec.length?closedDec.map(ticketItem).join(''):'<p>No repairs closed in December 2026 yet.</p>');
   } else if(kind=='onTime'||kind=='lateRepairs'||kind=='yetToRepair'||kind=='parts'){
     const onTime=closedDec.filter(x=>x.t.delay<=3).sort((a,b)=>a.t.delay-b.t.delay);
     const lateRep=openT.filter(x=>x.t.delay>=4).sort((a,b)=>b.t.delay-a.t.delay);
     const partsList=openT.filter(x=>x.t.parts).sort((a,b)=>a.t.parts.eta-b.t.parts.eta);
     const list=kind=='onTime'?onTime:kind=='lateRepairs'?lateRep:kind=='parts'?partsList:openT.slice().sort((a,b)=>b.t.delay-a.t.delay);
     title=kind=='onTime'?'✅ On Time Repairs — '+onTime.length:kind=='lateRepairs'?'🔴 Late Repairs — '+lateRep.length:kind=='parts'?'⏳ Waiting for Parts — '+partsList.length:'🚨 Yet to Repair / Immediate Attention — '+openT.length;
-    sub=kind=='onTime'?'Repairs closed in December within 3 days of the ticket being created.'
+    sub=kind=='onTime'?'Repairs closed in December 2026 within 3 days of the ticket being created.'
       :kind=='lateRepairs'?'Open tickets delayed 4 or more days — longest delay first.'
       :kind=='parts'?'Late / immediate tickets waiting on a part — soonest ETA delivery first.'
       :'Every open ticket still to repair — longest delay first. '+emerg.length+' are urgent.';
-    body=sum([['On Time Repairs',onTime.length,'Closed in Dec \u2264 3 days','onTime'],['Late Repairs',lateRep.length,'Open 4+ days','lateRepairs'],['Yet to Repair',openT.length,'All open tickets','yetToRepair'],['Waiting for Parts',partsList.length,'Part ordered, ETA in list','parts'],['Urgent repairs',emerg.length,'Immediate attention','urgent'],['Closed cost (Dec)',money(closedDecCost),closedDec.length+' closed','closedDec']])
+    body=sum([['On Time Repairs',onTime.length,'Closed in December 2026 \u2264 3 days','onTime'],['Late Repairs',lateRep.length,'Open 4+ days','lateRepairs'],['Yet to Repair',openT.length,'All open tickets','yetToRepair'],['Waiting for Parts',partsList.length,'Part ordered, ETA in list','parts'],['Urgent repairs',emerg.length,'Immediate attention','urgent'],['Closed cost — December 2026',money(closedDecCost),closedDec.length+' closed','closedDec']])
       +(list.length?list.map(ticketItem).join(''):'<p>None.</p>');
   } else if(kind=='approvals'){
     const open=openT.filter(x=>x.t.status=='Open');
@@ -1026,14 +1374,51 @@ function showTile(kind,el){
       +(list.length?list.map(r=>houseItem(r)).join('')
         :'<h4>Next lease endings</h4>'+upcoming.map(r=>houseItem(r)).join(''));
   } else if(kind=='owners'){
-    title='🏠 Owners — houses & payouts'; sub='The people who own the houses. Tap an owner for contact details and every house they hold.';
-    body=sum([['Owners',ownerNames.length,'Monthly report for each','owners'],['Total houses',rows.length,occupied.length+' occupied • '+vacant.length+' vacant','totalHouses'],['Owner payouts (est.)',money(payoutTotal),'December','payout']])
+    title='🏠 Owners — houses & payouts'; sub='The people who own the houses. Tap an owner for contact details, payout breakdown and every house they hold.';
+    body=sum([['Owners',ownerNames.length,'Monthly report for each','owners'],['Total houses',rows.length,occupied.length+' occupied • '+vacant.length+' vacant','totalHouses'],['Net to owners — December 2026',money(payoutTotal),'Property Manager to Owner','payout']])
       +ownerCards();
+  } else if(kind.indexOf('payoutOwner:')==0){
+    const owner=kind.slice(12), op=ownerPayout(owner), t=op.totals;
+    title='💵 Owner payout — '+owner+': '+money(t.net);
+    sub='Property Manager to Owner, December 2026. '+op.method+'. '+op.statement+'. Tap a status or a house.';
+    body=payoutStatusSum()+ownerPayoutHtml(owner)
+      +`<button type="button" class="alt" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')">View owner contact &amp; all houses →</button>`;
+  } else if(kind.indexOf('payout:')==0){
+    const st=kind.slice(7), list=payAll.filter(p=>p.status==st);
+    title='💵 Owner payouts — '+st+' ('+list.length+' houses • '+money(payTot.amounts[st])+' net)';
+    sub=st=='Completed'?'Already transferred to owners on Dec 10, 2026 by ACH bank transfer.'
+      :st=='In Progress'?'Rent collected; balance goes to the owner Dec 15, 2026, or check already mailed.'
+      :st=='Yet to Pay'?'Tenant late, so owner payout is delayed until rent clears. Use Mark Paid to record a payment, manager approves, then payout calculates.'
+      :st=='Held'?'Payout held — NSF (bounced) check, or big repair needing owner approval. Net can be negative: owner owes / carried forward.'
+      :'Vacant houses — no tenant, no rent collected, no payout. Leasing fee only when a new tenant signs. A repair paid for a vacant house can make net negative — owner owes / carried forward.';
+    body=payoutStatusSum()
+      +(list.length?list.map(payoutHouseItem).join(''):'<p>No houses in this group.</p>');
   } else if(kind=='payout'){
-    title='💵 Owner payouts (est.) — '+money(payoutTotal);
-    sub='Collected rent − 8% management fee − owner-paid December repairs. Tap an owner for their houses.';
-    body=sum([['Collected (Dec)',money(collected),'','collected'],['Management fee (8%)','−'+money(Math.round(collected*0.08)),'','payout'],['Owner repairs (Dec)','−'+money(ownerMaintDec),'Closed, owner pays','closedDec'],['Payouts (est.)',money(payoutTotal),'','payout']])
-      +ownerCards();
+    title='💵 PROPERTY MANAGER TO OWNER PAYOUTS — DECEMBER 2026';
+    sub='Tenant pays manager → manager keeps $80–$100 fee per house → repairs / HOA / tax / insurance / reserve deducted → balance transferred to owner. Example: $2,000 rent − $80 fee = $1,920 to owner before other deductions.';
+    body=sum([['Collected from tenants — December 2026',money(payTot.collected),paid.length+' tenants paid','collected'],
+      ['Manager fees kept','−'+money(payTot.managerFee),'$80–$100 per paid house','payout'],
+      ['Other deductions','−'+money(payTot.otherDeductions),'Repairs, HOA, tax/insurance, reserve, renewal','payout'],
+      ['NET TO OWNERS — December 2026',money(payoutTotal),'Collected − fees − deductions','payout']])
+      +payoutStatusSum()
+      +'<h4>How the software knows the tenant paid</h4><div class="scen">'
+      +'<div><b>1. Tenant pays online</b><br>Bank / card / payment link → system auto-marks rent Paid and sends a receipt.</div>'
+      +'<div><b>2. Cash / check</b><br>Staff clicks <b>Mark Paid</b>, enters amount and date (try the Mark Paid demo on the dashboard).</div>'
+      +'<div><b>3. Excel / AppFolio import</b><br>Payments sync in and are matched to tenant + house; unmatched items are flagged.</div>'
+      +'<div><b>4. Manager approves</b><br>Only after approval the owner payout calculates, with date, method, status and statement updated.</div></div>'
+      +'<h4>Scenarios between tenant, manager and owner</h4><div class="scen">'
+      +'<div><b>Tenant late / partial</b><br>'+payTot.counts['Yet to Pay']+' houses Yet to Pay. Payout delayed; a partial payment releases only that part minus the fee.</div>'
+      +'<div><b>NSF / bounced check</b><br>'+payAll.filter(p=>p.nsf).length+' houses Held. Owner gets $0 until tenant re-pays rent + late fee + $35 NSF fee and funds clear.</div>'
+      +'<div><b>Vacant house</b><br>'+payTot.counts['No Payout — Vacant']+' houses, no payout and $0 manager fee until a tenant is placed.</div>'
+      +'<div><b>Repair bigger than rent</b><br>'+payAll.filter(p=>p.major).length+' houses Held for owner approval (over $500). Net is negative — owner owes '+money(Math.abs(payAll.filter(p=>p.net<0).reduce((a,p)=>a+p.net,0)))+' or it carries to next month.</div>'
+      +'<div><b>Security deposit</b><br>'+money(payTot.deposit)+' held in trust, kept separate — never counted in the owner payout.</div>'
+      +'<div><b>HOA / tax / insurance</b><br>Manager pays these from rent for the owner where agreed: HOA '+money(payTot.hoa)+' + tax/insurance '+money(payTot.taxIns)+' in December 2026.</div>'
+      +'<div><b>Reserve held</b><br>'+money(payTot.reserve)+' held back this month for future repairs, shown on the statement — it is still the owner money, not manager income.</div>'
+      +'<div><b>Late-fee share + renewal fee</b><br>$50 late fee split $25 manager / $25 owner ('+money(payTot.lateFeeShare)+' to manager). Renewal fee $150 when a renewal signs ('+money(payTot.renewalFee)+' total); leasing fee only when a new tenant signs.</div>'
+      +'<div><b>Payout date, method, statement</b><br>Completed Dec 10, 2026 by ACH; next run Dec 15, 2026; two owners paid by check mailed. Statement sent with each payout.</div>'
+      +'<div><b>Year-end 1099</b><br>2026 gross collected (est.) '+money(payTot.ytd1099)+' across all owners — 1099 totals sent to each owner in Jan 2027.</div>'
+      +'</div><h4>Owners — tap for full house-by-house breakdown</h4>'
+      +payoutOwnerCards();
   } else if(kind=='leads'||kind=='tours'||kind=='applications'){
     const src=leasingSources();
     const label=kind=='leads'?'New leasing leads':kind=='tours'?'Tours booked':'Applications';
@@ -1045,10 +1430,10 @@ function showTile(kind,el){
           x.why+' • '+x.n+' leads • '+x.t+' tours • '+x.a+' applications • '+money(x.r.rent)+'/mo • Owner: '+x.r.owner)).join('');
   } else if(kind=='activity'){
     title='🕘 Recent activity'; sub='Latest urgent repairs, late rent, closed repairs and signed renewals. Tap any item to open it.';
-    body=sum([['Urgent repairs',emerg.length,'','urgent'],['Late tenants',late.length,money(overdue)+' overdue','late'],['Closed in Dec',closedDec.length,money(closedDecCost),'closedDec'],['Renewals signed',renCnt('Signed ✅'),'','signed']])
+    body=sum([['Urgent repairs',emerg.length,'','urgent'],['Late tenants',late.length,money(overdue)+' overdue','late'],['Closed — December 2026',closedDec.length,money(closedDecCost),'closedDec'],['Renewals signed',renCnt('Signed ✅'),'','signed']])
       +'<h4>🔴 Urgent repairs</h4>'+emerg.map(ticketItem).join('')
       +'<h4>💵 Late rent</h4>'+late.map(x=>item(x.r.id,`<b>${x.r.tenant}</b> — ${money(x.balance)} overdue`,fullAddr(x.r))).join('')
-      +'<h4>✅ Repairs closed in December</h4>'+closedDec.map(ticketItem).join('')
+      +'<h4>✅ Repairs closed in December 2026</h4>'+closedDec.map(ticketItem).join('')
       +'<h4>📝 Renewals signed</h4>'+renList.filter(x=>x.ren.status=='Signed ✅').map(renItem).join('');
   } else { return; }
 
