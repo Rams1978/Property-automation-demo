@@ -162,7 +162,7 @@ th{background:var(--navy)}
 @media(max-width:900px){.charts{grid-template-columns:1fr}}
 @media(max-width:700px){.panel{padding:14px}.command{padding:18px}.bars{gap:6px}.barcol .val{font-size:10px}.donutwrap{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.kpi,.card{transition:none}.kpi:hover,.card:hover{transform:none}}
-/* Command Center tiles — clickable */
+/* Property Overview tiles — clickable */
 .command .pills button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:none;min-height:44px}
 .command .pills button:hover{background:rgba(255,255,255,.32);filter:none}
 .command .pills button.active{background:#fff;color:var(--navy);border-color:#fff}
@@ -207,7 +207,7 @@ button.totalhouses:hover{filter:brightness(.97)}
 <header><h1>Property Automation Demo</h1></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
-<div class="command"><div><span class="live"><i></i>LIVE PORTFOLIO</span><h2>Your Portfolio Command Center <span>— Every Property. Every Tenant. One View.</span></h2></div><div class="pills" role="group" aria-label="Portfolio sections"><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">Rent</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">Maintenance</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">Repairs</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">Renewals</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">Owners</button></div></div>
+<div class="command"><div><span class="live"><i></i>LIVE PORTFOLIO</span><h2>Property Overview <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="Portfolio sections"><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">Rent</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">Maintenance</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">Repairs</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">Renewals</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">Owners</button></div></div>
 <div id="tileDetail" aria-live="polite"></div>
 <button type="button" class="totalhouses" onclick="showTile('totalHouses',this)">Total Houses: 313 &nbsp;→ View all houses</button>
 <div id="dashboard"></div></div>
@@ -620,7 +620,6 @@ function tileForLabel(label){const l=label.toLowerCase();
  if(/tours/.test(l))return 'tours';
  if(/applications/.test(l))return 'applications';
  if(/payout/.test(l))return 'payout';
- if(/hours/.test(l))return 'hours';
  if(/owners/.test(l))return 'owners';
  if(/renewal|lease/.test(l))return 'renewals';
  if(/repair/.test(l))return 'repairs';
@@ -630,7 +629,7 @@ function kpi(icon,color,label,big,sub,extra){const t=tileForLabel(label);return 
 function card(label,big,sub){const l=label.toLowerCase();let c='c-blue',color='blue',icon='home';
  if(/overdue|urgent|declined|late repairs/.test(l)){c='c-red';color='red';icon='alert';}
  else if(/vacant|waiting|maintenance open|ends in|yet to repair|waiting for parts/.test(l)){c='c-orange';color='orange';icon=/ends in/.test(l)?'calendar':(/maintenance/.test(l)?'wrench':'key');}
- else if(/collected|payout|signed|hours saved|closed|on time/.test(l)){c='c-green';color='green';icon=/collected|payout/.test(l)?'dollar':'check';}
+ else if(/collected|payout|signed|closed|on time/.test(l)){c='c-green';color='green';icon=/collected|payout/.test(l)?'dollar':'check';}
  else if(/leads|tours|applications|owners/.test(l)){c='c-purple';color='purple';icon='users';}
  else if(/expected/.test(l)){icon='dollar';}
  else if(/not started/.test(l)){icon='clock';}
@@ -658,7 +657,6 @@ function renderDashboard(){
  const owners=new Set(rows.map(r=>r.owner)).size;
  const ownerMaint=closedDec.filter(x=>x.t.pays=='Owner').reduce((a,x)=>a+x.t.cost,0);
  const payout=[...new Set(rows.map(r=>r.owner))].reduce((a,o)=>a+ownerStats(o).payout,0);
- const hours=Math.round((open.length+prog.length+closedDec.length)*1.5)+Math.round(occupied.length*0.25)+owners+Math.round(leads*0.5);
  const occPct=Math.round(occupied.length/rows.length*100);
  const collPct=expected?Math.round(collected/expected*100):0;
  const approvals=open.length+(ren['Sent — waiting']||0);
@@ -710,12 +708,11 @@ function renderDashboard(){
  h+=card('Renewal sent — waiting',sc(ren['Sent — waiting']||0),'Follow up these tenants');
  h+=card('Renewal not started',sc(ren['Not started']||0),'Includes vacant houses');
  h+=card('Renewal declined',sc(declined),'Plan move-out / new tenant');
- h+='</div><h3 id="sec-owners">Leasing, owners &amp; time saved (this month)</h3><div class="cards">';
+ h+='</div><h3 id="sec-owners">Leasing &amp; owners (this month)</h3><div class="cards">';
  h+=card('New leasing leads',sc(leads),'This month');
  h+=card('Tours booked',sc(tours),'Booked + reminded');
  h+=card('Applications',sc(apps),'Screening by screening service');
  h+=card('Owner payouts (est.)',scm(payout),'Collected − 8% fee − owner maintenance');
- h+=card('Staff hours saved (est.)',sc(hours)+' hrs','Replies, reminders, tickets, reports');
  h+=card('Owners',sc(owners),'Monthly report for each');
  h+='</div><h3 id="sec-maintenance">Recent activity</h3><div class="chart" style="margin-bottom:6px" role="button" tabindex="0" onclick="showTile(\'activity\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'activity\',this)}"><ul class="feed">'
   +emerg.slice(0,2).map(x=>'<li onclick="event.stopPropagation();showProfile('+x.r.id+')"><span class="fdot" style="background:#DC2626">!</span><span><b>Urgent repair '+x.t.no+'</b> — '+x.t.issue+'<small>'+x.r.tenant+', '+fullAddr(x.r)+' \u2022 raised '+fmtD(x.t.raised)+'</small></span></li>').join('')
@@ -733,7 +730,7 @@ function renderDashboard(){
  h+='<p class="small">Top '+Math.min(12,alerts.length)+' of '+alerts.length+' priority items &bull; Synced with tenant profiles</p>';
  document.getElementById('dashboard').innerHTML=h;
 }
-// ---- Command Center tiles + every KPI/card detail (opens below the tapped tile) ----
+// ---- Property Overview tiles + every KPI/card detail (opens below the tapped tile) ----
 function closeTile(){
   document.getElementById('tileDetail').innerHTML='';
   document.querySelectorAll('.command .pills button').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});
@@ -948,18 +945,6 @@ function showTile(kind,el){
     body=sum([['Leads',leads,'This month','leads'],['Tours booked',tours,'Booked + reminded','tours'],['Applications',apps,'Screening service','applications'],['Vacant',vacant.length+' houses','','vacant']])
       +src.map(x=>item(x.r.id,`<b>${fullAddr(x.r)}</b> — ${kind=='leads'?x.n+' leads':kind=='tours'?x.t+' tours booked':x.a+' applications'}`,
           x.why+' • '+x.n+' leads • '+x.t+' tours • '+x.a+' applications • '+money(x.r.rent)+'/mo • Owner: '+x.r.owner)).join('');
-  } else if(kind=='hours'){
-    const tix=openT.length+closedDec.length;
-    const parts=[
-      ['openTickets','🔧 Maintenance tickets handled',tix+' tickets × 1.5 hrs',Math.round(tix*1.5)],
-      ['rent','💵 Rent reminders & follow-ups',occupied.length+' tenants × 0.25 hrs',Math.round(occupied.length*0.25)],
-      ['owners','📄 Owner reports',ownerNames.length+' owners × 1 hr',ownerNames.length],
-      ['leads','📣 Leasing lead replies',leads+' leads × 0.5 hrs',Math.round(leads*0.5)]];
-    const totalH=parts.reduce((a,x)=>a+x[3],0);
-    title='⏱️ Staff hours saved (est.) — '+totalH+' hrs this month';
-    sub='Time the automation saves on replies, reminders, tickets and reports. Tap a row to see that work.';
-    body=sum([['Hours saved',totalH+' hrs','This month','hours'],['Tickets handled',tix,'','openTickets'],['Leads answered',leads,'','leads']])
-      +parts.map(x=>goItem(x[0],`<b>${x[1]}</b> — ${x[3]} hrs saved`,x[2])).join('');
   } else if(kind=='activity'){
     title='🕘 Recent activity'; sub='Latest urgent repairs, late rent, closed repairs and signed renewals. Tap any item to open it.';
     body=sum([['Urgent repairs',emerg.length,'','urgent'],['Late tenants',late.length,money(overdue)+' overdue','late'],['Closed in Dec',closedDec.length,money(closedDecCost),'closedDec'],['Renewals signed',renCnt('Signed ✅'),'','signed']])
