@@ -462,7 +462,7 @@ body.locked{overflow:hidden}
 <header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div><div style="margin-top:4px;font-size:12px;opacity:.85">Version Dec 13, 2026 — if you see an old screen, press Ctrl+Shift+R to refresh</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
-<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">Approve or Reject</button><button type="button" data-tile="prescreen" aria-pressed="false" onclick="showTile('prescreen',this)">NEW TENANT CHECKING</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">OWNERS PAYOUT</button></div></div>
+<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">Approve or Reject</button><button type="button" data-tile="prescreen" aria-pressed="false" onclick="showTile('prescreen',this)">Pre-screening</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">OWNERS PAYOUT</button></div></div>
 <div class="dashsearch" role="search">
 <label for="dashq">SEARCH EVERYTHING</label>
 <div class="dashsearch-bar">
@@ -1434,7 +1434,7 @@ const ICONS={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'};
 function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]||ICONS.home}</svg></span>`}
 function tileForLabel(label){const l=label.toLowerCase();
- if(/new tenant checking|prescreen/.test(l))return 'prescreen';
+ if(/Pre-screening|prescreen/.test(l))return 'prescreen';
  if(/Approve or Reject/.test(l))return 'yesNo';
  if(/showmojo/.test(l))return 'showmojo';
  if(/prescreen/.test(l))return 'prescreenFeed';
@@ -1880,7 +1880,7 @@ function renderDashboard(){
  const trend=(v,goodWhenUp)=>{const up=v>0,flat=v==0;const good=flat||(up===goodWhenUp);return '<span class="trend '+(flat?'flat':good?'up':'down')+'">'+(flat?'\u2192':up?'\u2191':'\u2193')+' '+Math.abs(v)+'% vs Nov</span>'};
  let h='<div class="kpis">'
   +'<div class="kpi" role="button" tabindex="0" title="View Approve or Reject" onclick="showTile(\'yesNo\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'yesNo\',this)}">'+chip('check','orange')+'<div class="lbl">Approve or Reject</div><div class="big" id="yesNoKpiBig">'+yesNo.waiting+'</div><div class="sub2" id="yesNoKpiSub">'+yesNo.total+' cases in total • '+yesNo.decided+' decided • Property management must say yes or no</div><div class="viewhint">Tap to view list \u2192</div></div>'
-+kpi('users','teal','NEW TENANT CHECKING',sc(preCounts(preHouses()).total),sc(preCounts(preHouses()).waitingYesNo)+' Approve or Reject \u2022 '+sc(preCounts(preHouses()).notReady)+' not ready yet')
++kpi('users','teal','Pre-screening',sc(preCounts(preHouses()).total),sc(preCounts(preHouses()).waitingYesNo)+' Approve or Reject \u2022 '+sc(preCounts(preHouses()).notReady)+' not ready yet')
   +kpi('home','green','Houses with a tenant',occPct+'%',sc(occupied.length)+' of '+sc(rows.length)+' houses with a tenant',trend(0,true))
   +kpi('dollar','teal','Rent received — December 2026',collPct+'%',scm(collected)+' cash received = '+scm(rentCollected)+' rent + '+scm(lateFeesCollected)+' late fees'+(overpaidTotal?' + '+scm(overpaidTotal)+' overpaid extra held separate':'')+' • '+scm(expected)+' rent tenants should pay','<div class="progress"><div class="bar" style="width:'+collPct+'%"></div></div>'+trend(decVsNov,true))
   +kpi('alert','red','Late Rent',scm(overdueAmt),sc(lateTenants.length)+' late tenants • rent '+scm(rentOwed)+' + late fees '+scm(lateFeesOwed),trend(decVsNov<0?Math.abs(decVsNov):-decVsNov,false))
@@ -2365,7 +2365,7 @@ function showTile(kind,el){
       +'<h4>💵 Late rent — sorted by amount still to pay, high to low</h4>'+(late.length?late.map(x=>item(x.r.id,lateMain(x),lateSub(x))).join(''):'<p>No late tenants.</p>')
       +'<h4>✅ Repairs closed in December 2026 — latest closed first</h4>'+closedDec.map(ticketItem).join('')
       +'<h4>📝 Renewals signed — sorted by lease end date, soonest first</h4>'+renList.filter(x=>x.ren.status=='Signed ✅').map(renItem).join('');
-  } else if(kind=='prescreen'){ title='👥 NEW TENANT CHECKING'; sub='Application checking before lease — 10 steps, plain language, serial numbers on every applicant'; body=prescreenHtml();
+  } else if(kind=='prescreen'){ title='👥 Pre-screening'; sub='Application checking before lease — 10 steps, plain language, serial numbers on every applicant'; body=prescreenHtml();
   } else { return; }
 
   const box=document.getElementById('tileDetail');
@@ -2395,7 +2395,7 @@ function showTile(kind,el){
   box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-// ---- New tenant checking (application prescreening) ----
+// ---- Pre-screening (application prescreening) ----
 // Plain words only. Hard words are explained where they are used.
 const PRE_STEPS=[
  {name:'1. First questions',plain:'Ask before any check starts',items:[
@@ -2553,7 +2553,7 @@ function showApplicant(i){
   const need=p.house.rent*3, income=Math.round(p.house.rent*p.mult);
   const depMonths=p.credit<650?2:1, dep=depMonths*p.house.rent;
   const dec=PRE_DECISIONS[p.name];
-  let h='<button type="button" class="tile-close" onclick="showTile(\'prescreen\',this)">← Back to new tenant checking</button>'
+  let h='<button type="button" class="tile-close" onclick="showTile(\'prescreen\',this)">← Back to Pre-screening</button>'
     +'<h3>'+(i+1)+'. '+p.name+' — '+(dec?'Decided: '+dec:p.rec)+'</h3>'
     +'<p class="tile-sub">'+fullAddr(p.house)+' • Owner: '+p.house.owner+'</p>'
     +'<div class="tile-summary">'
