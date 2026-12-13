@@ -467,7 +467,7 @@ body.locked{overflow:hidden}
 <label for="dashq">SEARCH EVERYTHING</label>
 <div class="dashsearch-bar">
 <button type="button" class="dashsearch-icon" aria-label="Search everything" title="Search everything" onclick="document.getElementById('dashq').focus();dashSearch()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.8-3.8"></path></svg></button>
-<input id="dashq" type="search" placeholder="Search property, tenant, owner, phone, ticket TKT-…, city, or zip…" autocomplete="off" oninput="dashSearch()" onkeydown="dashSearchKey(event)">
+<input id="dashq" type="search" placeholder="Search property, tenant, owner, applicant, phone, ticket TKT-…, city, or zip…" autocomplete="off" oninput="dashSearch()" onkeydown="dashSearchKey(event)">
 <button type="button" id="dashClear" class="dashsearch-clear" aria-label="Clear search" title="Clear search" hidden onclick="clearDashSearch()">×</button>
 <button type="button" class="dashsearch-go" onclick="dashSearch(true)">SEARCH</button>
 </div>
@@ -1363,7 +1363,8 @@ function dashSearch(openFirst){
     }
     if(dashHits.length){openDashResult(dashHits[0].id);return;}
   }
-  if(!dashHits.length){
+  const preHits=preSearchHits(q);
+  if(!dashHits.length&&!preHits.length){
     box.innerHTML='<p class="small">No match for “'+input.value.trim().replace(/</g,'&lt;')+'”. Try an address, tenant, owner, phone, ticket number (TKT-…), city, or zip.</p>';
     return;
   }
@@ -1372,6 +1373,7 @@ function dashSearch(openFirst){
     +(dashHits.length>12?' — showing first 12 properties':'')+'. Sorted by tenant name A-Z (owners first, A-Z). Tap a result to open its details.</p>';
   h+=dashOwners.map(owner=>{const o=ownerInfo(owner),st=ownerStats(owner);
     return '<button type="button" class="tile-item" onclick="openDashOwner(\''+owner.replace(/'/g,"\\'")+'\')"><b>🏠 Owner: '+owner+'</b><small>'+o.contact+' • '+o.phone+' • '+o.address+'<br>'+st.houses.length+' houses • '+money(st.rentMo)+'/mo rent • Owners payout amount December 2026 '+money(st.payout)+' &nbsp;→ View owner and houses owned by this owner</small></button>';}).join('');
+  h+=preHits.map(x=>'<button type="button" class="tile-item" onclick="showApplicant('+x.i+')"><b>👥 Applicant: '+(x.i+1)+'. '+x.p.name+' — '+x.p.rec+'</b><small>'+fullAddr(x.p.house)+' • Rent '+money(x.p.house.rent)+'/mo • Credit '+x.p.credit+'<br>'+x.p.missing+' &nbsp;→ View checking details</small></button>').join('');
   h+=dashHits.slice(0,12).map(r=>{
     const hitTickets=tickets(r).filter(t=>terms.some(term=>matches((t.no+' '+t.issue).toLowerCase(),term)));
     const ticketLine=hitTickets.length?'<br>🎫 '+hitTickets.map(t=>t.no+' — '+t.issue+' ('+t.status+')').join(' • '):'';
@@ -1432,6 +1434,7 @@ const ICONS={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'};
 function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]||ICONS.home}</svg></span>`}
 function tileForLabel(label){const l=label.toLowerCase();
+ if(/new tenant checking|prescreen/.test(l))return 'prescreen';
  if(/waiting for your yes|yes \/ no/.test(l))return 'yesNo';
  if(/how rent is received|mark paid/.test(l))return 'howRent';
  if(/overpaid/.test(l))return 'overpaid';
@@ -1884,6 +1887,7 @@ function renderDashboard(){
   +kpi('alert','red','Urgent Repairs',sc(emerg.length),'Needs attention today — tap to see all')
   +kpi('key','green','Upcoming Move-Ins',sc(miTop.length),'New tenants joining'+(miTop[0]?' \u2022 Next joining '+miTop[0].joining:''))
   +kpi('calendar','orange','Upcoming Move-Outs',sc(moTop.length),'Tenants who gave notice'+(moTop[0]?' \u2022 Next last day '+moTop[0].last:''))
+  +kpi('users','teal','New tenant checking',sc(preCounts(preHouses()).total),sc(preCounts(preHouses()).waitingYesNo)+' waiting for your YES / NO \u2022 '+sc(preCounts(preHouses()).notReady)+' not ready yet')
   +'</div>'
   +'<div class="charts">'
   +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'occupancy\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'occupancy\',this)}"><h3>HOUSES WITH A TENANT</h3><div class="cap">Houses with a tenant today</div><div class="donutwrap"><div class="donut"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="#E2E8F0" stroke-width="16"/><circle cx="66" cy="66" r="54" fill="none" stroke="#0F766E" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+occArc+' '+circ+'"/></svg><div class="ctr"><div><b>'+occPct+'%</b><span>WITH TENANT</span></div></div></div><div class="legend"><span class="dot" style="background:#0F766E"></span>With tenant — '+sc(occupied.length)+'<br><span class="dot" style="background:#1B3A5B"></span>Empty — '+sc(vacant.length)+'<br><span class="dot" style="background:#D9A441"></span>Total Houses: '+sc(rows.length)+'</div></div><div class="viewhint">Tap to view list \u2192</div></div>'
@@ -2349,6 +2353,7 @@ function showTile(kind,el){
       +'<h4>💵 Late rent — sorted by amount still to pay, high to low</h4>'+(late.length?late.map(x=>item(x.r.id,lateMain(x),lateSub(x))).join(''):'<p>No late tenants.</p>')
       +'<h4>✅ Repairs closed in December 2026 — latest closed first</h4>'+closedDec.map(ticketItem).join('')
       +'<h4>📝 Renewals signed — sorted by lease end date, soonest first</h4>'+renList.filter(x=>x.ren.status=='Signed ✅').map(renItem).join('');
+  } else if(kind=='prescreen'){ title='👥 NEW TENANT CHECKING'; sub='Application checking before lease — 10 steps, plain language, serial numbers on every applicant'; body=prescreenHtml();
   } else { return; }
 
   const box=document.getElementById('tileDetail');
@@ -2377,6 +2382,214 @@ function showTile(kind,el){
   detail.classList.remove('flash'); void detail.offsetWidth; detail.classList.add('flash');
   box.scrollIntoView({behavior:'smooth',block:'start'});
 }
+
+// ---- New tenant checking (application prescreening) ----
+// Plain words only. Hard words are explained where they are used.
+const PRE_STEPS=[
+ {name:'1. First questions',plain:'Ask before any check starts',items:[
+  'Every adult (age 18 or more) filled a separate application form',
+  'How many people will live in the house',
+  'Pet details: type, breed and size. If it is a service animal (animal that helps a person with a disability), ask for its paper',
+  'Move-in date (day they want to start living in the house)',
+  'Ready with security deposit and first month rent, yes or no',
+  'Okay with credit check and background check, yes or no. Credit check = seeing if they paid past bills on time. Background check = seeing past court and police records',
+  'If credit score is below 650: they agree to 2 months deposit, OR first + last month rent paid first, OR a co-signer (another person who promises to pay if tenant does not pay)',
+  'All people together earn at least 3 times the rent every month',
+  'No past eviction (court order to leave a house), bankruptcy (court case for too much debt), or felony (big crime case) — ask first',
+  'Reference phone numbers (people who know them) and emergency contact phone number',
+  'Special needs, Section 8 / voucher (government help to pay rent), or any special request for this house',
+  'How long lease they want (for example 12 months) and move-in date plan']},
+ {name:'2. ID check',plain:'Is this person really who they say?',items:[
+  'Full name and date of birth match government ID (driver license or passport)',
+  'Photo ID is clear and photo matches the person',
+  'Social Security number is same on application and credit report',
+  'Home address now is same on application, credit report and other papers',
+  'Any missing time or different address — check and write the reason']},
+ {name:'3. TruthFinder check',plain:'TruthFinder is a website that shows public records about a person. We compare it with the application.',items:[
+  'Phone numbers (main and second) are working and belong to this person',
+  'All old addresses and dates match what they told us',
+  'Recent place history, if shown, matches their story',
+  'Court and arrest records: any big crime, open case, or small crime',
+  'Traffic cases and other court cases in public records',
+  'Job details shown there (company name and phone) match the job they told us',
+  'House ownership shown there matches if they said they owned a house before',
+  'Family members and linked people — check for wrong person or mixed records',
+  'Other public records: marriage, other names used, bankruptcy',
+  'Write down every item checked, save screenshot or report, and mark anything that does not match for follow-up']},
+ {name:'4. Job check',plain:'Do they really work there?',items:[
+  'Company name, job title, start date, and still working there — confirmed',
+  'Call or email the company on its official phone or email, not only the number the applicant gave',
+  'Search the company on Google and LinkedIn to see it is a real company',
+  'Pay amount and how often they are paid. Income must be at least 3 times the rent',
+  'Only offer letter (new job letter)? Ask for old pay slips or work ID card',
+  'Own business / self-employed: last 2 years tax returns and 3 months bank statements',
+  'Compare job details with TruthFinder and pay slips',
+  'Check the phone number given for job checking in TruthFinder']},
+ {name:'5. Income check',plain:'Can they pay the rent every month?',items:[
+  'Last 3 months pay slips (tax returns if own business)',
+  'Pay dates and bank deposits match the pay slips',
+  'Total income of all applicants is at least 3 times the rent',
+  'Bonus, extra payments and big deductions — check income is steady, not one-time']},
+ {name:'6. Credit check',plain:'Did they pay past bills on time?',items:[
+  'Credit score 650 or more is good. Below 650 needs extra deposit, first + last month, or co-signer',
+  'Unpaid bills sent to collection, closed unpaid accounts, bankruptcy, court money orders, evictions',
+  'Past payment history and how many times they asked for new credit recently',
+  'Addresses and job on credit report match application and TruthFinder',
+  'Many houses in short time or many unknown addresses — possible wrong information, check carefully']},
+ {name:'7. Past landlord check',plain:'Ask the old landlord how they were',items:[
+  'Call present and past landlords. First confirm landlord is real, using TruthFinder or county records',
+  'House address and how long they lived there',
+  'Rent amount and paid on time, yes or no',
+  'Lease rule breaks, house damage, or complaints',
+  'Ask: will you rent to this person again?',
+  'If they said they owned a house before, confirm in county property records or TruthFinder',
+  'Compare landlord answers with application and credit report',
+  'Check the phone number given for landlord checking in TruthFinder']},
+ {name:'8. Court and background check',plain:'Past court problems',items:[
+  'Eviction search: recent eviction means no, unless there is a good explained reason',
+  'Criminal background check: big crime or open case can mean no, as per company rule',
+  'Traffic and other court cases in public records',
+  'Compare court findings with TruthFinder and other records',
+  'Check eviction cases on that county court website']},
+ {name:'9. Wrong-information check',plain:'Look for lies or fake papers',items:[
+  'Details do not match between application, credit report, TruthFinder, and screening website (for example Zillow)',
+  'Many addresses in short time, or landlord / company cannot be verified',
+  'LinkedIn or Facebook shows very different job or identity',
+  'Applicant does not want to give ID, pay slips, tax returns, or bank statements',
+  'Same or changed documents (pay slips, ID), or strange bank deposits — possible fake papers',
+  'TruthFinder shows different legal name or other names — check more before deciding']},
+ {name:'10. Final summary in 6 hours',plain:'Write everything and give clear answer',items:[
+  'Write down every call, check, date and time',
+  'Save copies: credit and background reports',
+  'Save copies: TruthFinder reports and screenshots',
+  'Save copies: company and landlord messages',
+  'Save copies: ID, pay slips, tax returns, bank statements',
+  'Finish checking and send summary to owner / property management within 6 hours after screening is complete',
+  'Give clear answer: Approve (yes), Conditional (yes with extra condition), or Decline (no), with reasons',
+  'If approved: make lease, collect deposit and rent, complete new tenant joining steps']}];
+const PRE_PEOPLE=[
+ {name:'Grace Miller',credit:720,mult:3.4,occ:'2 adults, 0 children',pets:'No pet',move:'Jan 3, 2027',term:'12 months',adults:'2 of 2 applied',ready:'Deposit + first rent ready',extra:'No special request',steps:'DDDDDDDDDW',rec:'Approve',missing:'Nothing missing. Waiting for property management yes or no.',note:'All checks passed. Income is more than 3 times rent.'},
+ {name:'Henry Brooks',credit:638,mult:3.1,occ:'2 adults, 1 child',pets:'1 small dog, 14 lb',move:'Jan 10, 2027',term:'12 months',adults:'2 of 2 applied',ready:'Ready if 2 months deposit',extra:'Agreed: 2 months deposit (credit below 650)',steps:'DDDDDDDDDW',rec:'Conditional',missing:'Nothing missing. Condition: 2 months deposit.',note:'Credit 638 is below 650, so extra deposit is needed.'},
+ {name:'Chloe Adams',credit:690,mult:3.2,occ:'1 adult',pets:'1 cat',move:'Jan 15, 2027',term:'12 months',adults:'1 of 1 applied',ready:'Deposit ready, first rent on Jan 1',extra:'No special request',steps:'DDDDMDDDDW',rec:'Not ready yet',missing:'Missing: last 3 months pay slips (only 1 received).',note:'Income told is enough, but pay slips must prove it.'},
+ {name:'Daniel Reed',credit:610,mult:2.6,occ:'3 adults',pets:'No pet',move:'Jan 5, 2027',term:'6 months',adults:'3 of 3 applied',ready:'Not ready with extra deposit',extra:'Did not agree to co-signer',steps:'DDDDDPPDDW',rec:'Decline',missing:'Problem: income is only 2.6 times rent (need 3 times). Credit 610 with unpaid bills.',note:'Waiting for property management yes or no on decline.'},
+ {name:'Lily Parker',credit:705,mult:3.8,occ:'2 adults',pets:'No pet',move:'Feb 1, 2027',term:'24 months',adults:'2 of 2 applied',ready:'Deposit + first rent ready',extra:'Own business (self-employed)',steps:'DDDMMDDDDW',rec:'Not ready yet',missing:'Missing: last 2 years tax returns and 3 months bank statements.',note:'Own business income needs tax and bank papers.'},
+ {name:'Owen Hughes',credit:672,mult:3.0,occ:'1 adult, 2 children',pets:'Service animal, paper received',move:'Jan 20, 2027',term:'12 months',adults:'1 of 1 applied',ready:'Voucher covers part of rent',extra:'Section 8 voucher (government rent help)',steps:'DDDDDDWDDW',rec:'Not ready yet',missing:'Waiting: past landlord reply (called Dec 12, 2026).',note:'All other checks done. Landlord answer pending.'},
+ {name:'Sofia Ramirez',credit:698,mult:3.5,occ:'2 adults, 1 child',pets:'No pet',move:'Jan 8, 2027',term:'12 months',adults:'1 of 2 applied',ready:'Deposit ready',extra:'Second adult application pending',steps:'MDDDDDDDDW',rec:'Not ready yet',missing:'Missing: second adult (age 18+) separate application.',note:'Every adult must apply separately. Cannot finish without it.'},
+ {name:'Ethan Wright',credit:655,mult:3.3,occ:'2 adults',pets:'1 dog, 40 lb',move:'Jan 12, 2027',term:'12 months',adults:'2 of 2 applied',ready:'Deposit + first rent ready',extra:'Address mismatch to clear',steps:'DDPDDDDPDW',rec:'Not ready yet',missing:'Problem: TruthFinder shows different address and another name spelling. Asked applicant to explain.',note:'Do not decide until mismatch is cleared.'},
+ {name:'Ava Thompson',credit:660,mult:3.6,occ:'2 adults',pets:'1 dog, 25 lb',move:'Jan 6, 2027',term:'12 months',adults:'2 of 2 applied',ready:'Deposit + first rent ready',extra:'Past landlord said: will rent again',steps:'DDDDDDDDDW',rec:'Approve',missing:'Nothing missing. Waiting for property management yes or no.',note:'All checks passed, landlord answer good.'},
+ {name:'Noah Carter',credit:601,mult:3.1,occ:'1 adult',pets:'No pet',move:'Jan 9, 2027',term:'12 months',adults:'1 of 1 applied',ready:'Deposit not ready',extra:'Eviction found in county court, 2025',steps:'DDDDDDDPDW',rec:'Decline',missing:'Problem: recent eviction found on county court website. Applicant did not tell in first questions.',note:'Waiting for property management yes or no on decline.'},
+ {name:'Mia Nguyen',credit:715,mult:3.9,occ:'1 adult',pets:'No pet',move:'Jan 18, 2027',term:'12 months',adults:'1 of 1 applied',ready:'Deposit + first rent ready',extra:'New job, offer letter only',steps:'DDDWWDDDDW',rec:'Not ready yet',missing:'Waiting: old pay slips or work ID card (new job offer letter received).',note:'Job company confirmed real on Google and LinkedIn.'},
+ {name:'Lucas Bennett',credit:745,mult:4.2,occ:'2 adults, 2 children',pets:'No pet',move:'Jan 2, 2027',term:'24 months',adults:'2 of 2 applied',ready:'Deposit + first rent received',extra:'Lease sent to sign',steps:'DDDDDDDDDD',rec:'Approve — done',missing:'Nothing missing. Approved. Lease sent, deposit and first rent received.',note:'New tenant joining steps in progress.'}];
+const PRE_DECISIONS={};
+function preHouses(){
+  const vacant=rows.filter(r=>r.status=='Vacant');
+  const declined=rows.filter(r=>renewalFor(r).status=='Declined');
+  const pool=[]; const seen={};
+  vacant.concat(declined).concat(rows).forEach(r=>{if(!seen[r.id]){seen[r.id]=1;pool.push(r);}});
+  return PRE_PEOPLE.map((p,i)=>Object.assign({},p,{house:pool[i%pool.length]}));
+}
+function preCounts(list){
+  const c={total:list.length,approve:0,conditional:0,decline:0,notReady:0,waitingYesNo:0,missing:0};
+  list.forEach(p=>{
+    if(p.rec.indexOf('Approve')==0)c.approve++;
+    else if(p.rec=='Conditional')c.conditional++;
+    else if(p.rec=='Decline')c.decline++;
+    else c.notReady++;
+    if(p.steps.indexOf('M')>=0||p.steps.indexOf('W')>=0&&p.rec=='Not ready yet')c.missing++;
+    if(['Approve','Conditional','Decline'].includes(p.rec)&&!PRE_DECISIONS[p.name])c.waitingYesNo++;
+  });
+  return c;
+}
+function preStepBadge(ch){
+  return ch=='D'?'<span class="badge Paid">✅ Done</span>':ch=='W'?'<span class="badge Part">⏳ Waiting</span>':ch=='M'?'<span class="badge Late">❌ Missing</span>':'<span class="badge Late">⚠️ Problem</span>';
+}
+function prescreenHtml(){
+  const list=preHouses(), c=preCounts(list);
+  const sum=c.approve+c.conditional+c.decline+c.notReady;
+  let h='<p class="tile-sub">Every new tenant is checked in 10 steps before lease is given. '
+    +'Serial numbers 1 to '+c.total+' are on every applicant. Sorted by decision needed first, then name A-Z.</p>'
+    +'<div class="tile-summary">'
+    +'<div><b>'+c.total+'</b><span>Applicants in checking</span></div>'
+    +'<div><b>'+c.approve+'</b><span>Approve (yes)</span></div>'
+    +'<div><b>'+c.conditional+'</b><span>Conditional (yes with condition)</span></div>'
+    +'<div><b>'+c.decline+'</b><span>Decline (no)</span></div>'
+    +'<div><b>'+c.notReady+'</b><span>Not ready yet</span></div>'
+    +'<div><b>'+c.waitingYesNo+'</b><span>Waiting for your YES / NO</span></div></div>'
+    +'<p class="yesno-check">✓ <b>Check:</b> '+c.approve+' approve + '+c.conditional+' conditional + '+c.decline+' decline + '
+    +c.notReady+' not ready = <b>'+sum+' applicants</b>. Final summary must be sent within <b>6 hours</b> after screening is complete.</p>'
+    +'<h4>✋ Waiting for your YES / NO ('+c.waitingYesNo+')</h4>';
+  const waiting=list.filter(p=>['Approve','Conditional','Decline'].includes(p.rec)&&!PRE_DECISIONS[p.name]);
+  h+=waiting.length?waiting.map(p=>{
+    const i=list.indexOf(p), need=p.house.rent*3, income=Math.round(p.house.rent*p.mult);
+    return '<button type="button" class="tile-item" onclick="showApplicant('+i+')"><b>'+(i+1)+'. '+p.name+' — '+p.rec+'</b>'
+      +'<small>'+fullAddr(p.house)+' • Rent '+money(p.house.rent)+'/mo • Income '+money(income)+'/mo (need at least '+money(need)+' = 3 times rent) • Credit score '+p.credit
+      +'<br>'+p.missing+' &nbsp;→ Tap to see all 10 steps and say yes or no</small></button>';}).join('')
+    :'<p>Nothing waiting. All decisions are done.</p>';
+  h+='<h4>👥 All applicants ('+c.total+') — tap any name to see step by step</h4>';
+  h+=list.map((p,i)=>{
+    const done=p.steps.split('').filter(x=>x=='D').length;
+    const dec=PRE_DECISIONS[p.name];
+    return '<button type="button" class="tile-item" onclick="showApplicant('+i+')"><b>'+(i+1)+'. '+p.name+' — '+(dec?'Decided: '+dec:p.rec)+'</b>'
+      +'<small>'+fullAddr(p.house)+' • Rent '+money(p.house.rent)+'/mo • Credit '+p.credit+' • Income '+p.mult+' times rent • Move-in '+p.move
+      +'<br>Steps done: '+done+' of 10 • '+p.missing+' &nbsp;→ View checking details</small></button>';}).join('');
+  h+='<h4>📋 The 10 checking steps (same for every applicant)</h4>'
+    +PRE_STEPS.map((s,i)=>'<p class="small"><b>'+s.name+'</b> — '+s.plain+' ('+s.items.length+' checks)</p>').join('');
+  return h;
+}
+function showApplicant(i){
+  const list=preHouses(), p=list[i]; if(!p)return;
+  const need=p.house.rent*3, income=Math.round(p.house.rent*p.mult);
+  const depMonths=p.credit<650?2:1, dep=depMonths*p.house.rent;
+  const dec=PRE_DECISIONS[p.name];
+  let h='<button type="button" class="tile-close" onclick="showTile(\'prescreen\',this)">← Back to new tenant checking</button>'
+    +'<h3>'+(i+1)+'. '+p.name+' — '+(dec?'Decided: '+dec:p.rec)+'</h3>'
+    +'<p class="tile-sub">'+fullAddr(p.house)+' • Owner: '+p.house.owner+'</p>'
+    +'<div class="tile-summary">'
+    +'<div><b>'+money(p.house.rent)+'/mo</b><span>Rent</span></div>'
+    +'<div><b>'+money(income)+'/mo</b><span>Income ('+p.mult+' times rent, need '+money(need)+')</span></div>'
+    +'<div><b>'+p.credit+'</b><span>Credit score (650 or more is good)</span></div>'
+    +'<div><b>'+money(dep)+'</b><span>Security deposit ('+depMonths+' month'+(depMonths==2?'s — credit below 650':'')+')</span></div>'
+    +'<div><b>'+p.move+'</b><span>Move-in date • Lease '+p.term+'</span></div></div>'
+    +'<p class="small"><b>People:</b> '+p.occ+' • Adults applied: '+p.adults+'<br>'
+    +'<b>Pet:</b> '+p.pets+'<br><b>Money ready:</b> '+p.ready+'<br><b>Special:</b> '+p.extra+'<br>'
+    +'<b>Missing / problem:</b> '+p.missing+'<br><b>Note:</b> '+p.note+'</p>';
+  PRE_STEPS.forEach((s,si)=>{
+    const st=p.steps[si];
+    h+='<h4>'+s.name+' — '+preStepBadge(st)+'</h4><p class="small">'+s.plain+'</p><ul class="feed">'
+      +s.items.map((it,ii)=>'<li><span class="fdot" style="background:'+(st=='D'?'#0F766E':st=='W'?'#D9A441':'#DC2626')+'">'+(ii+1)+'</span><span>'+it+'</span></li>').join('')
+      +'</ul>';
+  });
+  if(['Approve','Conditional','Decline'].includes(p.rec)&&!dec){
+    h+='<div class="yesno-card"><p class="yesno-q">✋ Property management, say YES or NO: Do you agree with “'+p.rec+'” for '+p.name+'?</p>'
+      +'<p class="small">If YES and approve/conditional: lease will be made, deposit and first rent collected, new tenant joining steps started. '
+      +'If NO: polite no will be sent and house will keep being shown.</p>'
+      +'<button type="button" onclick="decideApplicant('+i+',\'YES — '+p.rec+'\')">✅ YES</button> '
+      +'<button type="button" class="alt" onclick="decideApplicant('+i+',\'NO\')">❌ NO</button></div>';
+  } else if(dec){
+    h+='<p class="yesno-check">✓ Decision saved: <b>'+dec+'</b> for '+p.name+'.</p>';
+  } else {
+    h+='<p class="yesno-check">⏳ Not ready for yes/no yet. First finish missing items above. Final summary within 6 hours after screening is complete.</p>';
+  }
+  const box=document.getElementById('tileDetail');
+  box.innerHTML='<div class="tile-detail" id="tileDetailBox">'+h
+    +'<p style="margin-top:16px"><button type="button" class="alt back-tiles" onclick="closeTile()">← Back to tiles</button></p></div>';
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function decideApplicant(i,answer){
+  const p=preHouses()[i]; if(!p)return;
+  PRE_DECISIONS[p.name]=answer;
+  renderDashboard();
+  showApplicant(i);
+}
+function preSearchHits(q){
+  if(!q)return [];
+  const terms=q.toLowerCase().split(/\s+/);
+  return preHouses().map((p,i)=>({p,i})).filter(x=>{
+    const hay=(x.p.name+' new tenant applicant prescreening checking '+x.p.rec+' '+x.p.house.address+' '+x.p.house.city+' '+x.p.house.zip+' credit '+x.p.credit).toLowerCase();
+    return terms.every(t=>hay.includes(t));
+  });
+}
+
 renderDashboard();
 
 render();
