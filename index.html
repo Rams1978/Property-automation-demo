@@ -2566,6 +2566,99 @@ function showPreGroup(g){
   box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function togglePreQ(btn,id){const el=document.getElementById(id);if(!el)return;el.hidden=!el.hidden;btn.setAttribute('aria-expanded',String(!el.hidden));}
+
+const PRE_EXTRA=[
+{age:32,kids:'',pet:'No pet',job:'Registered Nurse',company:'Atrium Health',start:'March 2021',city:'Charlotte, NC',prev:'Charlotte, NC — 3 years',prevRent:1650,landlord:'Queen City Rentals',ref:'Sister, 704-555-0112',emg:'David Miller, 704-555-0113',dob:'May 14, 1994',ssn:'4821',lic:'7319',phone:'704-555-0148',pay:'Paid every 2 weeks',late:'0 late payments in 36 months',inq:2},
+{age:34,kids:'1 child, age 6',pet:'1 small dog, 14 lb, Beagle mix',job:'Warehouse Supervisor',company:'Amazon Logistics, Concord',start:'June 2019',city:'Kannapolis, NC',prev:'Kannapolis, NC — 4 years',prevRent:1450,landlord:'Cabarrus Property Group',ref:'Brother, 704-555-0121',emg:'Sarah Brooks, 704-555-0122',dob:'Oct 2, 1992',ssn:'6194',lic:'2084',phone:'704-555-0151',pay:'Paid every 2 weeks',late:'1 late payment in 48 months',inq:3},
+{age:27,kids:'',pet:'1 cat, 9 lb, indoor',job:'Dental Assistant',company:'Concord Dental Care',start:'Jan 2023',city:'Concord, NC',prev:'Concord, NC — 2 years',prevRent:1200,landlord:'Harrisburg Rentals LLC',ref:'Mother, 980-555-0130',emg:'Mother, 980-555-0130',dob:'Feb 19, 1999',ssn:'3370',lic:'6642',phone:'980-555-0160',pay:'Paid every 2 weeks',late:'0 late payments in 24 months',inq:1},
+{age:31,kids:'',pet:'No pet',job:'Forklift Operator',company:'Ryder Supply Chain',start:'Aug 2020',city:'Charlotte, NC',prev:'Charlotte, NC — 2 years',prevRent:1500,landlord:'East Charlotte Homes',ref:'Friend, 704-555-0140',emg:'Emma Reed, 704-555-0141',dob:'Jul 8, 1995',ssn:'9052',lic:'1176',phone:'704-555-0172',pay:'Paid weekly',late:'4 late payments in 24 months',inq:6},
+{age:38,kids:'',pet:'No pet',job:'Owner, cleaning business',company:'Parker Cleaning Co. (own business)',start:'Jan 2018',city:'Huntersville, NC',prev:'Huntersville, NC — 5 years',prevRent:1900,landlord:'Lake Norman Rentals',ref:'Client reference, 704-555-0155',emg:'Ryan Parker, 704-555-0156',dob:'Nov 27, 1988',ssn:'2748',lic:'9031',phone:'704-555-0183',pay:'Business income, monthly',late:'0 late payments in 60 months',inq:2},
+{age:41,kids:'2 children, ages 9 and 12',pet:'Service animal, Labrador, 55 lb — paper received Dec 11, 2026',job:'School Bus Driver',company:'Cabarrus County Schools',start:'Sep 2017',city:'Concord, NC',prev:'Concord, NC — 6 years',prevRent:1350,landlord:'Private landlord, verified in county records',ref:'Sister, 704-555-0166',emg:'Sister, 704-555-0166',dob:'Apr 5, 1985',ssn:'5519',lic:'4428',phone:'704-555-0190',pay:'Paid monthly',late:'0 late payments in 72 months',inq:1},
+{age:30,kids:'1 child, age 4',pet:'No pet',job:'Medical Receptionist',company:'Novant Health',start:'May 2022',city:'Charlotte, NC',prev:'Charlotte, NC — 3 years',prevRent:1550,landlord:'University Area Rentals',ref:'Aunt, 980-555-0177',emg:'Aunt, 980-555-0177',dob:'Sep 16, 1996',ssn:'7283',lic:'5510',phone:'980-555-0119',pay:'Paid every 2 weeks',late:'0 late payments in 36 months',inq:2},
+{age:33,kids:'',pet:'1 dog, 40 lb, Labrador mix',job:'Electrician',company:'IBEW Local 379 contractor',start:'Feb 2020',city:'Gastonia, NC (TruthFinder shows Charlotte, NC)',prev:'Gastonia, NC — 3 years',prevRent:1400,landlord:'Gaston Home Rentals',ref:'Father, 704-555-0188',emg:'Megan Wright, 704-555-0189',dob:'Dec 1, 1993',ssn:'8640',lic:'3297',phone:'704-555-0127',pay:'Paid weekly',late:'1 late payment in 36 months',inq:3},
+{age:35,kids:'',pet:'1 dog, 25 lb, Cocker Spaniel',job:'Elementary School Teacher',company:'Charlotte-Mecklenburg Schools',start:'Aug 2018',city:'Matthews, NC',prev:'Matthews, NC — 4 years',prevRent:1600,landlord:'Matthews Rental Homes',ref:'Sister, 704-555-0195',emg:'Noah Thompson, 704-555-0196',dob:'Jun 23, 1991',ssn:'1906',lic:'7782',phone:'704-555-0136',pay:'Paid monthly',late:'0 late payments in 48 months',inq:1},
+{age:29,kids:'',pet:'No pet',job:'Delivery Driver',company:'FedEx Ground contractor',start:'Oct 2021',city:'Charlotte, NC',prev:'Charlotte, NC — 1 year (eviction case 2025)',prevRent:1300,landlord:'North Charlotte Rentals',ref:'Friend, 980-555-0108',emg:'Mother, 980-555-0109',dob:'Jan 30, 1997',ssn:'4437',lic:'6605',phone:'980-555-0144',pay:'Paid weekly',late:'Eviction filed in 2025',inq:5},
+{age:26,kids:'',pet:'No pet',job:'Software Support Specialist (new job)',company:'AvidXchange, Charlotte',start:'Starts Jan 5, 2027 (offer letter)',city:'Concord, NC',prev:'Concord, NC — 2 years',prevRent:1250,landlord:'Concord Townhome Rentals',ref:'Mother, 704-555-0103',emg:'Mother, 704-555-0103',dob:'Aug 12, 2000',ssn:'6825',lic:'2149',phone:'704-555-0168',pay:'Paid every 2 weeks (new job)',late:'0 late payments in 24 months',inq:2},
+{age:37,kids:'2 children, ages 7 and 10',pet:'No pet',job:'Operations Manager',company:'Corning, Charlotte',start:'Apr 2016',city:'Harrisburg, NC',prev:'Harrisburg, NC — 5 years',prevRent:2100,landlord:'Harrisburg Family Rentals',ref:'Brother, 704-555-0117',emg:'Olivia Bennett, 704-555-0118',dob:'Mar 9, 1989',ssn:'3174',lic:'8856',phone:'704-555-0179',pay:'Paid every 2 weeks',late:'0 late payments in 60 months',inq:1}];
+function preAnswer(p,si,ii){
+ const x=PRE_EXTRA[PRE_PEOPLE.findIndex(q=>q.name==p.name)]||PRE_EXTRA[0];
+ const rent=p.house.rent, income=Math.round(rent*p.mult), need=rent*3, dep=(p.credit<650?2:1)*rent;
+ const co=(p.co||[]), who=p.name+', age '+x.age+co.map(c=>'; '+c.name+(String(c.age).includes('more')?'':', age '+c.age)).join('')+(x.kids?'; '+x.kids:'');
+ const day=['Dec 10, 2026','Dec 11, 2026','Dec 12, 2026'][(si+ii)%3];
+ const A=[
+  [co.length?(co[0].status.includes('missing')?'❌ Applicant 1: '+p.name+', age '+x.age+' — application received. Applicant 2: '+co[0].name+' — application missing, asked again Dec 12, 2026.':'✅ Applicant 1: '+p.name+', age '+x.age+' — application received. '+co.map((c,i)=>'Applicant '+(i+2)+': '+c.name+', age '+c.age+' — '+c.status.toLowerCase()).join('. ')+'.'):'✅ Only 1 adult: '+p.name+', age '+x.age+' — application received. No second applicant.',
+   '✅ '+p.occ+': '+who+'.',
+   '✅ '+x.pet+'.',
+   '✅ Move-in date: '+p.move+'.',
+   (p.ready.toLowerCase().includes('not ready')||p.ready.toLowerCase().includes('not'))?'⚠️ Security deposit '+money(dep)+' + first rent '+money(rent)+' = '+money(dep+rent)+'. Answer given: '+p.ready+'.':'✅ Security deposit '+money(dep)+' + first rent '+money(rent)+' = '+money(dep+rent)+'. '+p.ready+'.',
+   '✅ Yes — '+p.name+' agreed in writing on '+day+' to credit check and background check.',
+   p.credit<650?(p.name=='Daniel Reed'?'⚠️ Credit '+p.credit+' is below 650. Did not agree to co-signer and not ready with extra deposit.':'✅ Credit '+p.credit+' is below 650. Agreed: 2 months security deposit ('+money(dep)+').'):'✅ Credit '+p.credit+' is 650 or more, so this extra condition is not needed.',
+   '✅ Combined income '+money(income)+' per month. Need at least '+money(need)+' per month (3 times rent '+money(rent)+'). '+(income>=need?'Income is enough.':'⚠️ Income is short by '+money(need-income)+' per month.'),
+   p.name=='Noah Carter'?'⚠️ Said no eviction in first questions, but county court shows eviction case in 2025.':p.name=='Daniel Reed'?'✅ Said no eviction, bankruptcy or felony. Court search found none; problem is income and unpaid bills.':'✅ Said no eviction, bankruptcy or felony. Later court search found none.',
+   '✅ Reference: '+x.ref+'. Emergency contact: '+x.emg+'.',
+   '✅ '+p.extra+'.',
+   '✅ Lease wanted: '+p.term+'. Move-in plan: '+p.move+'.'],
+  ['✅ '+p.name+', date of birth '+x.dob+', matches NC driver license ending '+x.lic+'. Checked '+day+'.',
+   '✅ Photo ID is clear. Photo matches '+p.name+' on video call '+day+'.',
+   '✅ Social Security number ending '+x.ssn+' is same on application and credit report.',
+   p.name=='Ethan Wright'?'⚠️ Application says Gastonia, NC. TruthFinder shows Charlotte, NC and name spelling “Ethan Right”. Explanation asked Dec 12, 2026.':'✅ Current home: '+x.city+'. Same on application, credit report and pay papers.',
+   p.name=='Ethan Wright'?'⚠️ Address difference not explained yet: Gastonia vs Charlotte. Waiting for applicant answer.':'✅ No missing time. Lived at '+x.prev+'.'],
+  ['✅ Phone '+x.phone+' is working and in '+p.name+'’s name. Second phone checked '+day+'.',
+   p.name=='Ethan Wright'?'⚠️ Old addresses mostly match, but Charlotte address in TruthFinder was not told by applicant.':'✅ Old addresses match: '+x.prev+', before that same city area. Dates match application.',
+   p.name=='Ethan Wright'?'⚠️ Recent place shown is Charlotte, NC, but applicant says Gastonia, NC.':'✅ Recent place history shows '+x.city+', same as application.',
+   p.name=='Noah Carter'?'⚠️ No big crime or open criminal case. Eviction court case found in 2025.':'✅ No big crime, open case or small crime found for '+p.name+'. Checked '+day+'.',
+   '✅ No traffic case or other court money case found, except items noted in credit/court steps for this applicant.',
+   '✅ TruthFinder job: '+x.company+'. Same company applicant told us. Phone matches official company phone.',
+   '✅ No house ownership shown. Applicant did not say they owned a house before.',
+   '✅ Family/linked people match: '+(co.length?co.map(c=>c.name).join(', '):'no co-applicant')+'. No mixed record found.',
+   p.name=='Ethan Wright'?'⚠️ Other name spelling found: “Ethan Right”. No bankruptcy found.':'✅ No other name used and no bankruptcy found for '+p.name+'.',
+   '✅ TruthFinder report saved '+day+' as '+p.name.replace(/ /g,'-')+'-TruthFinder.pdf. '+(p.name=='Ethan Wright'?'Address/name mismatch marked for follow-up.':'No mismatch marked.')],
+  ['✅ '+x.job+' at '+x.company+', started '+x.start+'. Still working there — confirmed '+day+'.',
+   '✅ Called official company number from company website on '+day+', not only applicant number. HR confirmed job.',
+   '✅ '+x.company+' found real on Google and LinkedIn, with address and employees listed.',
+   '✅ '+x.pay+'. Income '+money(income)+' per month; need at least '+money(need)+' per month.',
+   p.name=='Mia Nguyen'?'⏳ New job offer letter received from AvidXchange. Waiting for old pay slips or work ID card, asked Dec 12, 2026.':'✅ Not offer-letter only. Present job pay slips received, so old pay slips/work ID not needed.',
+   p.name=='Lily Parker'?'❌ Own business: last 2 years tax returns and 3 months bank statements missing. Asked Dec 11, 2026.':'✅ Not own business. W-2 job at '+x.company+', so tax returns for business not needed.',
+   '✅ Job on TruthFinder ('+x.company+') matches pay papers and application.',
+   '✅ Job-check phone in TruthFinder matches official '+x.company+' phone used for HR call.'],
+  [p.name=='Chloe Adams'?'❌ Only 1 pay slip received. Missing last 3 months pay slips (Oct, Nov, Dec 2026).':p.name=='Lily Parker'?'❌ Own business: tax returns missing, so income papers are not complete.':'✅ Pay slips received for Sep, Oct and Nov 2026 from '+x.company+'.',
+   p.name=='Chloe Adams'?'⏳ Bank deposits cannot be fully matched until missing pay slips come.':p.name=='Lily Parker'?'⏳ Business bank deposits cannot be matched until 3 months bank statements come.':'✅ Pay dates and bank deposits match pay slips: about '+money(income)+' per month.',
+   '✅ Total income '+money(income)+' per month. Need '+money(need)+' per month. '+(income>=need?'Passes 3-times-rent rule.':'⚠️ Fails 3-times-rent rule by '+money(need-income)+' per month.'),
+   '✅ Income is regular salary from '+x.company+', not one-time bonus. No big deduction problem found.'],
+  [p.credit<650?'⚠️ Credit score '+p.credit+', below 650. '+(p.name=='Henry Brooks'?'Agreed to 2 months deposit '+money(dep)+'.':'Extra deposit/co-signer condition not accepted or not ready.'):'✅ Credit score '+p.credit+', above 650 minimum.',
+   p.name=='Daniel Reed'?'⚠️ Unpaid bills in collection found. No bankruptcy or eviction found.':p.name=='Noah Carter'?'⚠️ Eviction in 2025 and unpaid bills found. No bankruptcy found.':'✅ No collection, closed unpaid account, bankruptcy, court money order or eviction on credit report.',
+   '✅ Payment history: '+x.late+'. New credit asked '+x.inq+' time'+(x.inq==1?'':'s')+' in last year.',
+   p.name=='Ethan Wright'?'⚠️ Job matches ('+x.company+'), but address differs: credit/application Gastonia, TruthFinder Charlotte.':'✅ Address ('+x.city+') and job ('+x.company+') match application and TruthFinder.',
+   p.name=='Ethan Wright'?'⚠️ Extra Charlotte address needs explanation before decision.':'✅ Address history is steady: '+x.prev+'. No many-address warning.'],
+  [p.name=='Owen Hughes'?'⏳ Past landlord is real (county records checked). Called Dec 12, 2026, reply waiting.':'✅ Landlord '+x.landlord+' confirmed real in county/TruthFinder records and called '+day+'.',
+   '✅ Lived at '+x.prev+'.',
+   '✅ Past rent '+money(x.prevRent)+' per month. '+x.late+'.',
+   '✅ Landlord reported no lease rule breaks, no house damage and no complaints'+(p.name=='Owen Hughes'?' — final landlord reply still waiting':'')+'.',
+   p.name=='Owen Hughes'?'⏳ Asked “will you rent again?” on Dec 12, 2026. Answer waiting.':p.name=='Ava Thompson'?'✅ Past landlord said clearly: “Will rent again.”':'✅ Landlord said they would rent to '+p.name+' again.',
+   '✅ Applicant did not claim house ownership, so county ownership check is not needed. No ownership shown in TruthFinder.',
+   '✅ Landlord answers match application dates, past rent '+money(x.prevRent)+' and credit address history.',
+   '✅ Landlord phone in TruthFinder matches '+x.landlord+' number called.'],
+  [p.name=='Noah Carter'?'⚠️ Recent eviction found: county court case in 2025. This is reason for decline.':'✅ No eviction found for '+p.name+' in county court search on '+day+'.',
+   '✅ No big crime or open criminal case found for '+p.name+'.',
+   '✅ No traffic or other court case found that changes this decision.',
+   p.name=='Noah Carter'?'⚠️ Court eviction matches TruthFinder record, but applicant did not tell it first.':p.name=='Ethan Wright'?'⚠️ Court records match person, but TruthFinder address/name spelling still differs.':'✅ Court findings match TruthFinder and application for '+p.name+'.',
+   '✅ County court website searched '+day+' for '+p.name+'. '+(p.name=='Noah Carter'?'Eviction case found.':'No eviction case found.')],
+  [p.name=='Ethan Wright'?'⚠️ Mismatch: application Gastonia / Ethan Wright vs TruthFinder Charlotte / Ethan Right.':p.name=='Noah Carter'?'⚠️ Mismatch: said no eviction, county court shows 2025 eviction.':'✅ Application, credit report, TruthFinder and screening details match for '+p.name+'.',
+   p.name=='Ethan Wright'?'⚠️ One extra Charlotte address is unverified. Landlord and company are verified.':'✅ Steady address history ('+x.prev+'). Landlord '+x.landlord+' and company '+x.company+' verified.',
+   '✅ LinkedIn/job information matches '+x.job+' at '+x.company+'. No different identity found.',
+   p.name=='Chloe Adams'?'❌ ID received, but pay slips incomplete: only 1 of 3 received.':p.name=='Lily Parker'?'❌ ID received, but tax returns and bank statements missing.':p.name=='Sofia Ramirez'?'❌ Applicant 1 papers received. Applicant 2 separate application missing.':p.name=='Mia Nguyen'?'⏳ ID and offer letter received. Old pay slips or work ID waiting.':'✅ ID, pay papers and other asked papers received from '+p.name+'.',
+   '✅ No same/changed document and no strange bank deposit found in papers received.',
+   p.name=='Ethan Wright'?'⚠️ Other spelling “Ethan Right” found in TruthFinder. Must clear before decision.':'✅ Legal name '+p.name+' matches everywhere. No other name found.'],
+  ['✅ Calls and checks logged with dates: application, ID, TruthFinder, job, credit, landlord and court checks Dec 10–12, 2026.',
+   '✅ Credit and background reports saved for '+p.name+' on '+day+'.',
+   '✅ TruthFinder report/screenshot saved as '+p.name.replace(/ /g,'-')+'-TruthFinder.pdf.',
+   p.name=='Owen Hughes'?'⏳ Company message saved. Landlord message waiting since Dec 12, 2026.':'✅ Company and landlord call notes/messages saved for '+p.name+'.',
+   p.name=='Chloe Adams'?'❌ ID saved. Pay slips incomplete — 2 months missing.':p.name=='Lily Parker'?'❌ ID saved. Tax returns and bank statements missing.':p.name=='Sofia Ramirez'?'❌ Applicant 1 ID/papers saved. Applicant 2 application missing.':p.name=='Mia Nguyen'?'⏳ ID and offer letter saved. Old pay slips/work ID waiting.':'✅ ID and income papers saved for '+p.name+'.',
+   p.rec=='Not ready yet'?'⏳ Summary not final yet: '+p.missing+' Final summary will be sent within 6 hours after screening is complete.':'✅ Summary sent to property management within 6 hours after screening completed on Dec 12, 2026.',
+   '✅ Answer: '+p.rec+'. Reason: '+p.missing,
+   p.rec.indexOf('Approve')==0?'✅ If property management says yes: lease for '+p.term+', collect deposit '+money(dep)+' and first rent '+money(rent)+', move-in '+p.move+'.':p.rec=='Conditional'?'✅ If property management says yes: lease only with 2 months deposit '+money(dep)+', then first rent '+money(rent)+', move-in '+p.move+'.':'⏳ Lease not made yet. First finish decision/missing items above.']];
+ return (A[si]&&A[si][ii])||'Checked for '+p.name+' on '+day+'.';
+}
 function showApplicant(i){
   const list=preHouses(), p=list[i]; if(!p)return;
   const need=p.house.rent*3, income=Math.round(p.house.rent*p.mult);
@@ -2589,7 +2682,7 @@ function showApplicant(i){
   PRE_STEPS.forEach((s,si)=>{
     const st=p.steps[si];
     h+='<h4>'+s.name+' — '+preStepBadge(st)+'</h4><p class="small">'+s.plain+'</p><div class="feed">'
-      +s.items.map((it,ii)=>{const qid='preq-'+i+'-'+si+'-'+ii;let ans=st=='D'?'✅ Done for '+p.name+'. Checked and saved.':st=='W'?'⏳ Waiting. '+p.missing:st=='M'?'❌ Missing. '+p.missing:'⚠️ Problem found. '+p.missing; if(si==0&&ii==0){ans+='<br><b>Applicant 1:</b> '+p.name+' — application received.'+((p.co&&p.co.length)?p.co.map((c,ci)=>'<br><b>Applicant '+(ci+2)+':</b> '+c.name+', age '+c.age+' — '+c.status+'.').join(''):'<br><b>Only 1 adult, no second applicant.</b>');}return '<button type="button" class="tile-item" aria-expanded="false" onclick="togglePreQ(this,\''+qid+'\')"><b>'+(ii+1)+'. '+it+'</b><small>Tap to see answer / status</small></button><div id="'+qid+'" hidden style="padding:10px 14px;margin:0 0 8px;background:#F0FDF9;border:1px solid var(--line);border-radius:12px">'+ans+'<br><b>Applicant:</b> '+p.name+' • <b>Result so far:</b> '+p.rec+'</div>';}).join('')
+      +s.items.map((it,ii)=>{const qid='preq-'+i+'-'+si+'-'+ii;const ans=preAnswer(p,si,ii);return '<button type="button" class="tile-item" aria-expanded="false" onclick="togglePreQ(this,\''+qid+'\')"><b>'+(ii+1)+'. '+it+'</b><small>Tap to see answer / status</small></button><div id="'+qid+'" hidden style="padding:10px 14px;margin:0 0 8px;background:#F0FDF9;border:1px solid var(--line);border-radius:12px">'+ans+'</div>';}).join('')
       +'</div>';
   });
   if(['Approve','Conditional','Decline'].includes(p.rec)&&!dec){
