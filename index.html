@@ -404,28 +404,36 @@ body.locked{overflow:hidden}
 @media(max-width:700px){.watermark span{font-size:17px}.gate-card{padding:28px 22px}}
 @media print{.watermark{position:fixed}.gate{display:none!important}}
 
-/* Ram: readable Need Attention + Owners payout capital O */
+/* Ram: readable Need Attention + lowercase owners payout */
 .kpi .need-attn{text-transform:none!important;letter-spacing:0!important;font-size:16px!important;font-weight:800;color:#92400E;margin-top:10px;line-height:1.2}
 .kpi .approve-lbl{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;font-weight:800;color:var(--navy);margin-top:2px}
 .command .pills button[data-tile="payout"],#sec-payouts{text-transform:none!important}
 .cardhead span{text-transform:none}
 .tile-detail h3,.tile-detail h4{text-transform:none}
 
-/* Mobile: nothing truncated on iOS/Android */
+/* Mobile iOS/Android: no truncation 360/390px */
 html,body{max-width:100%;overflow-x:hidden}
 *{box-sizing:border-box}
 img,table{max-width:100%}
-.kpi,.card,.tile-item,.result,.kv,.payline,.pills button{overflow-wrap:anywhere;word-break:break-word;white-space:normal!important}
-.big,.lbl,.sub2{overflow-wrap:anywhere;white-space:normal!important}
 @media(max-width:700px){
- .grid,.kpis,.tiles{grid-template-columns:1fr 1fr!important}
- .pills{display:flex;flex-wrap:wrap}
- .pills button{flex:1 1 42%;min-height:44px}
- table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
- .payline{flex-wrap:wrap;gap:4px}
- h2,h3{overflow-wrap:anywhere}
+ .wrap{padding:12px 10px}.panel{padding:14px 12px}header{padding:18px 14px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .cards{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+ .kpi,.card{padding:14px;min-width:0;overflow-wrap:anywhere}
+ .kpi .big,.card .big{font-size:22px;overflow-wrap:anywhere}
+ .tile-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid{grid-template-columns:minmax(0,1fr)!important}
+ table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ th,td{overflow-wrap:anywhere}
+ button,.tile-item,.paid-row{min-height:44px}
+ input,select{max-width:100%;font-size:16px}
+ .command .pills{width:100%}.command .pills button{flex:1 1 auto}
+ .payline{flex-wrap:wrap;gap:4px}.payline b{text-align:left;overflow-wrap:anywhere}
+ .paid-head{display:none}.paid-row{grid-template-columns:34px minmax(0,1fr)!important}
+ .barcol .val{font-size:9px;white-space:normal;text-align:center}
+ h1,h2,h3,h4,p,small,span,b{overflow-wrap:anywhere}
 }
-@media(max-width:420px){.grid,.kpis,.tiles{grid-template-columns:1fr!important}}
+@media(max-width:380px){.kpis,.tile-summary{grid-template-columns:minmax(0,1fr)}}
 </style></head><body class="locked">
 <div class="watermark" aria-hidden="true"><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span></div>
 <div class="gate" id="clientGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
@@ -481,10 +489,10 @@ img,table{max-width:100%}
   });
 })();
 </script>
-<header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div><div style="margin-top:4px;font-size:12px;opacity:.85">Version Dec 13, 2026 — Updated 6:42 PM</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
+<header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div><div style="margin-top:4px;font-size:12px;opacity:.85">Version Dec 13, 2026 — Updated 6:45 PM</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
-<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">Approve or Reject</button><button type="button" data-tile="prescreen" aria-pressed="false" onclick="showTile('prescreen',this)">Pre-screening</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">Owners payout</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button></div></div>
+<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">Approve or Reject</button><button type="button" data-tile="prescreen" aria-pressed="false" onclick="showTile('prescreen',this)">Pre-screening</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">owners payout</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button></div></div>
 <div class="dashsearch" role="search">
 <label for="dashq">SEARCH EVERYTHING</label>
 <div class="dashsearch-bar">
@@ -682,6 +690,16 @@ const MAJOR_REPAIRS={67:['HVAC system replacement','Carolina HVAC'],134:['Roof r
 function payoutMethod(owner){
   return (owner=='Charlotte Family Trust'||owner=='Mecklenburg Family Trust')?'Cheque sent by mail':'Direct to owner bank account';
 }
+
+function petInfo(r){
+ if(!r||r.status=='Vacant')return{count:0,fee:0,service:false,label:'No tenant — no pet fee'};
+ if(r.id%37==0)return{count:1,fee:0,service:true,label:'1 service animal — no pet fee charged'};
+ const count=r.id%5==0?2:(r.id%3==0?1:0);
+ return{count:count,fee:count*25,service:false,label:count?count+' pet'+(count==1?'':'s')+' x $25 = '+money(count*25)+' pet fee every month':'No pet — no pet fee'};
+}
+function petFee(r){return petInfo(r).fee;}
+function totalDue(r){return r.rent+petFee(r);}
+function petLine(r){const pi=petInfo(r);return pi.service?'Pet: 1 service animal — no pet fee charged. Total due = rent '+money(r.rent)+' + pet fee $0 = '+money(totalDue(r))+'/month':pi.count?'Pet fee: '+pi.count+' pet'+(pi.count==1?'':'s')+' x $25 = '+money(pi.fee)+'/month. Total due = rent '+money(r.rent)+' + pet fee '+money(pi.fee)+' = '+money(totalDue(r))+'/month':'No pet — no pet fee. Total due = rent '+money(r.rent)+'/month';}
 function payoutFor(r){
   const pay=paymentsFor(r), dec=pay.list.find(x=>x.m=='Dec 2026');
   const vacant=r.status=='Vacant';
@@ -765,7 +783,7 @@ function payoutFor(r){
   if(collected>0&&pay.balance)shortReason='Part Paid — tenant paid '+money(collected)+' of '+money(collected+pay.balance)+', '+money(pay.balance)+' still to pay. Only the received part goes to the owner now; the rest after tenant pays the balance';
   if(net<0&&waitKind!='approval')shortReason+='. Repair cost more than rent — owner needs to pay '+money(Math.abs(net))+' or take from next month rent';
   let ytd=0; pay.list.forEach(x=>{if(x.paid)ytd+=x.amt-(x.overpaid||0);}); // overpaid extra is not owner income yet
-  return {r,owner:r.owner,expected:vacant?0:r.rent,listing:r.rent,collected,cashCollected,overpaid,overpaidChoice:(PAID_OVERRIDES[r.id]&&PAID_OVERRIDES[r.id].overpaidChoice)||'credit',rentCollected:collected-lateFee,
+  return {r,owner:r.owner,expected:vacant?0:totalDue(r),listing:r.rent,petCount:petInfo(r).count,petFee:petFee(r),serviceAnimal:petInfo(r).service,collected,cashCollected,overpaid,overpaidChoice:(PAID_OVERRIDES[r.id]&&PAID_OVERRIDES[r.id].overpaidChoice)||'credit',rentCollected:collected-lateFee,
     lateFee,feeRate,pmFee,lateFeeShare,repairs,major,majorLabel,renewalFee,hoa,reserve,
     reserveBalance,otherDeductions,deductions,net,deposit,depMonths,method,status,waitKind,payoutDate,statement,reason,shortReason,bounced,court,ytd1099:ytd,
     paidDate:dec&&dec.paid?dec.paid:null,balance:pay.balance};
@@ -830,7 +848,9 @@ function depositLabel(p){
 function payoutLinesHtml(p){
   const line=(label,val,total)=>'<div class="payline'+(total?' total':'')+'"><span>'+label+'</span><b>'+val+'</b></div>';
   let h='<div class="paylines">'
-    +line('Rent tenant should pay — December 2026',p.expected?money(p.expected):money(p.listing)+' listing rent (house is empty)');
+    +line('Rent tenant should pay — December 2026',p.expected?money(p.r.rent):money(p.listing)+' listing rent (house is empty)')
+    +(p.serviceAnimal?line('Pet fee','1 service animal — no pet fee charged ($0)'):p.petFee?line('Pet fee — '+p.petCount+' pet'+(p.petCount==1?'':'s')+' x $25',money(p.petFee)+' every month'):'')
+    +(p.expected?line('Total due — rent + pet fee',money(p.expected)+' per month'):'' );
   if(!p.collected){
     h+=line('Rent received from tenant','Rent not received yet')
       +(p.court?line('Rent tenant paid to the court (owner not paid yet)',money(p.court.paidToCourt)):'')
@@ -1154,13 +1174,13 @@ function paymentsFor(r){
   const rnd=seedRand(r.id*7), rndEarly=seedRand(r.id*13+5), out=[]; let balance=0;
   const months=['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
   months.forEach((m,i)=>{
-    const due=new Date(2026,i,1); let paid=null,kind='On time',fee=0,amt=r.rent,over=0;
+    const due=new Date(2026,i,1); let paid=null,kind='On time',fee=0,amt=totalDue(r),over=0;
     const R=i<6?rndEarly:rnd; // Jan-Jun added; Jul-Dec history stays exactly as before
     const roll=R();
-    if(i==11 && r.status=='Late'){kind='Still to pay — not paid yet';fee=50;balance=r.rent+fee;}
+    if(i==11 && r.status=='Late'){kind='Still to pay — not paid yet';fee=50;balance=totalDue(r)+fee;}
     else if(r.status=='Vacant'){kind='Vacant — no tenant';amt=0;}
     else if(roll<0.18){kind='Early / upfront';paid=new Date(due);paid.setDate(paid.getDate()-(2+Math.floor(R()*4)));}
-    else if(roll<0.38){kind='Late';fee=50;amt=r.rent+fee;paid=new Date(due);paid.setDate(paid.getDate()+4+Math.floor(R()*9));}
+    else if(roll<0.38){kind='Late';fee=50;amt=totalDue(r)+fee;paid=new Date(due);paid.setDate(paid.getDate()+4+Math.floor(R()*9));}
     else {paid=new Date(due);paid.setDate(paid.getDate()+Math.floor(R()*3));}
     let balAfter=null;
     if(i==11&&PAID_OVERRIDES[r.id]){
@@ -1188,7 +1208,7 @@ function overpaidText(r){
   const dec=decPayment(r); if(!dec||!dec.overpaid)return '';
   const choice=(PAID_OVERRIDES[r.id]&&PAID_OVERRIDES[r.id].overpaidChoice)||'credit';
   return 'Overpaid \u2014 '+money(dec.amt)+' received, '+money(dec.amt-dec.overpaid)+' due, '+money(dec.overpaid)+' extra \u2014 '
-    +(choice=='refund'?'refund to tenant':'credit for next month (next rent due is '+money(Math.max(0,r.rent-dec.overpaid))+')')
+    +(choice=='refund'?'refund to tenant':'credit for next month (next total due is '+money(Math.max(0,totalDue(r)-dec.overpaid))+')')
     +'. Extra is held separate, not owner money yet';
 }
 function overpaidChoiceButtons(r,context){
@@ -1202,21 +1222,24 @@ function setOverpaidChoice(id,choice,context){
   PAID_OVERRIDES[id].overpaidChoice=choice;
   const dec=decPayment(r);
   markPaidMsg='\u2705 <b>Overpaid extra updated.</b> '+r.tenant+': '+money(dec.overpaid)+' extra will be '
-    +(choice=='refund'?'refunded to the tenant':'kept as credit for next month (next rent due '+money(Math.max(0,r.rent-dec.overpaid))+')')
+    +(choice=='refund'?'refunded to the tenant':'kept as credit for next month (next total due '+money(Math.max(0,totalDue(r)-dec.overpaid))+')')
     +'. It stays held separate and is not counted in owners payout.';
   approvalCache=null; resetTileForRerender(); renderDashboard(); render();
   if(context=='profile')showProfile(id); else showTile('overpaid');
 }
 function balanceSplit(r,balance){
-  const rentOwed=Math.max(0,Math.min(r.rent,balance-50));
-  return {rentOwed:rentOwed,lateOwed:balance-rentOwed};
+  const lateOwed=Math.min(50,Math.max(0,balance));
+  const rest=Math.max(0,balance-lateOwed);
+  const rentOwed=Math.min(r.rent,rest);
+  const petOwed=Math.min(petFee(r),Math.max(0,rest-rentOwed));
+  return {rentOwed:rentOwed,petOwed:petOwed,lateOwed:balance-rentOwed-petOwed};
 }
 function partPaidText(r){
   const pay=paymentsFor(r), dec=pay.list.find(x=>x.m=='Dec 2026');
   if(!(pay.balance>0&&dec&&dec.paid))return '';
   const sp=balanceSplit(r,pay.balance);
   return 'Part Paid — '+money(dec.amt)+' received'+(dec.paid?' on '+fmtD(dec.paid):'')
-    +', '+money(pay.balance)+' still to pay (rent '+money(sp.rentOwed)+' + late fee '+money(sp.lateOwed)+')';
+    +', '+money(pay.balance)+' still to pay (rent '+money(sp.rentOwed)+(sp.petOwed?' + pet fee '+money(sp.petOwed):'')+' + late fee '+money(sp.lateOwed)+')';
 }
 function renewalFor(r){
   const end=new Date(r.lease_end+'T12:00:00');
@@ -1322,7 +1345,7 @@ function showProfile(id){
     <div class="kv"><b>House</b>${r.address}<br>${r.city}, NC ${r.zip}<br>${specs(r)}</div>
     <div class="kv"><b>Phone</b>${r.phone}</div>
     <div class="kv"><b>Owner</b>${r.owner}<br>${ownerInfo(r.owner).contact} • ${ownerInfo(r.owner).phone}</div>
-    <div class="kv"><b>Rent</b>${money(r.rent)}/month • Status: ${rentStatusLabel(r)}<br><span class="small">Based on ${r.sqft.toLocaleString()} sq ft \u00d7 $${r.rate.toFixed(2)}/sq ft (${r.type})</span></div>
+    <div class="kv"><b>Rent + pet fee</b>Rent ${money(r.rent)}/month${petFee(r)?' + pet fee '+money(petFee(r))+' ('+petInfo(r).count+' pet'+(petInfo(r).count==1?'':'s')+' x $25)':''} = <b>${money(totalDue(r))} total due/month</b> • Status: ${rentStatusLabel(r)}<br><span class="small">${petLine(r)}<br>Rent based on ${r.sqft.toLocaleString()} sq ft \u00d7 $${r.rate.toFixed(2)}/sq ft (${r.type})</span></div>
     <div class="kv"><b>Money tenant still has to pay — December 2026</b><span class="${pay.balance?'overdue':''}">${pay.balance?(partPaidText(r)||money(pay.balance)+' still to pay'):(overpaidText(r)||'$0 — Paid in full, no money due')}</span></div>
     <div class="kv"><b>Security deposit kept safe in trust</b>${money(depositMonths(r)*r.rent)} — ${depositMonths(r)} month${depositMonths(r)==2?'s rent because credit score was low':' rent'}<br><span class="small">Separate — not part of owners payout</span></div>
     <div class="kv"><b>Lease ends / renewal date</b>${fmtD(ren.end)}<br>Decision needed by ${fmtD(ren.decision)}</div>
@@ -1869,11 +1892,11 @@ function goYesNoGroup(btn,key){
 function renderDashboard(){
  const today=new Date(2026,11,13);
  const occupied=rows.filter(r=>r.status!='Vacant'), vacant=rows.filter(r=>r.status=='Vacant');
- const expected=occupied.reduce((a,r)=>a+r.rent,0);
+ const expected=occupied.reduce((a,r)=>a+totalDue(r),0);
  let collected=0, overdueAmt=0, lateTenants=[], lateFeesCollected=0, rentOwed=0, overpaidTotal=0;
  rows.forEach(r=>{const pay=paymentsFor(r);const dec=pay.list.find(x=>x.m=='Dec 2026');
    if(dec&&dec.paid){collected+=dec.amt;lateFeesCollected+=dec.fee||0;overpaidTotal+=dec.overpaid||0;}
-   if(pay.balance){overdueAmt+=pay.balance;lateTenants.push(r);rentOwed+=Math.max(0,Math.min(r.rent,pay.balance-50));}});
+   if(pay.balance){overdueAmt+=pay.balance;lateTenants.push(r);rentOwed+=balanceSplit(r,pay.balance).rentOwed+balanceSplit(r,pay.balance).petOwed;}});
  const rentCollected=collected-lateFeesCollected-overpaidTotal, lateFeesOwed=overdueAmt-rentOwed;
  const allT=[]; rows.forEach(r=>ticketsFor(r).forEach(t=>allT.push({r,t})));
  const open=allT.filter(x=>x.t.status=='Open'), prog=allT.filter(x=>x.t.status=='In progress');
@@ -1906,7 +1929,7 @@ function renderDashboard(){
   +'<div class="kpi" role="button" tabindex="0" title="View Approve or Reject" onclick="showTile(\'yesNo\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'yesNo\',this)}">' + chip('check','orange') + '<div class="lbl need-attn">Need Attention</div><div class="lbl approve-lbl">Approve or Reject</div><div class="big" id="yesNoKpiBig">'+yesNo.waiting+'</div><div class="sub2" id="yesNoKpiSub">'+yesNo.total+' cases in total • '+yesNo.decided+' decided • Property management must say yes or no</div><div class="viewhint">Tap to view list \u2192</div></div>'
 +kpi('users','teal','Pre-screening',sc(preCounts(preHouses()).total),sc(preCounts(preHouses()).waitingYesNo)+' Approve or Reject \u2022 '+sc(preCounts(preHouses()).notReady)+' not ready yet')
   +kpi('home','green','Houses with a tenant',occPct+'%',sc(occupied.length)+' of '+sc(rows.length)+' houses with a tenant',trend(0,true))
-  +kpi('dollar','teal','Rent received — December 2026',collPct+'%',scm(collected)+' cash received = '+scm(rentCollected)+' rent + '+scm(lateFeesCollected)+' late fees'+(overpaidTotal?' + '+scm(overpaidTotal)+' overpaid extra held separate':'')+' • '+scm(expected)+' rent tenants should pay','<div class="progress"><div class="bar" style="width:'+collPct+'%"></div></div>'+trend(decVsNov,true))
+  +kpi('dollar','teal','Rent received — December 2026',collPct+'%',scm(collected)+' cash received = '+scm(rentCollected)+' rent + pet fees + '+scm(lateFeesCollected)+' late fees'+(overpaidTotal?' + '+scm(overpaidTotal)+' overpaid extra held separate':'')+' • '+scm(expected)+' rent tenants should pay','<div class="progress"><div class="bar" style="width:'+collPct+'%"></div></div>'+trend(decVsNov,true))
   +kpi('alert','red','Late Rent',scm(overdueAmt),sc(lateTenants.length)+' late tenants • rent '+scm(rentOwed)+' + late fees '+scm(lateFeesOwed),trend(decVsNov<0?Math.abs(decVsNov):-decVsNov,false))
   +kpi('alert','red','Urgent Repairs',sc(emerg.length),'Needs attention today — tap to see all')
   +kpi('key','green','Upcoming Move-Ins',sc(miTop.length),'New tenants joining'+(miTop[0]?' \u2022 Next joining '+miTop[0].joining:'')+' \u2022 deposits paid '+scm(miTop.reduce((a,x)=>a+x.deposit,0))+' \u2022 first rent '+scm(miTop.reduce((a,x)=>a+x.firstRent,0)))
@@ -1937,10 +1960,10 @@ function renderDashboard(){
  h+=card('How data comes / sync','How it works','Instant updates \u2022 sync every 5 minutes \u2022 daily payout \u2022 manual upload');
  h+=card('ShowMojo — house tours','8 tours today','6 vacant houses \u2022 one-time code sent \u2022 tour done / applied or not');
   const mi=moveIns(), mo=moveOuts();
- h+='</div>'; h+='</div><h3 id="sec-payouts">Owners payout — DECEMBER 2026</h3>'
+ h+='</div>'; h+='</div><h3 id="sec-payouts">owners payout — DECEMBER 2026</h3>'
   +'<div class="cards">'; h+=card('Property management fee deducted',scm(payTot.pmFee),'Applicable fee per house deducted');
  h+=card('Other deductions',scm(payTot.otherDeductions),'Repairs and HOA only');
- h+=card('Owners payout amount — December 2026',scm(payout),'Received \u2212 property management fee deducted \u2212 other deductions');
+ h+=card('owners payout amount — December 2026',scm(payout),'Received \u2212 property management fee deducted \u2212 other deductions');
  h+=card('Owners already paid',sc(payTot.counts['Paid'])+' houses',scm(payTot.amounts['Paid'])+' sent to owners on Dec 10, 2026');
  h+=card('Waiting to send to owners',sc(payTot.counts['Waiting'])+' houses',scm(payTot.amounts['Waiting'])+' \u2022 '+(payTot.waitCounts['sending']||0)+' will be sent Dec 15 / cheque by mail \u2022 '+((payTot.waitCounts['approval']||0)+(payTot.waitCounts['bounced']||0)+(payTot.waitCounts['court']||0)+(payTot.waitCounts['bank']||0))+' waiting property management approval / cheque bounced / court / bank details missing \u2022 '+(payTot.waitCounts['empty']||0)+' empty houses');
  h+=card('Yet to pay owners',sc(payTot.counts['Yet to Pay'])+' houses','Tenant has not paid rent yet — owners payout will be sent after rent comes and clears in bank • plus '+(payTot.waitCounts['bounced']||0)+' bounced-cheque and '+(payTot.waitCounts['court']||0)+' court late houses in Waiting = '+sc(lateTenants.length)+' late tenants in total');
@@ -1994,7 +2017,7 @@ function showTile(kind,el){
   const closedDec=allT.filter(x=>x.t.closed&&x.t.closed.getFullYear()==2026&&x.t.closed.getMonth()==11)
     .sort(byLatestClosed); // latest closed first
   const closedDecCost=closedDec.reduce((a,x)=>a+x.t.cost,0);
-  const expected=occupied.reduce((a,r)=>a+r.rent,0);
+  const expected=occupied.reduce((a,r)=>a+totalDue(r),0);
   let collected=0,lateFeesCollected=0,overpaidTotal=0; const late=[],paid=[],due=[];
   rows.forEach(r=>{const pay=paymentsFor(r),dec=pay.list.find(x=>x.m=='Dec 2026');
     if(dec&&dec.paid){collected+=dec.amt;lateFeesCollected+=dec.fee||0;overpaidTotal+=dec.overpaid||0;paid.push({r,dec,balance:pay.balance});}
@@ -2011,7 +2034,7 @@ function showTile(kind,el){
   const notPaidList=late.filter(x=>!(x.dec&&x.dec.paid)); // amount high to low
   const overpaidList=paid.filter(x=>x.dec.overpaid>0); // paid date, then name A-Z
   const paidFullList=paid.filter(x=>!x.balance&&!x.dec.overpaid); // paid date, then name A-Z
-  const rentOwed=late.reduce((a,x)=>a+Math.max(0,Math.min(x.r.rent,x.balance-50)),0);
+  const rentOwed=late.reduce((a,x)=>{const sp=balanceSplit(x.r,x.balance);return a+sp.rentOwed+sp.petOwed;},0);
   const lateFeesOwed=overdue-rentOwed;
   const ownerNames=[...new Set(rows.map(r=>r.owner))].sort();
   const renList=rows.map(r=>({r,ren:renewalFor(r)})).sort((a,b)=>(a.ren.end-b.ren.end)||byTenantAZ(a,b));
@@ -2081,7 +2104,7 @@ function showTile(kind,el){
 
   if(kind=='rent'){
     title='💵 Rent — December 2026'; sub='Not paid, Part Paid, Overpaid and Paid in full — every house with a tenant is in exactly one list below. Paid lists are sorted by paid date first, then tenant name A-Z. Tap any number or tenant.';
-    body=sum([['Total rent (all '+rows.length+')',money(rows.reduce((a,r)=>a+r.rent,0)),'Per month','totalRent'],['Rent tenants should pay',money(expected),occupied.length+' houses with tenant','expected'],['Cash received',money(collected),'Rent '+money(rentCollected)+' + late fees '+money(lateFeesCollected)+(overpaidTotal?' + overpaid extra '+money(overpaidTotal):''),'collected'],['Still to pay',money(overdue),'Rent '+money(rentOwed)+' + late fees '+money(lateFeesOwed),'late'],['Overpaid extra held separate',money(overpaidTotal),overpaidList.length+' tenant(s) • credit/refund','overpaid'],['Due soon',due.length+' tenants','Next rent reminder','dueSoon']])
+    body=sum([['Total rent (all '+rows.length+')',money(rows.reduce((a,r)=>a+r.rent,0)),'Per month','totalRent'],['Rent tenants should pay',money(expected),occupied.length+' houses with tenant','expected'],['Cash received',money(collected),'Rent + pet fees '+money(rentCollected)+' + late fees '+money(lateFeesCollected)+(overpaidTotal?' + overpaid extra '+money(overpaidTotal):''),'collected'],['Still to pay',money(overdue),'Rent '+money(rentOwed)+' + late fees '+money(lateFeesOwed),'late'],['Overpaid extra held separate',money(overpaidTotal),overpaidList.length+' tenant(s) • credit/refund','overpaid'],['Due soon',due.length+' tenants','Next rent reminder','dueSoon']])
       +rentCheck(expected,rentCollected,rentOwed)
       +'<p class="note">✓ <b>Cash check:</b> cash received '+money(collected)+' = rent received '+money(rentCollected)+' + late fees received '+money(lateFeesCollected)+' + overpaid extra held separate '+money(overpaidTotal)+'.<br>'
       +'✓ <b>Tenant check:</b> not paid '+notPaidList.length+' + Part Paid '+partPaidList.length+' + Overpaid '+overpaidList.length+' + Paid in full '+paidFullList.length+' = '+occupied.length+' houses with tenant. Late list = not paid + Part Paid = '+late.length+' tenants.</p>'
@@ -2096,7 +2119,7 @@ function showTile(kind,el){
   } else if(kind=='overpaid'){
     title='🟣 Overpaid — extra money tracked ('+overpaidList.length+' tenants • '+money(overpaidTotal)+' extra)';
     sub='Tenant paid more than the amount due. Balance is $0 and tenant is out of the late list. Extra is held separate as credit for next month or refund to tenant — owners payout is worked out only on the amount due, extra is not owner money yet. Sorted by paid date first, then tenant name A-Z.';
-    body=sum([['Overpaid extra held separate',money(overpaidTotal),overpaidList.length+' tenant(s)','overpaid'],['Cash received',money(collected),'Rent '+money(rentCollected)+' + late fees '+money(lateFeesCollected)+' + overpaid extra '+money(overpaidTotal),'collected'],['Still to pay',money(overdue),late.length+' late tenants','late'],['owners payout amount',money(payoutTotal),'Extra not counted','payout']])
+    body=sum([['Overpaid extra held separate',money(overpaidTotal),overpaidList.length+' tenant(s)','overpaid'],['Cash received',money(collected),'Rent + pet fees '+money(rentCollected)+' + late fees '+money(lateFeesCollected)+' + overpaid extra '+money(overpaidTotal),'collected'],['Still to pay',money(overdue),late.length+' late tenants','late'],['owners payout amount',money(payoutTotal),'Extra not counted','payout']])
       +(markPaidMsg?'<p class="note">'+markPaidMsg+'</p>':'')
       +(overpaidList.length?overpaidList.map((x,i)=>'<div class="payhouse nopayserial"><h5>'+(i+1)+'. '+x.r.tenant+' — '+fullAddr(x.r)+'</h5>'
           +'<p class="small" style="font-size:14px"><b>'+overpaidText(x.r)+'.</b><br>Received '+fmtD(x.dec.paid)+' • '+x.dec.kind+' • Owner: '+x.r.owner+'</p>'
@@ -2111,13 +2134,13 @@ function showTile(kind,el){
       +rows.slice().sort(byAmountHighLow(r=>r.rent)).map(r=>houseItem(r)).join('');
   } else if(kind=='expected'){
     title='💵 Rent tenants should pay — December 2026'; sub='Rent for every house with a tenant this month. Sorted by rent amount, high to low (same rent: tenant name A-Z).';
-    body=sum([['Rent tenants should pay',money(expected),occupied.length+' houses with tenant','expected'],['Cash received',money(collected),'Rent '+money(rentCollected)+' = '+Math.round(rentCollected/expected*100)+'% of rent tenants should pay','collected'],['Overdue',money(overdue),late.length+' late tenants','late']])
+    body=sum([['Rent tenants should pay',money(expected),occupied.length+' houses with tenant','expected'],['Cash received',money(collected),'Rent + pet fees '+money(rentCollected)+' = '+Math.round(rentCollected/expected*100)+'% of rent tenants should pay','collected'],['Overdue',money(overdue),late.length+' late tenants','late']])
       +rentCheck(expected,rentCollected,rentOwed)
       +'<p class="note">Late fees are separate.<br>Late fees received: <b>'+money(lateFeesCollected)+'</b><br>Late fees still to pay: <b>'+money(lateFeesOwed)+'</b>'
       +(overpaidTotal?'<br>Overpaid extra held separate (credit/refund, not rent): <b>'+money(overpaidTotal)+'</b>':'')+'</p>'
       +occupied.slice().sort(byAmountHighLow(r=>r.rent)).map(r=>houseItem(r)).join('');
   } else if(kind=='collected'){
-    title='🟢 Money received — December 2026'; sub=paid.length+' tenants have paid money: '+money(collected)+' cash = rent '+money(rentCollected)+' + late fees '+money(lateFeesCollected)+(overpaidTotal?' + overpaid extra '+money(overpaidTotal)+' held separate':'')+'. Rent tenants should pay '+money(expected)+'.';
+    title='🟢 Money received — December 2026'; sub=paid.length+' tenants have paid money: '+money(collected)+' cash = rent + pet fees '+money(rentCollected)+' + late fees '+money(lateFeesCollected)+(overpaidTotal?' + overpaid extra '+money(overpaidTotal)+' held separate':'')+'. Rent tenants should pay '+money(expected)+'.';
     body=sum([['Cash received',money(collected),paid.length+' tenants paid money','collected'],['Rent tenants should pay',money(expected),occupied.length+' houses with tenant','expected'],['Still to pay',money(overdue),late.length+' late tenants','late'],['Overpaid extra',money(overpaidTotal),overpaidList.length+' tenant(s)','overpaid']])
       +'<p class="note">✓ <b>Check:</b> Paid in full '+paidFullList.length+' + Overpaid '+overpaidList.length+' + Part Paid '+partPaidList.length+' = '+paid.length+' tenants who paid money. Part Paid tenants are also in the late list until the balance is paid.</p>'
       +'<h4>🟢 Paid in full ('+paidFullList.length+' tenants) — sorted by paid date, then tenant name A-Z</h4>'
@@ -2240,7 +2263,7 @@ function showTile(kind,el){
     +'<li><b>1. Instant (real-time webhook)</b> — ShowMojo tour booked / code sent / tour done, new application submitted, rent payment made: dashboard updates in seconds. Webhook means the other system sends us a message the moment it happens — no waiting, no manual typing.</li>'
     +'<li><b>2. Sync every 5 minutes</b> — rent paid / part paid / late, maintenance ticket new or closed, vacant house list, lease dates. System checks the connected tools (AppFolio / Buildium / ShowMojo) every 5 minutes and updates tiles and counts.</li>'
     +'<li><b>3. Daily</b> — owner payout calculation, late-fee totals, renewal follow-ups, reports. Calculated once a day, property management approves before money is sent to owners.</li>'
-    +'<li><b>4. Manual upload</b> — first setup: Excel / CSV list of houses, tenants, owners, rent. Papers: ID, pay stubs, tax returns, credit reports uploaded by applicant or staff. Staff marks received or missing.</li>'
+    +'<li><b>4. Manual upload</b> — first setup: Excel / CSV list of houses, tenants, owners, rent. Papers: ID, pay stubs, tax returns, credit / TruthFinder reports uploaded by applicant or staff. Staff marks received or missing.</li>'
     +'<li><b>5. Staff approve</b> — system prepares, person decides: approve or reject applicant, big repair cost, owner payout, court / late-rent action. Nothing important goes out without property management yes.</li></ol>'
     +'<p>Demo data only — no live connection yet. In real use, client connects ShowMojo with API token (no username/password) and their main system once; after that sync runs on its own.</p>';
   } else if(kind=='prescreenFeed'){
@@ -2250,7 +2273,7 @@ function showTile(kind,el){
     +'<li><b>1. Applicant fills the form</b> — every adult (18+) fills a separate application: people living in the house, pets, move-in date, lease term, phone, emergency contact, and deposit + first rent ready or not.</li>'
     +'<li><b>2. Papers are uploaded</b> — photo ID, last 3 months pay stubs (self-employed: 2 years tax returns + 3 months bank statements). Staff only marks received or missing.</li>'
     +'<li><b>3. System checks the simple rules</b> — income must be 3 times rent or more. Credit score 650 or more is normal; below 650 the applicant must accept 2 months deposit, first + last rent upfront, or a co-signer.</li>'
-    +'<li><b>4. Reports are added</b> — credit report, eviction and criminal check are uploaded or entered once. Any mismatch is flagged clearly.</li>'
+    +'<li><b>4. Reports are added</b> — credit report, eviction and criminal check, and TruthFinder cross-check (phone, past addresses, job, court records) are uploaded or entered once. Any mismatch is flagged clearly.</li>'
     +'<li><b>5. Calls are logged</b> — job and past landlord are called on official numbers. Who was called, when, and what they said is saved with the application.</li>'
     +'<li><b>6. Decision in 6 hours</b> — summary shows Approve, Conditional (approve with extra deposit / co-signer), or Decline, with reasons. Property management says yes or no.</li>'
     +'<li><b>7. If approved</b> — lease is prepared, deposit and first rent are collected, and the tenant moves to Upcoming Move-Ins.</li></ol>'
@@ -2333,7 +2356,7 @@ function showTile(kind,el){
       +(kind!='moveIns'?'<h4>\uD83D\uDCE6 Tenants moving out ('+mo.length+') — sorted by last day in house, soonest first</h4>'+mo.map(m=>moveOutItemHtml(m,item)).join(''):'');
   } else if(kind=='owners'){
     title='🏠 ALL OWNERS — houses each owner holds'; sub='16 owners, sorted by owner name A-Z — tap to see houses each owner holds. Tap an owner for contact details and every house that owner holds. owners payout money, date, paid and yet to pay are in the separate owners payout tile.';
-    body=sum([['ALL OWNERS',ownerNames.length+' owners','16 owners — tap to see houses each owner holds','owners'],['Total houses',rows.length,occupied.length+' with tenant • '+vacant.length+' empty','totalHouses'],['Owners payout amount — December 2026',money(payoutTotal),'Property Management to Owner','payout']])
+    body=sum([['ALL OWNERS',ownerNames.length+' owners','16 owners — tap to see houses each owner holds','owners'],['Total houses',rows.length,occupied.length+' with tenant • '+vacant.length+' empty','totalHouses'],['owners payout amount — December 2026',money(payoutTotal),'Property Management to Owner','payout']])
       +ownerCards();
   } else if(kind=='deposits'){
     const nd=newDepositsToday();
@@ -2452,10 +2475,8 @@ function showTile(kind,el){
 }
 
 // ---- Pre-screening (application prescreening) ----
-function petFeeFor(petText){const t=String(petText||'').toLowerCase();if(t.includes('service animal')||t.includes('no pet'))return 0;const m=t.match(/^(\d+)\s*(dog|cat|pet)/);const n=m?parseInt(m[1]):1;return n*25;}
-function petFeeText(p){const f=petFeeFor(p.pets);return f?(' Pet fee: '+money(f)+' every month ($25 for 1 pet, $50 for 2 pets). Rent '+money(p.house.rent)+' + pet fee '+money(f)+' = '+money(p.house.rent+f)+' every month.'):' Pet fee: $0 every month (no pet, or service animal paper received).';}
 const PRE_STEPS=[
- {name:'1. Applicant details',plain:'Ask before any check starts',items:[
+ {name:'1. First questions',plain:'Ask before any check starts',items:[
   'Every adult (age 18 or more) filled a separate application form',
   'How many people will live in the house',
   'Pet details: type, breed and size. If it is a service animal (animal that helps a person with a disability), ask for its paper',
@@ -2474,69 +2495,81 @@ const PRE_STEPS=[
   'Social Security number is same on application and credit report',
   'Home address now is same on application, credit report and other papers',
   'Any missing time or different address — check and write the reason']},
-  {name:'3. Job check',plain:'Do they really work there?',items:[
+ {name:'3. TruthFinder check',plain:'TruthFinder is a website that shows public records about a person. We compare it with the application.',items:[
+  'Phone numbers (main and second) are working and belong to this person',
+  'All old addresses and dates match what they told us',
+  'Recent place history, if shown, matches their story',
+  'Court and arrest records: any big crime, open case, or small crime',
+  'Traffic cases and other court cases in public records',
+  'Job details shown there (company name and phone) match the job they told us',
+  'House ownership shown there matches if they said they owned a house before',
+  'Family members and linked people — check for wrong person or mixed records',
+  'Other public records: marriage, other names used, bankruptcy',
+  'Write down every item checked, save screenshot or report, and mark anything that does not match for follow-up']},
+ {name:'4. Job check',plain:'Do they really work there?',items:[
   'Company name, job title, start date, and still working there — confirmed',
   'Call or email the company on its official phone or email, not only the number the applicant gave',
   'Search the company on Google and LinkedIn to see it is a real company',
   'Pay amount and how often they are paid. Income must be at least 3 times the rent',
   'Only offer letter (new job letter)? Ask for old pay slips or work ID card',
   'Own business / self-employed: last 2 years tax returns and 3 months bank statements',
-  'Compare job details with pay slips',
-  'Check the phone number given for job checking is the company official number']},
- {name:'4. Income check',plain:'Can they pay the rent every month?',items:[
+  'Compare job details with TruthFinder and pay slips',
+  'Check the phone number given for job checking in TruthFinder']},
+ {name:'5. Income check',plain:'Can they pay the rent every month?',items:[
   'Last 3 months pay slips (tax returns if own business)',
   'Pay dates and bank deposits match the pay slips',
   'Total income of all applicants is at least 3 times the rent',
   'Bonus, extra payments and big deductions — check income is steady, not one-time']},
- {name:'5. Credit check',plain:'Did they pay past bills on time?',items:[
+ {name:'6. Credit check',plain:'Did they pay past bills on time?',items:[
   'Credit score 650 or more is good. Below 650 needs extra deposit, first + last month, or co-signer',
   'Unpaid bills sent to collection, closed unpaid accounts, bankruptcy, court money orders, evictions',
   'Past payment history and how many times they asked for new credit recently',
-  'Addresses and job on credit report match application',
+  'Addresses and job on credit report match application and TruthFinder',
   'Many houses in short time or many unknown addresses — possible wrong information, check carefully']},
- {name:'6. Past Landlord Check',plain:'Ask the old landlord how they were',items:[
-  'Call present and past landlords. First confirm landlord is real, using county records',
+ {name:'7. Past landlord check',plain:'Ask the old landlord how they were',items:[
+  'Call present and past landlords. First confirm landlord is real, using TruthFinder or county records',
   'House address and how long they lived there',
   'Rent amount and paid on time, yes or no',
   'Lease rule breaks, house damage, or complaints',
   'Ask: will you rent to this person again?',
-  'If they said they owned a house before, confirm in county property records',
+  'If they said they owned a house before, confirm in county property records or TruthFinder',
   'Compare landlord answers with application and credit report',
-  'Check the phone number given for landlord checking is correct']},
- {name:'7. Court and background check',plain:'Past court problems',items:[
+  'Check the phone number given for landlord checking in TruthFinder']},
+ {name:'8. Court and background check',plain:'Past court problems',items:[
   'Eviction search: recent eviction means no, unless there is a good explained reason',
   'Criminal background check: big crime or open case can mean no, as per company rule',
   'Traffic and other court cases in public records',
-  'Compare court findings with other records',
+  'Compare court findings with TruthFinder and other records',
   'Check eviction cases on that county court website']},
- {name:'8. Wrong-information check',plain:'Look for lies or fake papers',items:[
-  'Details do not match between application, credit report, and screening website (for example Zillow)',
+ {name:'9. Wrong-information check',plain:'Look for lies or fake papers',items:[
+  'Details do not match between application, credit report, TruthFinder, and screening website (for example Zillow)',
   'Many addresses in short time, or landlord / company cannot be verified',
   'LinkedIn or Facebook shows very different job or identity',
   'Applicant does not want to give ID, pay slips, tax returns, or bank statements',
   'Same or changed documents (pay slips, ID), or strange bank deposits — possible fake papers',
-  'A different legal name or other names are found — check more before deciding']},
- {name:'9. Final summary in 6 hours',plain:'Write everything and give clear answer',items:[
+  'TruthFinder shows different legal name or other names — check more before deciding']},
+ {name:'10. Final summary in 6 hours',plain:'Write everything and give clear answer',items:[
   'Write down every call, check, date and time',
   'Save copies: credit and background reports',
+  'Save copies: TruthFinder reports and screenshots',
   'Save copies: company and landlord messages',
   'Save copies: ID, pay slips, tax returns, bank statements',
   'Finish checking and send summary to owner / property management within 6 hours after screening is complete',
   'Give clear answer: Approve (yes), Conditional (yes with extra condition), or Decline (no), with reasons',
   'If approved: make lease, collect deposit and rent, complete new tenant joining steps']}];
 const PRE_PEOPLE=[
- {name:'Grace Miller',credit:720,mult:3.4,occ:'2 adults, 0 children',pets:'No pet',move:'Jan 3, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'David Miller',age:34,status:'Application received'}],ready:'Deposit + first rent ready',extra:'No special request',steps:'DDDDDDDDW',rec:'Approve',missing:'Nothing missing. Waiting for property management yes or no.',note:'Income is more than 3 times rent.'},
- {name:'Henry Brooks',credit:638,mult:3.1,occ:'2 adults, 1 child',pets:'1 small dog, 14 lb',move:'Jan 10, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'Sarah Brooks',age:31,status:'Application received'}],ready:'Ready if 2 months deposit',extra:'Agreed: 2 months deposit (credit below 650)',steps:'DDDDDDDDW',rec:'Conditional',missing:'Nothing missing. Condition: 2 months deposit.',note:'Credit 638 is below 650, so extra deposit is needed.'},
- {name:'Chloe Adams',credit:690,mult:3.2,occ:'1 adult',pets:'1 cat',move:'Jan 15, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Deposit ready, first rent on Jan 1',extra:'No special request',steps:'DDDMDDDDW',rec:'Not ready yet',missing:'Missing: last 3 months pay slips (only 1 received).',note:'Income told is enough, but pay slips must prove it.'},
- {name:'Daniel Reed',credit:610,mult:2.6,occ:'3 adults',pets:'No pet',move:'Jan 5, 2027',term:'6 months',adults:'3 of 3 applied',co:[{name:'Emma Reed',age:29,status:'Application received'},{name:'James Reed',age:26,status:'Application received'}],ready:'Not ready with extra deposit',extra:'Did not agree to co-signer',steps:'DDDDPPDDW',rec:'Decline',missing:'Decline reasons: 1) Credit 610, below 650. 2) Offered choice: pay 2 months security deposit OR bring a co-signer. 3) Not ready with extra deposit. 4) Did not agree to co-signer. 5) Income short: only 2.6 times rent, need 3 times rent. 6) Unpaid bills on credit report.',note:'Waiting for property management yes or no on decline.'},
- {name:'Lily Parker',credit:705,mult:3.8,occ:'2 adults',pets:'No pet',move:'Feb 1, 2027',term:'24 months',adults:'2 of 2 applied',co:[{name:'Ryan Parker',age:36,status:'Application received'}],ready:'Deposit + first rent ready',extra:'Own business (self-employed)',steps:'DDMMDDDDW',rec:'Not ready yet',missing:'Missing: last 2 years tax returns and 3 months bank statements.',note:'Own business income needs tax and bank papers.'},
- {name:'Owen Hughes',credit:672,mult:3.0,occ:'1 adult, 2 children',pets:'Service animal, paper received',move:'Jan 20, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Voucher covers part of rent',extra:'Section 8 voucher (government rent help)',steps:'DDDDDWDDW',rec:'Not ready yet',missing:'Waiting: past landlord reply (called Dec 12, 2026).',note:'All other checks done. Landlord answer pending.'},
- {name:'Sofia Ramirez',credit:698,mult:3.5,occ:'2 adults, 1 child',pets:'No pet',move:'Jan 8, 2027',term:'12 months',adults:'1 of 2 applied',co:[{name:'Name not received yet',age:'18 or more',status:'Application missing — not received'}],ready:'Deposit ready',extra:'Second adult application pending',steps:'MDDDDDDDW',rec:'Not ready yet',missing:'Missing: second adult (age 18+) separate application.',note:'Every adult must apply separately. Cannot finish without it.'},
- {name:'Ethan Wright',credit:655,mult:3.3,occ:'2 adults',pets:'1 dog, 40 lb',move:'Jan 12, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'Megan Wright',age:30,status:'Application received'}],ready:'Deposit + first rent ready',extra:'Address mismatch to clear',steps:'DDDDDDPDW',rec:'Not ready yet',missing:'Problem: a different address and another name spelling were found. Asked applicant to explain.',note:'Do not decide until mismatch is cleared.'},
- {name:'Ava Thompson',credit:660,mult:3.6,occ:'2 adults',pets:'1 dog, 25 lb',move:'Jan 6, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'Noah Thompson',age:33,status:'Application received'}],ready:'Deposit + first rent ready',extra:'Past landlord said: will rent again',steps:'DDDDDDDDW',rec:'Approve',missing:'Nothing missing. Waiting for property management yes or no.',note:'Past landlord answer is good.'},
- {name:'Noah Carter',credit:601,mult:3.1,occ:'1 adult',pets:'No pet',move:'Jan 9, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Deposit not ready',extra:'Eviction found in county court, 2025',steps:'DDDDDDPDW',rec:'Decline',missing:'Problem: recent eviction found on county court website. Applicant did not tell in Applicant details.',note:'Waiting for property management yes or no on decline.'},
- {name:'Mia Nguyen',credit:715,mult:3.9,occ:'1 adult',pets:'No pet',move:'Jan 18, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Deposit + first rent ready',extra:'New job, offer letter only',steps:'DDWWDDDDW',rec:'Not ready yet',missing:'Waiting: old pay slips or work ID card (new job offer letter received).',note:'Job company confirmed real on Google and LinkedIn.'},
- {name:'Lucas Bennett',credit:745,mult:4.2,occ:'2 adults, 2 children',pets:'No pet',move:'Jan 2, 2027',term:'24 months',adults:'2 of 2 applied',co:[{name:'Olivia Bennett',age:35,status:'Application received'}],ready:'Deposit + first rent received',extra:'Lease sent to sign',steps:'DDDDDDDDD',rec:'Approve — done',missing:'Nothing missing. Approved. Lease sent, deposit and first rent received.',note:'New tenant joining steps in progress.'}];
+ {name:'Grace Miller',credit:720,mult:3.4,occ:'2 adults, 0 children',pets:'No pet',move:'Jan 3, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'David Miller',age:34,status:'Application received'}],ready:'Deposit + first rent ready',extra:'No special request',steps:'DDDDDDDDDW',rec:'Approve',missing:'Nothing missing. Waiting for property management yes or no.',note:'Income is more than 3 times rent.'},
+ {name:'Henry Brooks',credit:638,mult:3.1,occ:'2 adults, 1 child',pets:'1 small dog, 14 lb',move:'Jan 10, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'Sarah Brooks',age:31,status:'Application received'}],ready:'Ready if 2 months deposit',extra:'Agreed: 2 months deposit (credit below 650)',steps:'DDDDDDDDDW',rec:'Conditional',missing:'Nothing missing. Condition: 2 months deposit.',note:'Credit 638 is below 650, so extra deposit is needed.'},
+ {name:'Chloe Adams',credit:690,mult:3.2,occ:'1 adult',pets:'1 cat',move:'Jan 15, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Deposit ready, first rent on Jan 1',extra:'No special request',steps:'DDDDMDDDDW',rec:'Not ready yet',missing:'Missing: last 3 months pay slips (only 1 received).',note:'Income told is enough, but pay slips must prove it.'},
+ {name:'Daniel Reed',credit:610,mult:2.6,occ:'3 adults',pets:'No pet',move:'Jan 5, 2027',term:'6 months',adults:'3 of 3 applied',co:[{name:'Emma Reed',age:29,status:'Application received'},{name:'James Reed',age:26,status:'Application received'}],ready:'Not ready with extra deposit',extra:'Did not agree to co-signer',steps:'DDDDDPPDDW',rec:'Decline',missing:'Decline reasons: 1) Credit 610, below 650. 2) Offered choice: pay 2 months security deposit OR bring a co-signer. 3) Not ready with extra deposit. 4) Did not agree to co-signer. 5) Income short: only 2.6 times rent, need 3 times rent. 6) Unpaid bills on credit report.',note:'Waiting for property management yes or no on decline.'},
+ {name:'Lily Parker',credit:705,mult:3.8,occ:'2 adults',pets:'No pet',move:'Feb 1, 2027',term:'24 months',adults:'2 of 2 applied',co:[{name:'Ryan Parker',age:36,status:'Application received'}],ready:'Deposit + first rent ready',extra:'Own business (self-employed)',steps:'DDDMMDDDDW',rec:'Not ready yet',missing:'Missing: last 2 years tax returns and 3 months bank statements.',note:'Own business income needs tax and bank papers.'},
+ {name:'Owen Hughes',credit:672,mult:3.0,occ:'1 adult, 2 children',pets:'Service animal, paper received',move:'Jan 20, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Voucher covers part of rent',extra:'Section 8 voucher (government rent help)',steps:'DDDDDDWDDW',rec:'Not ready yet',missing:'Waiting: past landlord reply (called Dec 12, 2026).',note:'All other checks done. Landlord answer pending.'},
+ {name:'Sofia Ramirez',credit:698,mult:3.5,occ:'2 adults, 1 child',pets:'No pet',move:'Jan 8, 2027',term:'12 months',adults:'1 of 2 applied',co:[{name:'Name not received yet',age:'18 or more',status:'Application missing — not received'}],ready:'Deposit ready',extra:'Second adult application pending',steps:'MDDDDDDDDW',rec:'Not ready yet',missing:'Missing: second adult (age 18+) separate application.',note:'Every adult must apply separately. Cannot finish without it.'},
+ {name:'Ethan Wright',credit:655,mult:3.3,occ:'2 adults',pets:'1 dog, 40 lb',move:'Jan 12, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'Megan Wright',age:30,status:'Application received'}],ready:'Deposit + first rent ready',extra:'Address mismatch to clear',steps:'DDPDDDDPDW',rec:'Not ready yet',missing:'Problem: TruthFinder shows different address and another name spelling. Asked applicant to explain.',note:'Do not decide until mismatch is cleared.'},
+ {name:'Ava Thompson',credit:660,mult:3.6,occ:'2 adults',pets:'1 dog, 25 lb',move:'Jan 6, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'Noah Thompson',age:33,status:'Application received'}],ready:'Deposit + first rent ready',extra:'Past landlord said: will rent again',steps:'DDDDDDDDDW',rec:'Approve',missing:'Nothing missing. Waiting for property management yes or no.',note:'Past landlord answer is good.'},
+ {name:'Noah Carter',credit:601,mult:3.1,occ:'1 adult',pets:'No pet',move:'Jan 9, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Deposit not ready',extra:'Eviction found in county court, 2025',steps:'DDDDDDDPDW',rec:'Decline',missing:'Problem: recent eviction found on county court website. Applicant did not tell in first questions.',note:'Waiting for property management yes or no on decline.'},
+ {name:'Mia Nguyen',credit:715,mult:3.9,occ:'1 adult',pets:'No pet',move:'Jan 18, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Deposit + first rent ready',extra:'New job, offer letter only',steps:'DDDWWDDDDW',rec:'Not ready yet',missing:'Waiting: old pay slips or work ID card (new job offer letter received).',note:'Job company confirmed real on Google and LinkedIn.'},
+ {name:'Lucas Bennett',credit:745,mult:4.2,occ:'2 adults, 2 children',pets:'No pet',move:'Jan 2, 2027',term:'24 months',adults:'2 of 2 applied',co:[{name:'Olivia Bennett',age:35,status:'Application received'}],ready:'Deposit + first rent received',extra:'Lease sent to sign',steps:'DDDDDDDDDD',rec:'Approve — done',missing:'Nothing missing. Approved. Lease sent, deposit and first rent received.',note:'New tenant joining steps in progress.'}];
 const PRE_DECISIONS={};
 function preHouses(){
   const vacant=rows.filter(r=>r.status=='Vacant');
@@ -2622,7 +2655,7 @@ const PRE_EXTRA=[
 {age:38,kids:'',pet:'No pet',job:'Owner, cleaning business',company:'Parker Cleaning Co. (own business)',start:'Jan 2018',city:'Huntersville, NC',prev:'Huntersville, NC — 5 years',prevRent:1900,landlord:'Lake Norman Rentals',ref:'Client reference, 704-555-0155',emg:'Ryan Parker, 704-555-0156',dob:'Nov 27, 1988',ssn:'2748',lic:'9031',phone:'704-555-0183',pay:'Business income, monthly',late:'0 late payments in 60 months',inq:2},
 {age:41,kids:'2 children, ages 9 and 12',pet:'Service animal, Labrador, 55 lb — paper received Dec 11, 2026',job:'School Bus Driver',company:'Cabarrus County Schools',start:'Sep 2017',city:'Concord, NC',prev:'Concord, NC — 6 years',prevRent:1350,landlord:'Private landlord, verified in county records',ref:'Sister, 704-555-0166',emg:'Sister, 704-555-0166',dob:'Apr 5, 1985',ssn:'5519',lic:'4428',phone:'704-555-0190',pay:'Paid monthly',late:'0 late payments in 72 months',inq:1},
 {age:30,kids:'1 child, age 4',pet:'No pet',job:'Medical Receptionist',company:'Novant Health',start:'May 2022',city:'Charlotte, NC',prev:'Charlotte, NC — 3 years',prevRent:1550,landlord:'University Area Rentals',ref:'Aunt, 980-555-0177',emg:'Aunt, 980-555-0177',dob:'Sep 16, 1996',ssn:'7283',lic:'5510',phone:'980-555-0119',pay:'Paid every 2 weeks',late:'0 late payments in 36 months',inq:2},
-{age:33,kids:'',pet:'1 dog, 40 lb, Labrador mix',job:'Electrician',company:'IBEW Local 379 contractor',start:'Feb 2020',city:'Gastonia, NC (another Charlotte, NC address also found)',prev:'Gastonia, NC — 3 years',prevRent:1400,landlord:'Gaston Home Rentals',ref:'Father, 704-555-0188',emg:'Megan Wright, 704-555-0189',dob:'Dec 1, 1993',ssn:'8640',lic:'3297',phone:'704-555-0127',pay:'Paid weekly',late:'1 late payment in 36 months',inq:3},
+{age:33,kids:'',pet:'1 dog, 40 lb, Labrador mix',job:'Electrician',company:'IBEW Local 379 contractor',start:'Feb 2020',city:'Gastonia, NC (TruthFinder shows Charlotte, NC)',prev:'Gastonia, NC — 3 years',prevRent:1400,landlord:'Gaston Home Rentals',ref:'Father, 704-555-0188',emg:'Megan Wright, 704-555-0189',dob:'Dec 1, 1993',ssn:'8640',lic:'3297',phone:'704-555-0127',pay:'Paid weekly',late:'1 late payment in 36 months',inq:3},
 {age:35,kids:'',pet:'1 dog, 25 lb, Cocker Spaniel',job:'Elementary School Teacher',company:'Charlotte-Mecklenburg Schools',start:'Aug 2018',city:'Matthews, NC',prev:'Matthews, NC — 4 years',prevRent:1600,landlord:'Matthews Rental Homes',ref:'Sister, 704-555-0195',emg:'Noah Thompson, 704-555-0196',dob:'Jun 23, 1991',ssn:'1906',lic:'7782',phone:'704-555-0136',pay:'Paid monthly',late:'0 late payments in 48 months',inq:1},
 {age:29,kids:'',pet:'No pet',job:'Delivery Driver',company:'FedEx Ground contractor',start:'Oct 2021',city:'Charlotte, NC',prev:'Charlotte, NC — 1 year (eviction case 2025)',prevRent:1300,landlord:'North Charlotte Rentals',ref:'Friend, 980-555-0108',emg:'Mother, 980-555-0109',dob:'Jan 30, 1997',ssn:'4437',lic:'6605',phone:'980-555-0144',pay:'Paid weekly',late:'Eviction filed in 2025',inq:5},
 {age:26,kids:'',pet:'No pet',job:'Software Support Specialist (new job)',company:'AvidXchange, Charlotte',start:'Starts Jan 5, 2027 (offer letter)',city:'Concord, NC',prev:'Concord, NC — 2 years',prevRent:1250,landlord:'Concord Townhome Rentals',ref:'Mother, 704-555-0103',emg:'Mother, 704-555-0103',dob:'Aug 12, 2000',ssn:'6825',lic:'2149',phone:'704-555-0168',pay:'Paid every 2 weeks (new job)',late:'0 late payments in 24 months',inq:2},
@@ -2635,7 +2668,7 @@ const PRE_ADDR=[
 {cur:'9525 Sam Furr Rd, Huntersville, NC 28078 (2021–present)',old:['9525 Sam Furr Rd, Huntersville, NC 28078 — May 2021 to present','14020 Stumptown Rd, Huntersville, NC 28078 — Jan 2018 to Apr 2021'],phone2:'704-555-0184'},
 {cur:'330 Church St N, Concord, NC 28025 (2020–present)',old:['330 Church St N, Concord, NC 28025 — Jan 2020 to present','88 Corban Ave SE, Concord, NC 28025 — Jun 2016 to Dec 2019'],phone2:'704-555-0191'},
 {cur:'7715 University City Blvd, Charlotte, NC 28213 (2023–present)',old:['7715 University City Blvd, Charlotte, NC 28213 — Jul 2023 to present','1020 W Sugar Creek Rd, Charlotte, NC 28213 — Jan 2020 to Jun 2023'],phone2:'980-555-0120'},
-{cur:'2140 W Franklin Blvd, Gastonia, NC 28052 (2023–present) — another address also found: 918 W Trade St, Charlotte, NC 28202 (2025)',old:['2140 W Franklin Blvd, Gastonia, NC 28052 — Jan 2023 to present (told by applicant)','918 W Trade St, Charlotte, NC 28202 — found in records 2025, NOT told by applicant','450 S York St, Gastonia, NC 28052 — Jan 2020 to Dec 2022'],phone2:'704-555-0128'},
+{cur:'2140 W Franklin Blvd, Gastonia, NC 28052 (2023–present) — TruthFinder also shows 918 W Trade St, Charlotte, NC 28202 (2025)',old:['2140 W Franklin Blvd, Gastonia, NC 28052 — Jan 2023 to present (told by applicant)','918 W Trade St, Charlotte, NC 28202 — shown in TruthFinder 2025, NOT told by applicant','450 S York St, Gastonia, NC 28052 — Jan 2020 to Dec 2022'],phone2:'704-555-0128'},
 {cur:'10412 Monroe Rd, Matthews, NC 28105 (2022–present)',old:['10412 Monroe Rd, Matthews, NC 28105 — Sep 2022 to present','2330 Sardis Rd N, Charlotte, NC 28227 — Jan 2019 to Aug 2022'],phone2:'704-555-0137'},
 {cur:'4120 N Tryon St, Charlotte, NC 28206 (2025–present, after eviction)',old:['4120 N Tryon St, Charlotte, NC 28206 — Mar 2025 to present','1810 Statesville Ave, Charlotte, NC 28206 — Jan 2024 to Feb 2025 (eviction case 2025)'],phone2:'980-555-0145'},
 {cur:'55 Spring St SW, Concord, NC 28025 (2024–present)',old:['55 Spring St SW, Concord, NC 28025 — Jan 2024 to present','720 Wilshire Ave SW, Concord, NC 28025 — Jul 2021 to Dec 2023'],phone2:'704-555-0169'},
@@ -2649,6 +2682,7 @@ function payInfo(p,x){const rent=p.house.rent,income=Math.round(rent*p.mult),nee
  else if(/2 weeks/i.test(x.pay)){amt=Math.round(income*12/26);freq='every 2 weeks';}
  else{amt=income;freq='every month';}
  return 'Pay: '+money(amt)+' '+freq+' = '+money(income)+' per month. Rent '+money(rent)+' x 3 = need at least '+money(need)+' per month. '+(income>=need?'✅ PASS — income '+money(income)+' is more than need '+money(need)+'.':'❌ FAIL — income '+money(income)+' is less than need '+money(need)+', short '+money(need-income)+' per month.');}
+function prePet(p,x){const t=(x.pet||p.pets||'');if(/service animal/i.test(t))return{count:1,fee:0,service:true,text:'1 service animal — no pet fee charged'};const m=t.match(/^(\d+)\b[^.]*\b(dog|cat|pet)s?\b/i);const c=m?parseInt(m[1]):0;return{count:c,fee:c*25,service:false,text:c?c+' pet'+(c==1?'':'s')+' x $25 = '+money(c*25)+' pet fee every month':'No pet — no pet fee'};}
 function preAnswer(p,si,ii){
  const _pi=PRE_PEOPLE.findIndex(q=>q.name==p.name); const x=PRE_EXTRA[_pi]||PRE_EXTRA[0]; const ad=PRE_ADDR[_pi]||PRE_ADDR[0];
  const rent=p.house.rent, income=Math.round(rent*p.mult), need=rent*3, dep=(p.credit<650?2:1)*rent;
@@ -2657,29 +2691,39 @@ function preAnswer(p,si,ii){
  const A=[
   [co.length?(co[0].status.includes('missing')?'❌ Applicant 1: '+p.name+', age '+x.age+' — application received. Applicant 2: '+co[0].name+' — application missing, asked again Dec 12, 2026.':'✅ Applicant 1: '+p.name+', age '+x.age+' — application received. '+co.map((c,i)=>'Applicant '+(i+2)+': '+c.name+', age '+c.age+' — '+c.status.toLowerCase()).join('. ')+'.'):'✅ Only 1 adult: '+p.name+', age '+x.age+' — application received. No second applicant.',
    '✅ '+p.occ+': '+who+'.',
-   '✅ '+x.pet+'.'+petFeeText(p),
+   '✅ '+x.pet+'. '+prePet(p,x).text+'. Total due = rent '+money(rent)+' + pet fee '+money(prePet(p,x).fee)+' = '+money(rent+prePet(p,x).fee)+' per month.',
    '✅ Move-in date: '+p.move+'.',
-   (p.ready.toLowerCase().includes('not ready')||p.ready.toLowerCase().includes('not'))?'⚠️ Security deposit '+money(dep)+' + first rent '+money(rent)+' = '+money(dep+rent)+'. Answer given: '+p.ready+'.':'✅ Security deposit '+money(dep)+' + first rent '+money(rent)+' = '+money(dep+rent)+'. '+p.ready+'.',
+   (p.ready.toLowerCase().includes('not ready')||p.ready.toLowerCase().includes('not'))?'⚠️ Security deposit '+money(dep)+' + first rent '+money(rent)+(prePet(p,x).fee?' + pet fee '+money(prePet(p,x).fee):'')+' = '+money(dep+rent+prePet(p,x).fee)+'. Answer given: '+p.ready+'.':'✅ Security deposit '+money(dep)+' + first rent '+money(rent)+(prePet(p,x).fee?' + pet fee '+money(prePet(p,x).fee):'')+' = '+money(dep+rent+prePet(p,x).fee)+'. '+p.ready+'.',
    '✅ Yes — '+p.name+' agreed in writing on '+day+' to credit check and background check.',
    p.credit<650?(p.name=='Daniel Reed'?'⚠️ Credit 610, below 650. Offered: 2 months security deposit ('+money(dep)+') OR co-signer. Answer: not ready with extra deposit, and did not agree to co-signer. So condition not met.':'✅ Credit '+p.credit+' is below 650. Agreed: 2 months security deposit ('+money(dep)+').'):'✅ Credit '+p.credit+' is 650 or more, so this extra condition is not needed.',
    payInfo(p,x),
-   p.name=='Noah Carter'?'⚠️ Said no eviction in Applicant details, but county court shows eviction case in 2025.':p.name=='Daniel Reed'?'✅ Said no eviction, bankruptcy or felony. Court search found none; problem is income and unpaid bills.':'✅ Said no eviction, bankruptcy or felony. Later court search found none.',
+   p.name=='Noah Carter'?'⚠️ Said no eviction in first questions, but county court shows eviction case in 2025.':p.name=='Daniel Reed'?'✅ Said no eviction, bankruptcy or felony. Court search found none; problem is income and unpaid bills.':'✅ Said no eviction, bankruptcy or felony. Later court search found none.',
    '✅ Reference: '+x.ref+'. Emergency contact: '+x.emg+'.',
    '✅ '+p.extra+'.',
    '✅ Lease wanted: '+p.term+'. Move-in plan: '+p.move+'.'],
   ['✅ '+p.name+', date of birth '+x.dob+', matches NC driver license ending '+x.lic+'. Checked '+day+'.',
    '✅ Photo ID is clear. Photo matches '+p.name+' on video call '+day+'.',
    '✅ Social Security number ending '+x.ssn+' is same on application and credit report.',
-   p.name=='Ethan Wright'?'⚠️ Application current address: 2140 W Franklin Blvd, Gastonia, NC 28052. Another address also found: 918 W Trade St, Charlotte, NC 28202 (2025) and name spelling “Ethan Right”. Explanation asked Dec 12, 2026.':'✅ Current address: '+ad.cur+'. Same on application, credit report and pay papers.',
+   p.name=='Ethan Wright'?'⚠️ Application current address: 2140 W Franklin Blvd, Gastonia, NC 28052. TruthFinder also shows 918 W Trade St, Charlotte, NC 28202 (2025) and name spelling “Ethan Right”. Explanation asked Dec 12, 2026.':'✅ Current address: '+ad.cur+'. Same on application, credit report and pay papers.',
    p.name=='Ethan Wright'?'⚠️ Address difference not explained yet: Gastonia vs Charlotte. Waiting for applicant answer.':'✅ No missing time. Address history: '+ad.old.join(' • ')+'.'],
-    ['✅ '+x.job+' at '+x.company+', started '+x.start+'. Still working there — confirmed '+day+'.',
+  ['✅ Main phone: '+x.phone+' — working, in '+p.name+'’s name (TruthFinder + called '+day+'). Second phone: '+ad.phone2+' — working, same person.',
+   'Address check: '+ad.old.map((a,i)=>'Address '+(i+1)+': '+a+' — '+((p.name=='Ethan Wright'&&i==1)?'❌ NOT MATCHED (not told by applicant)':'✅ MATCHED with application')).join(' • ')+'.',
+   p.name=='Ethan Wright'?'⚠️ Recent place history: TruthFinder Charlotte, NC in 2025 (918 W Trade St) vs application Gastonia, NC 2023–present (2140 W Franklin Blvd) — ❌ NOT MATCHED, explanation waiting.':'✅ Recent place history: '+ad.cur+' in TruthFinder, same city and dates as application — ✅ MATCHED. Before that: '+(ad.old[1]||'—')+'.',
+   'Court check for '+p.name+' ('+day+'): Big crime (felony): none. Arrest record: none found. Open criminal case: none. Small crime (misdemeanor): none.'+(p.name=='Noah Carter'?' ⚠️ Separate civil/eviction court case found in 2025 — this is reason for decline.':' No eviction court case.') ,
+   'Traffic check for '+p.name+': traffic tickets/cases: none open, none unpaid. Civil court money cases: '+(p.name=='Daniel Reed'?'unpaid bills in collection on credit report (see credit step); no court judgment found.':p.name=='Noah Carter'?'eviction case 2025 (see court step); no other civil case.':'none found.') ,
+   'Job cross-check: TruthFinder company '+x.company+' = application company ✅ MATCHED. Title: '+x.job+', started '+x.start+'. Official company phone from company website was called '+day+'; HR confirmed '+p.name+' works there, title and start date match. Applicant-given phone was NOT used alone.',
+   '✅ No house ownership shown. Applicant did not say they owned a house before.',
+   '✅ Family/linked people match: '+(co.length?co.map(c=>c.name).join(', '):'no co-applicant')+'. No mixed record found.',
+   p.name=='Ethan Wright'?'⚠️ Other name spelling found: “Ethan Right”. No bankruptcy found.':'✅ No other name used and no bankruptcy found for '+p.name+'.',
+   '✅ TruthFinder report saved '+day+' as '+p.name.replace(/ /g,'-')+'-TruthFinder.pdf. '+(p.name=='Ethan Wright'?'Address/name mismatch marked for follow-up.':'No mismatch marked.')],
+  ['✅ '+x.job+' at '+x.company+', started '+x.start+'. Still working there — confirmed '+day+'.',
    '✅ Called official company number from company website on '+day+', not only applicant number. HR confirmed job.',
    '✅ Company checked real: '+companyLinks(x)+'. Employees listed on LinkedIn.',
    payInfo(p,x),
    p.name=='Mia Nguyen'?'⏳ New job offer letter received from AvidXchange. Waiting for old pay slips or work ID card, asked Dec 12, 2026.':'✅ Not offer-letter only. Present job pay slips received, so old pay slips/work ID not needed.',
    p.name=='Lily Parker'?'❌ Own business: last 2 years tax returns and 3 months bank statements missing. Asked Dec 11, 2026.':'✅ Not own business. W-2 job at '+x.company+', so tax returns for business not needed.',
-   '✅ Job ('+x.company+') matches pay papers and application.',
-   '✅ Job-check phone matches official '+x.company+' phone used for HR call.'],
+   '✅ Job on TruthFinder ('+x.company+') matches pay papers and application.',
+   '✅ Job-check phone in TruthFinder matches official '+x.company+' phone used for HR call.'],
   [p.name=='Chloe Adams'?'❌ Only 1 pay slip received. Missing last 3 months pay slips (Oct, Nov, Dec 2026).':p.name=='Lily Parker'?'❌ Own business: tax returns missing, so income papers are not complete.':'✅ Pay slips received for Sep, Oct and Nov 2026 from '+x.company+'.',
    p.name=='Chloe Adams'?'⏳ Bank deposits cannot be fully matched until missing pay slips come.':p.name=='Lily Parker'?'⏳ Business bank deposits cannot be matched until 3 months bank statements come.':'✅ Pay dates and bank deposits match pay slips: about '+money(income)+' per month.',
    payInfo(p,x),
@@ -2687,35 +2731,35 @@ function preAnswer(p,si,ii){
   [p.credit<650?'⚠️ Credit score '+p.credit+', below 650. '+(p.name=='Henry Brooks'?'Agreed to 2 months deposit '+money(dep)+'.':'Extra deposit/co-signer condition not accepted or not ready.'):'✅ Credit score '+p.credit+', above 650 minimum.',
    p.name=='Daniel Reed'?'⚠️ Unpaid bills in collection found. No bankruptcy or eviction found.':p.name=='Noah Carter'?'⚠️ Eviction in 2025 and unpaid bills found. No bankruptcy found.':'✅ No collection, closed unpaid account, bankruptcy, court money order or eviction on credit report.',
    '✅ Payment history: '+x.late+'. New credit asked '+x.inq+' time'+(x.inq==1?'':'s')+' in last year.',
-   p.name=='Ethan Wright'?'⚠️ Job matches ('+x.company+'), but address differs: credit/application Gastonia, other records Charlotte.':'✅ Current address '+ad.cur+' and job '+x.company+' match application.',
+   p.name=='Ethan Wright'?'⚠️ Job matches ('+x.company+'), but address differs: credit/application Gastonia, TruthFinder Charlotte.':'✅ Current address '+ad.cur+' and job '+x.company+' match application and TruthFinder.',
    p.name=='Ethan Wright'?'⚠️ Extra Charlotte address needs explanation before decision.':'✅ Address history is steady: '+x.prev+'. No many-address warning.'],
-  [p.name=='Owen Hughes'?'⏳ Past landlord is real (county records checked). Called Dec 12, 2026, reply waiting.':'✅ Landlord '+x.landlord+' confirmed real in county records and called '+day+'.',
+  [p.name=='Owen Hughes'?'⏳ Past landlord is real (county records checked). Called Dec 12, 2026, reply waiting.':'✅ Landlord '+x.landlord+' confirmed real in county/TruthFinder records and called '+day+'.',
    '✅ Lived at old address: '+ad.old[0]+'. Before that: '+(ad.old[1]||'—')+'.',
    '✅ Past rent '+money(x.prevRent)+' per month. '+x.late+'.',
    '✅ Landlord reported no lease rule breaks, no house damage and no complaints'+(p.name=='Owen Hughes'?' — final landlord reply still waiting':'')+'.',
    p.name=='Owen Hughes'?'⏳ Asked “will you rent again?” on Dec 12, 2026. Answer waiting.':p.name=='Ava Thompson'?'✅ Past landlord said clearly: “Will rent again.”':'✅ Landlord said they would rent to '+p.name+' again.',
-   '✅ Applicant did not claim house ownership, so county ownership check is not needed. No ownership shown in county records.',
+   '✅ Applicant did not claim house ownership, so county ownership check is not needed. No ownership shown in TruthFinder.',
    '✅ Landlord answers match application dates, past rent '+money(x.prevRent)+' and credit address history.',
-   '✅ Landlord phone matches '+x.landlord+' number called.'],
+   '✅ Landlord phone in TruthFinder matches '+x.landlord+' number called.'],
   [p.name=='Noah Carter'?'⚠️ Recent eviction found: county court case in 2025. This is reason for decline.':'✅ No eviction found for '+p.name+' in county court search on '+day+'.',
    '✅ No big crime or open criminal case found for '+p.name+'.',
    '✅ No traffic or other court case found that changes this decision.',
-   p.name=='Noah Carter'?'⚠️ Court eviction record found, but applicant did not tell it first.':p.name=='Ethan Wright'?'⚠️ Court records match person, but address/name spelling still differs.':'✅ Court findings match application for '+p.name+'.',
+   p.name=='Noah Carter'?'⚠️ Court eviction matches TruthFinder record, but applicant did not tell it first.':p.name=='Ethan Wright'?'⚠️ Court records match person, but TruthFinder address/name spelling still differs.':'✅ Court findings match TruthFinder and application for '+p.name+'.',
    '✅ County court website searched '+day+' for '+p.name+'. '+(p.name=='Noah Carter'?'Eviction case found.':'No eviction case found.')],
-  [p.name=='Ethan Wright'?'⚠️ Mismatch: application Gastonia / Ethan Wright vs other records Charlotte / Ethan Right.':p.name=='Noah Carter'?'⚠️ Mismatch: said no eviction, county court shows 2025 eviction.':'✅ Application, credit report and screening details match for '+p.name+'.',
+  [p.name=='Ethan Wright'?'⚠️ Mismatch: application Gastonia / Ethan Wright vs TruthFinder Charlotte / Ethan Right.':p.name=='Noah Carter'?'⚠️ Mismatch: said no eviction, county court shows 2025 eviction.':'✅ Application, credit report, TruthFinder and screening details match for '+p.name+'.',
    p.name=='Ethan Wright'?'⚠️ One extra Charlotte address is unverified. Landlord and company are verified.':'✅ Steady address history ('+x.prev+'). Landlord '+x.landlord+' and company '+x.company+' verified.',
    '✅ LinkedIn/job information matches '+x.job+' at '+x.company+'. No different identity found.',
    p.name=='Chloe Adams'?'❌ ID received, but pay slips incomplete: only 1 of 3 received.':p.name=='Lily Parker'?'❌ ID received, but tax returns and bank statements missing.':p.name=='Sofia Ramirez'?'❌ Applicant 1 papers received. Applicant 2 separate application missing.':p.name=='Mia Nguyen'?'⏳ ID and offer letter received. Old pay slips or work ID waiting.':'✅ ID, pay papers and other asked papers received from '+p.name+'.',
    '✅ No same/changed document and no strange bank deposit found in papers received.',
-   p.name=='Ethan Wright'?'⚠️ Other spelling “Ethan Right” found in records. Must clear before decision.':'✅ Legal name '+p.name+' matches everywhere. No other name found.'],
-  ['✅ Calls and checks logged with dates: application, ID, job, credit, landlord and court checks Dec 10–12, 2026.',
+   p.name=='Ethan Wright'?'⚠️ Other spelling “Ethan Right” found in TruthFinder. Must clear before decision.':'✅ Legal name '+p.name+' matches everywhere. No other name found.'],
+  ['✅ Calls and checks logged with dates: application, ID, TruthFinder, job, credit, landlord and court checks Dec 10–12, 2026.',
    '✅ Credit and background reports saved for '+p.name+' on '+day+'.',
-   
+   '✅ TruthFinder report/screenshot saved as '+p.name.replace(/ /g,'-')+'-TruthFinder.pdf.',
    p.name=='Owen Hughes'?'⏳ Company message saved. Landlord message waiting since Dec 12, 2026.':'✅ Company and landlord call notes/messages saved for '+p.name+'.',
    p.name=='Chloe Adams'?'❌ ID saved. Pay slips incomplete — 2 months missing.':p.name=='Lily Parker'?'❌ ID saved. Tax returns and bank statements missing.':p.name=='Sofia Ramirez'?'❌ Applicant 1 ID/papers saved. Applicant 2 application missing.':p.name=='Mia Nguyen'?'⏳ ID and offer letter saved. Old pay slips/work ID waiting.':'✅ ID and income papers saved for '+p.name+'.',
    p.rec=='Not ready yet'?'⏳ Summary not final yet: '+p.missing+' Final summary will be sent within 6 hours after screening is complete.':'✅ Summary sent to property management within 6 hours after screening completed on Dec 12, 2026.',
    '✅ Answer: '+p.rec+'. Reason: '+p.missing,
-   p.rec.indexOf('Approve')==0?'✅ If property management says yes: lease for '+p.term+', collect deposit '+money(dep)+' and first rent '+money(rent)+', move-in '+p.move+'.':p.rec=='Conditional'?'✅ If property management says yes: lease only with 2 months deposit '+money(dep)+', then first rent '+money(rent)+', move-in '+p.move+'.':'⏳ Lease not made yet. First finish decision/missing items above.']];
+   p.rec.indexOf('Approve')==0?'✅ If property management says yes: lease for '+p.term+', collect deposit '+money(dep)+', first rent '+money(rent)+(prePet(p,x).fee?' and pet fee '+money(prePet(p,x).fee):'')+', move-in '+p.move+'.':p.rec=='Conditional'?'✅ If property management says yes: lease only with 2 months deposit '+money(dep)+', then first rent '+money(rent)+(prePet(p,x).fee?' + pet fee '+money(prePet(p,x).fee):'')+', move-in '+p.move+'.':'⏳ Lease not made yet. First finish decision/missing items above.']];
  return (A[si]&&A[si][ii])||'Checked for '+p.name+' on '+day+'.';
 }
 function showApplicant(i){
@@ -2729,6 +2773,7 @@ function showApplicant(i){
     +'<p class="tile-sub">'+fullAddr(p.house)+' • Property management: '+p.house.owner+'</p>'
     +'<div class="tile-summary">'
     +'<div><span>Rent</span><b>'+money(p.house.rent)+' per month</b></div>'
+    +'<div><span>Pet fee</span><b>'+money(prePet(p,_x).fee)+' per month</b><small>'+prePet(p,_x).text+'. Total due '+money(p.house.rent+prePet(p,_x).fee)+'/month</small></div>'
     +'<div><span>Income / salary</span><b>'+money(income)+' per month</b><small>'+payInfo(p,_x)+'</small></div>'
     +'<div><span>Credit score</span><b>'+p.credit+'</b><small>650 or more is good</small></div>'
     +'<div><span>Security deposit</span><b>'+money(dep)+'</b><small>'+depMonths+' month'+(depMonths==2?'s — credit below 650':' rent')+'</small></div>'
@@ -2738,7 +2783,7 @@ function showApplicant(i){
     +'<h4>Who applied</h4><p class="small"><b>People in home:</b> '+p.occ+' • <b>Adults applied:</b> '+p.adults+'<br>'
     +'<b>Applicant 1:</b> '+p.name+' — application received<br>'
     +((p.co&&p.co.length)?p.co.map((c,ci)=>'<b>Applicant '+(ci+2)+':</b> '+c.name+', age '+c.age+' — '+c.status).join('<br>'):'<b>Only 1 adult, no second applicant.</b>')
-    +'</p><p class="small"><b>Pet:</b> '+p.pets+'<br><b>Money ready:</b> '+p.ready+'<br><b>Special:</b> '+p.extra+'</p>';
+    +'</p><p class="small"><b>Pet:</b> '+p.pets+' — '+prePet(p,_x).text+'<br><b>Money ready:</b> '+p.ready+'<br><b>Special:</b> '+p.extra+'</p>';
   PRE_STEPS.forEach((s,si)=>{
     const st=p.steps[si];
     h+='<h4>'+s.name+' — '+preStepBadge(st)+'</h4><p class="small">'+s.plain+'</p><div class="feed">'
