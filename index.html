@@ -1433,10 +1433,10 @@ const ICONS={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'};
 function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]||ICONS.home}</svg></span>`}
 function tileForLabel(label){const l=label.toLowerCase();
- if(/Pre-screening|prescreen/.test(l))return 'prescreen';
- if(/Approve or Reject/.test(l))return 'yesNo';
+ if(/how prescreening is fed/.test(l))return 'prescreenFeed';
+ if(/pre-?screening|prescreen/.test(l))return 'prescreen';
+ if(/approve or reject/.test(l))return 'yesNo';
  if(/showmojo/.test(l))return 'showmojo';
- if(/prescreen/.test(l))return 'prescreenFeed';
  if(/how rent is received|mark paid/.test(l))return 'howRent';
  if(/overpaid/.test(l))return 'overpaid';
  if(/recent activity/.test(l))return 'activity';
@@ -1877,7 +1877,7 @@ function renderDashboard(){
  const mixColors={Paid:'#0F766E','Part Paid':'#EA580C',Overpaid:'#7C3AED','Due soon':'#D9A441',Late:'#DC2626',Maintenance:'#F59E0B',Vacant:'#1B3A5B'};
  const circ=2*Math.PI*54, occArc=circ*occupied.length/rows.length;
  const trend=(v,goodWhenUp)=>{const up=v>0,flat=v==0;const good=flat||(up===goodWhenUp);return '<span class="trend '+(flat?'flat':good?'up':'down')+'">'+(flat?'\u2192':up?'\u2191':'\u2193')+' '+Math.abs(v)+'% vs Nov</span>'};
- let h='<div class="kpis">'
+ let h='<h3>Need Attention</h3><div class="kpis">'
   +'<div class="kpi" role="button" tabindex="0" title="View Approve or Reject" onclick="showTile(\'yesNo\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'yesNo\',this)}">'+chip('check','orange')+'<div class="lbl">Approve or Reject</div><div class="big" id="yesNoKpiBig">'+yesNo.waiting+'</div><div class="sub2" id="yesNoKpiSub">'+yesNo.total+' cases in total • '+yesNo.decided+' decided • Property management must say yes or no</div><div class="viewhint">Tap to view list \u2192</div></div>'
 +kpi('users','teal','Pre-screening',sc(preCounts(preHouses()).total),sc(preCounts(preHouses()).waitingYesNo)+' Approve or Reject \u2022 '+sc(preCounts(preHouses()).notReady)+' not ready yet')
   +kpi('home','green','Houses with a tenant',occPct+'%',sc(occupied.length)+' of '+sc(rows.length)+' houses with a tenant',trend(0,true))
