@@ -1433,6 +1433,7 @@ const ICONS={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'};
 function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]||ICONS.home}</svg></span>`}
 function tileForLabel(label){const l=label.toLowerCase();
+ if(/daily alerts/.test(l))return 'dailyAlerts';
  if(/how data comes|data sync/.test(l))return 'dataSync';
  if(/how prescreening is fed/.test(l))return 'prescreenFeed';
  if(/pre-?screening|prescreen/.test(l))return 'prescreen';
@@ -1909,6 +1910,7 @@ function renderDashboard(){
  h+=card('House visits scheduled',sc(tours),'People coming to see houses');
  h+=card('Applications received',sc(apps),'Waiting for approval');
  h+=card('How prescreening is fed','How it works','Applicant fills form \u2022 staff ticks each check \u2022 Approve / Conditional / Decline');
+ h+=card('Daily Alerts','Today — top priorities','Need decision \u2022 Need reply \u2022 Need action \u2022 Unowned leads');
  h+=card('How data comes / sync','How it works','Instant updates \u2022 sync every 5 minutes \u2022 daily payout \u2022 manual upload');
  h+=card('ShowMojo — house tours','8 tours today','6 vacant houses \u2022 one-time code sent \u2022 tour done / applied or not');
  h+=card('ALL OWNERS',sc(owners)+' owners','16 owners — tap to see houses each owner holds');
@@ -2188,6 +2190,26 @@ function showTile(kind,el){
     +'<li><b>5.</b> Client can cancel the token in ShowMojo anytime. Then connection stops at once.</li></ol>'
     +'<p>Demo only — ShowMojo is not connected yet, names and tours above are demo data. After a person applies, prescreening checks start.</p>'
     +'<p><button type="button" onclick="showTile(\'prescreenFeed\',this)">📝 How prescreening is fed →</button></p>';
+  } else if(kind=='dailyAlerts'){
+    title='🔔 DAILY ALERTS — TODAY';
+    sub='One morning message, same list on dashboard. Demo data only.';
+    body='<h4>Top priorities today</h4><ol>'
+    +'<li><b>Need decision (4)</b> — 1) Big repair $1,450 AC replacement, approve or reject. 2) Owner payout held, tenant cheque bounced. 3) Pre-screening conditional applicant, 2 months deposit. 4) Lease renewal, tenant asking lower rent.</li>'
+    +'<li><b>Need reply (5)</b> — 1) Owner asking why payout is less this month. 2) Tenant: weak water pressure, no rent paid yet. 3) Owner reply on repair cost. 4) Tenant locked out last night, needs new code. 5) Applicant asking move-in date.</li>'
+    +'<li><b>Need action (6)</b> — 1) Bounced rent payment, call tenant today. 2) Weak water pressure, send plumber. 3) Lockout done, change lock code. 4) Urgent leak repair, vendor not confirmed. 5) Vacant house tour today, code sent. 6) Late rent 31 tenants, reminder sent.</li>'
+    +'<li><b>Unowned leads (3)</b> — 3 new people asking about vacant houses, no staff owner yet. Assign owner today so no lead is lost.</li></ol>'
+    +'<h4>Daily summary — example morning text</h4>'
+    +'<p style="background:#F0FDF9;border:1px solid var(--line);border-radius:12px;padding:12px">Good morning. Today: 4 need decision, 5 need reply, 6 need action, 3 unowned leads. Bounced rent: 1 tenant. Weak water + no rent: 1 tenant. Owner replies waiting: 2. Lockout last night: 1, done. Warning: Buildium / Ansera signed out — some data may be missing until staff signs in again. Tap Daily Alerts on dashboard for full list.</p>'
+    +'<h4>Schedule</h4><ol>'
+    +'<li><b>Today</b> — 8 tours, 2 move-in checks, plumber visit 2 PM, owner payout approval.</li>'
+    +'<li><b>Tomorrow</b> — 5 tours, lease signing, repair follow-up calls.</li>'
+    +'<li><b>Next 3 days</b> — 2 move-ins, 1 move-out inspection, renewal calls, owner payout send day.</li></ol>'
+    +'<h4>How alerts work</h4><ol>'
+    +'<li><b>Morning daily alert</b> — 7 AM text + email: top priorities, daily summary, schedule today. One message, not 50 messages.</li>'
+    +'<li><b>Urgent instant alert</b> — lockout, big leak, no heat/AC, bounced rent, system signed out (Buildium / Ansera): text immediately, any time.</li>'
+    +'<li><b>Dashboard same data</b> — Daily Alerts tile shows same list. Tap Need decision / Need reply / Need action / Unowned leads to open full list and approve, reply, or assign.</li>'
+    +'<li><b>No duplicate alerts</b> — once staff opens and owns an item, it leaves unowned list and morning summary count goes down.</li></ol>'
+    +'<p>Demo fake data only. No real client names, addresses or phone numbers.</p>';
   } else if(kind=='dataSync'){
     title='🔄 HOW DATA COMES / SYNC';
     sub='Plain rule: urgent things come instantly, normal things sync every 5 minutes, money to owners is daily. Staff approves before anything important is sent.';
