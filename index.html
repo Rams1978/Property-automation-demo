@@ -261,12 +261,11 @@ header h1,.command h2,.panel>h2,.dash h3,.chart h3,.cardhead,.tile-detail h3,.ti
 .tile-detail h3,.tile-detail h4,#profile h3,#profile h4{counter-reset:serial payserial}
 .tile-item,.result{counter-increment:serial}
 .tile-item::before,.result::before{content:counter(serial) ". ";font-weight:900;color:var(--navy)}
+.tile-item[onclick^="togglePreQ"]{counter-increment:none}
+.tile-item[onclick^="togglePreQ"]::before{content:none}
 #dashboard h3{counter-reset:alertserial}
 .alert{counter-increment:alertserial}
 .alert::before{content:counter(alertserial) ". ";font-weight:900;color:var(--navy)}
-.feed{counter-reset:feedserial}
-.feed li{counter-increment:feedserial}
-.feed li::before{content:counter(feedserial) ". ";font-weight:900;color:var(--navy)}
 .scen{counter-reset:scenserial}
 .scen>div{counter-increment:scenserial}
 .scen>div::before{content:counter(scenserial) ". ";font-weight:900;color:var(--navy)}
@@ -1631,10 +1630,10 @@ function submitMarkPaid(){
 const YESNO_TYPES=[
  ['bigRepair','Big repair over limit','🔧'],
  ['ownerMoney','Owners payout waiting approval','💵'],
- ['application','New tenant application approval','📝'],
+ ['application','Pre-screening','📝'],
  ['renewalPrice','Lease renewal price','🏠'],
  ['lateFee','Late fee — remove or not','⏰'],
- ['moveOut','Tenant move out early / deposit return','📦'],
+ ['moveOut','Move-in / move-out','📦'],
  ['court','Court case — next step','⚖️'],
  ['vendorBill','Vendor bill payment','🧾']];
 let approvalCache=null;
@@ -1670,21 +1669,19 @@ function approvalCases(){
       yes:'Money and owner report will be sent to '+owner+' on Dec 15, 2026.',
       no:'Money will not be sent yet. Property management will check the amounts first.'});
   });
-  // 3. New tenant application approval — houses where tenant said no to renewal
-  const applicantNames=['Grace Miller','Henry Brooks','Chloe Adams','Daniel Reed','Lily Parker','Owen Hughes'];
-  rows.map(r=>({r,ren:renewalFor(r)})).filter(x=>x.ren.status=='Declined')
-    .sort((a,b)=>(a.ren.end-b.ren.end)||byTenantAZ(a,b)).slice(0,6).forEach((x,i)=>{
-      const r=x.r, name=applicantNames[i], months=i%3==2?2:1;
-      add({id:'app-'+r.id,type:'application',houseId:r.id,
-        title:'New tenant application — '+name,
-        who:fullAddr(r)+' • Owner: '+r.owner+' • Present tenant '+r.tenant+' said no to renewal, lease ends '+fmtD(x.ren.end),
-        amount:money(r.rent)+'/mo rent • Deposit '+money(months*r.rent)+' ('+months+' month'+(months==2?'s, credit score low':'')+')',
-        date:'Application received Dec '+(9+i)+', 2026',
-        reason:'Application is checked. Income is enough for the rent. '+(months==2?'Credit score is low, so deposit is 2 months rent.':'Credit score is good, so deposit is 1 month rent.')+' Property management must say yes or no.',
-        question:'Approve '+name+' as new tenant for this house?',
-        yes:'Lease will be sent to '+name+' to sign.',
-        no:'A polite no will be sent to '+name+'. House will keep being shown to other people.'});
-    });
+  // 3. Pre-screening — 5 applicants waiting for approve or reject
+  preHouses().filter(p=>['Approve','Conditional','Decline'].includes(p.rec)).forEach(p=>{
+    const r=p.house;
+    add({id:'app-'+p.name.replace(/[^a-z0-9]+/gi,'-'),type:'application',houseId:r.id,
+      title:'Pre-screening — '+p.name+' ('+p.rec+')',
+      who:fullAddr(r)+' • Property management: '+r.owner,
+      amount:money(r.rent)+'/mo rent • Credit '+p.credit+' • Income '+p.mult+' times rent',
+      date:'Move-in wanted '+p.move,
+      reason:preWhy(p).replace(/<[^>]+>/g,''),
+      question:'Approve or reject '+p.name+'? Checking says: '+p.rec+'.',
+      yes:'Lease will be sent to '+p.name+' to sign. Deposit and first rent will be collected.',
+      no:'A polite no will be sent to '+p.name+'. House will keep being shown to other people.'});
+  });
   // 4. Lease renewal price — tenants who asked to keep the same rent
   rows.map(r=>({r,ren:renewalFor(r)})).filter(x=>x.ren.status=='Sent — waiting')
     .sort((a,b)=>(a.ren.end-b.ren.end)||byTenantAZ(a,b)).slice(0,6).forEach(x=>{
@@ -1728,6 +1725,7 @@ function approvalCases(){
       yes:'Deposit return will be sent by '+m.depositDue+' if inspection is OK.',
       no:'Deposit will not be returned yet. Property management will check damage and cleaning first.'});
   });
+  {const m=moveIns()[0]; if(m){const r=m.r; add({id:'movein-'+r.id,type:'moveOut',houseId:r.id,title:'Move-in early — '+m.name,who:fullAddr(r)+' • Owner: '+r.owner,amount:'Deposit paid '+money(m.deposit)+' • First rent '+money(m.firstRent),date:'Joining '+m.joining,reason:'New tenant asked to move in 2 days early. House cleaning is booked before joining date. Property management must approve or reject.',question:'Approve move-in 2 days early for '+m.name+'?',yes:'Keys will be given 2 days early.',no:'Move-in stays on '+m.joining+'.'});}}
   // 7. Court case — next step
   const courtR=rows.find(r=>r.id==COURT_ID);
   if(courtR&&courtInfo(courtR)){
@@ -1762,6 +1760,7 @@ function approvalCases(){
   approvalCache=cases;
   return cases;
 }
+function yesNoBreakdown(){const c=yesNoCounts().counts;return 'Big repairs '+c.bigRepair+', owner payout '+c.ownerMoney+', pre-screening '+c.application+', renewal '+c.renewalPrice+', late fee '+c.lateFee+', move-in/out '+c.moveOut+', court '+c.court+', vendor bills '+c.vendorBill;}
 function yesNoCounts(){
   const cases=approvalCases(), counts={};
   YESNO_TYPES.forEach(t=>counts[t[0]]=cases.filter(c=>c.type==t[0]).length);
@@ -1821,7 +1820,7 @@ function updateYesNoTop(){
   const big=document.getElementById('yesNoKpiBig');
   if(big)big.textContent=info.waiting;
   const sub=document.getElementById('yesNoKpiSub');
-  if(sub)sub.textContent=info.total+' cases in total • '+info.decided+' decided • Tap to approve or reject';
+  if(sub)sub.textContent=info.waiting+' cases waiting: '+yesNoBreakdown()+' = '+info.total;
   const tt=document.getElementById('tileTitle');
   if(tt&&tt.textContent.indexOf('Approve or Reject')>=0)tt.textContent='✋ Approve or Reject — '+info.waiting+' waiting';
 }
@@ -2167,7 +2166,7 @@ function showTile(kind,el){
   } else if(kind=='yesNo'||kind=='approvals'){
     const info=yesNoCounts();
     title='✋ Approve or Reject — '+info.waiting+' waiting';
-    sub='Tap to approve or reject each case. Counts by type add up to '+info.total+' cases.';
+    sub=info.waiting+' cases waiting: '+yesNoBreakdown()+'. Tap a type below to see its list.';
     body='<div class="yesno-wrap">'+approvalSectionHtml(false)+'</div>';
   } else if(kind=='showmojo'){
     const vac=vacantSorted(vacant);
@@ -2566,6 +2565,7 @@ function showPreGroup(g){
   box.innerHTML='<div class="tile-detail" id="tileDetailBox">'+h+'<p style="margin-top:16px"><button type="button" class="alt back-tiles" onclick="closeTile()">\u2190 Back to tiles</button></p></div>';
   box.scrollIntoView({behavior:'smooth',block:'start'});
 }
+function togglePreQ(btn,id){const el=document.getElementById(id);if(!el)return;el.hidden=!el.hidden;btn.setAttribute('aria-expanded',String(!el.hidden));}
 function showApplicant(i){
   const list=preHouses(), p=list[i]; if(!p)return;
   const need=p.house.rent*3, income=Math.round(p.house.rent*p.mult);
@@ -2573,7 +2573,7 @@ function showApplicant(i){
   const dec=PRE_DECISIONS[p.name];
   let h='<button type="button" class="tile-close" onclick="showTile(\'prescreen\',this)">← Back to Pre-screening</button>'
     +'<h3>'+(i+1)+'. '+p.name+' — '+(dec?'Decided: '+dec:p.rec)+'</h3>'
-    +'<p class="tile-sub">'+fullAddr(p.house)+' • Owner: '+p.house.owner+'</p>'
+    +'<p class="tile-sub">'+fullAddr(p.house)+' • Property management: '+p.house.owner+'</p>'
     +'<div class="tile-summary">'
     +'<div><b>'+money(p.house.rent)+'/mo</b><span>Rent</span></div>'
     +'<div><b>'+money(income)+'/mo</b><span>Income ('+p.mult+' times rent, need '+money(need)+')</span></div>'
@@ -2586,9 +2586,9 @@ function showApplicant(i){
     +'<b>Missing / problem:</b> '+p.missing+'<br><b>Note:</b> '+p.note+'</p>';
   PRE_STEPS.forEach((s,si)=>{
     const st=p.steps[si];
-    h+='<h4>'+s.name+' — '+preStepBadge(st)+'</h4><p class="small">'+s.plain+'</p><ul class="feed">'
-      +s.items.map((it,ii)=>'<li><span class="fdot" style="background:'+(st=='D'?'#0F766E':st=='W'?'#D9A441':'#DC2626')+'">'+(ii+1)+'</span><span>'+it+'</span></li>').join('')
-      +'</ul>';
+    h+='<h4>'+s.name+' — '+preStepBadge(st)+'</h4><p class="small">'+s.plain+'</p><div class="feed">'
+      +s.items.map((it,ii)=>{const qid='preq-'+i+'-'+si+'-'+ii;const ans=st=='D'?'✅ Done for '+p.name+'. Checked and saved.':st=='W'?'⏳ Waiting. '+p.missing:st=='M'?'❌ Missing. '+p.missing:'⚠️ Problem found. '+p.missing;return '<button type="button" class="tile-item" aria-expanded="false" onclick="togglePreQ(this,\''+qid+'\')"><b>'+(ii+1)+'. '+it+'</b><small>Tap to see answer / status</small></button><div id="'+qid+'" hidden style="padding:10px 14px;margin:0 0 8px;background:#F0FDF9;border:1px solid var(--line);border-radius:12px">'+ans+'<br><b>Applicant:</b> '+p.name+' • <b>Result so far:</b> '+p.rec+' • '+preWhy(p)+'</div>';}).join('')
+      +'</div>';
   });
   if(['Approve','Conditional','Decline'].includes(p.rec)&&!dec){
     h+='<div class="yesno-card"><p class="yesno-q">✋ Property management, say YES or NO: Do you agree with “'+p.rec+'” for '+p.name+'?</p>'
