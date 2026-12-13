@@ -203,21 +203,48 @@ button.totalhouses:hover{filter:brightness(.97)}
 .vacant-group h4 .badge{vertical-align:2px;margin-left:6px}
 .vacant-link .addr{color:#1d4ed8;text-decoration:underline;font-weight:800}
 .tile-detail .vacant-group h4{margin-top:18px}
+/* Dashboard property search (search icon at top of dashboard) */
+.dashsearch{margin:0 0 16px}
+.dashsearch label{display:block;font-weight:800;color:var(--navy);margin:0 0 8px;font-size:16px}
+.dashsearch-bar{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--emerald);border-radius:999px;padding:6px 6px 6px 8px;box-shadow:0 6px 18px rgba(15,118,110,.14)}
+.dashsearch-bar:focus-within{outline:3px solid rgba(20,184,166,.35);border-color:var(--navy)}
+.dashsearch-icon{width:44px;height:44px;flex:none;border-radius:50%;padding:0;display:grid;place-items:center;background:linear-gradient(135deg,var(--emerald),var(--navy));box-shadow:none}
+.dashsearch-icon svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.dashsearch-bar input{flex:1;min-width:0;border:0;margin:0;padding:10px 2px;font-size:17px;background:transparent;color:var(--ink)}
+.dashsearch-bar input:focus{outline:none}
+.dashsearch-clear{flex:none;width:40px;height:40px;border-radius:50%;padding:0;background:#E8EFF5;color:var(--navy);box-shadow:none;font-size:18px;line-height:1}
+.dashsearch-go{flex:none;border-radius:999px;padding:12px 20px}
+.dashsearch-results{margin-top:10px}
+.dashsearch-results .small{margin:4px 2px 8px}
+@media(max-width:700px){.dashsearch-bar input{font-size:16px}.dashsearch-go{padding:12px 14px}}
+/* Section headings & labels in UPPERCASE consistently */
+header h1,.command h2,.panel>h2,.dash h3,.chart h3,.cardhead,.tile-detail h3,.tile-detail h4,.profile h2,.profile h3,.profile h4,.vacant-group h4,.dashsearch label,.command .pills button,.dashsearch-go,th{text-transform:uppercase;letter-spacing:.02em}
+.command h2 span{text-transform:none;letter-spacing:.01em}
 </style></head><body>
-<header><h1>Property Automation Demo</h1></header>
+<header><h1>PROPERTY AUTOMATION DEMO</h1></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
-<div class="command"><div><span class="live"><i></i>LIVE PORTFOLIO</span><h2>Property Overview <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="Portfolio sections"><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">Rent</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">Maintenance</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">Repairs</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">Renewals</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">Owners</button></div></div>
+<div class="command"><div><span class="live"><i></i>LIVE PORTFOLIO</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="Portfolio sections"><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">OWNERS</button></div></div>
+<div class="dashsearch" role="search">
+<label for="dashq">SEARCH EVERYTHING</label>
+<div class="dashsearch-bar">
+<button type="button" class="dashsearch-icon" aria-label="Search everything" title="Search everything" onclick="document.getElementById('dashq').focus();dashSearch()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.8-3.8"></path></svg></button>
+<input id="dashq" type="search" placeholder="Search property, tenant, owner, phone, ticket TKT-…, city, or zip…" autocomplete="off" oninput="dashSearch()" onkeydown="dashSearchKey(event)">
+<button type="button" id="dashClear" class="dashsearch-clear" aria-label="Clear search" title="Clear search" hidden onclick="clearDashSearch()">×</button>
+<button type="button" class="dashsearch-go" onclick="dashSearch(true)">SEARCH</button>
+</div>
+<div id="dashMatches" class="dashsearch-results" aria-live="polite"></div>
+</div>
 <div id="tileDetail" aria-live="polite"></div>
 <button type="button" class="totalhouses" onclick="showTile('totalHouses',this)">Total Houses: 313 &nbsp;→ View all houses</button>
 <div id="dashboard"></div></div>
 
-<div class="panel" style="margin-top:16px"><h2>Tenant 360°</h2>
+<div class="panel" style="margin-top:16px"><h2>TENANT 360°</h2>
 <p>Complete tenant + owner history — payments, maintenance, lease, renewal &amp; every house the owner holds. Search by tenant, owner, or address.</p>
 <input id="bigq" class="searchbox" placeholder="Search tenant, owner, address, phone, or ticket TKT-…" oninput="bigSearch()" autocomplete="off">
 <div id="matches"></div></div>
 <div id="profile"></div>
-<div class="panel" style="margin-top:16px"><h2>Smart Workflows</h2>
+<div class="panel" style="margin-top:16px"><h2>SMART WORKFLOWS</h2>
 <p>Maintenance &bull; Rent &bull; Leasing &bull; Owner Reports — manager-approved before anything is sent.</p>
 <select id="house"></select>
 <button onclick="run('maintenance',this)">▶ Run maintenance demo</button>
@@ -226,7 +253,7 @@ button.totalhouses:hover{filter:brightness(.97)}
 <button onclick="run('owner',this)">▶ Owner report</button>
 <div id="log" class="demolog">Select a workflow above to preview the manager-approved automation.</div></div>
 
-<div class="panel" style="margin-top:16px"><h2>313 households</h2>
+<div class="panel" style="margin-top:16px"><h2>313 HOUSEHOLDS</h2>
 <input id="q" placeholder="Search city, tenant, owner, address" oninput="render()">
 <select id="f" onchange="render()"><option value="">All status</option><option>Paid</option><option>Due soon</option><option>Late</option><option>Vacant</option><option>Maintenance</option></select>
 <div style="overflow:auto"><table class="households"><thead><tr><th>#</th><th>House</th><th>House details</th><th>Tenant</th><th>Owner</th><th>Rent</th><th>Maintenance amount</th><th>Lease end</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div></div>
@@ -560,6 +587,77 @@ function showProfile(id){
   </div>`;
   scrollToProfile();
 }
+// ---- Dashboard search-everything (search icon at top of dashboard) ----
+// Searches property address, tenant, owner (+contact), phone, ticket number/issue, city, zip, status.
+let dashHits=[], dashOwners=[];
+function dashSearch(openFirst){
+  const input=document.getElementById('dashq');
+  const box=document.getElementById('dashMatches');
+  const clear=document.getElementById('dashClear');
+  if(!input||!box)return;
+  const q=input.value.trim().toLowerCase();
+  if(clear)clear.hidden=!q;
+  if(!q){dashHits=[];dashOwners=[];box.innerHTML='';return;}
+  const terms=q.split(/\s+/);
+  const compact=x=>x.replace(/[^a-z0-9]/g,'');
+  const matches=(hay,term)=>hay.includes(term)||compact(hay).includes(compact(term));
+  const tickets=r=>ticketsFor(r);
+  const hay=r=>{const o=ownerInfo(r.owner);
+    return (r.id+' '+r.address+' '+r.city+' NC '+r.zip+' '+r.tenant+' '+r.phone+' '
+      +r.owner+' '+o.contact+' '+o.phone+' '+o.address+' '+r.status+' '+r.lease_end+' '+specs(r)+' '
+      +tickets(r).map(t=>t.no+' '+t.issue+' '+t.desc+' '+t.vendor+' '+t.status).join(' ')).toLowerCase();};
+  dashHits=rows.filter(r=>{const h=hay(r);return terms.every(t=>matches(h,t));});
+  // Owners matching by owner name, contact name, owner phone or owner address
+  dashOwners=[...new Set(dashHits.map(r=>r.owner))].filter(owner=>{
+    const o=ownerInfo(owner), h=(owner+' '+o.contact+' '+o.phone+' '+o.address).toLowerCase();
+    return terms.every(t=>matches(h,t));});
+  if(openFirst){
+    // Ticket / tenant / address / phone / city / zip -> that property.
+    // A pure owner search -> the owner and all their houses.
+    if(dashOwners.length==1&&dashHits.length>1&&dashHits.every(r=>r.owner==dashOwners[0])){
+      const o=ownerInfo(dashOwners[0]);
+      const ownerHay=(dashOwners[0]+' '+o.contact+' '+o.phone+' '+o.address).toLowerCase();
+      const onlyOwner=terms.every(t=>matches(ownerHay,t))
+        &&!dashHits.some(r=>terms.some(t=>matches((r.address+' '+r.tenant+' '+r.phone+' '+tickets(r).map(x=>x.no).join(' ')).toLowerCase(),t)));
+      if(onlyOwner){openDashOwner(dashOwners[0]);return;}
+    }
+    if(dashHits.length){openDashResult(dashHits[0].id);return;}
+  }
+  if(!dashHits.length){
+    box.innerHTML='<p class="small">No match for “'+input.value.trim().replace(/</g,'&lt;')+'”. Try an address, tenant, owner, phone, ticket number (TKT-…), city, or zip.</p>';
+    return;
+  }
+  let h='<p class="small">'+dashHits.length+' propert'+(dashHits.length==1?'y':'ies')+' found'
+    +(dashOwners.length?' • '+dashOwners.length+' owner'+(dashOwners.length==1?'':'s'):'')
+    +(dashHits.length>12?' — showing first 12 properties':'')+'. Tap a result to open its details.</p>';
+  h+=dashOwners.map(owner=>{const o=ownerInfo(owner),st=ownerStats(owner);
+    return '<button type="button" class="tile-item" onclick="openDashOwner(\''+owner.replace(/'/g,"\\'")+'\')"><b>🏠 Owner: '+owner+'</b><small>'+o.contact+' • '+o.phone+' • '+o.address+'<br>'+st.houses.length+' houses • '+money(st.rentMo)+'/mo rent • Payout (est.) '+money(st.payout)+' &nbsp;→ View owner &amp; all houses</small></button>';}).join('');
+  h+=dashHits.slice(0,12).map(r=>{
+    const hitTickets=tickets(r).filter(t=>terms.some(term=>matches((t.no+' '+t.issue).toLowerCase(),term)));
+    const ticketLine=hitTickets.length?'<br>🎫 '+hitTickets.map(t=>t.no+' — '+t.issue+' ('+t.status+')').join(' • '):'';
+    return '<button type="button" class="tile-item" onclick="openDashResult('+r.id+')"><b>'+fullAddr(r)+'</b> <span class="badge '+r.status+'">'+r.status+'</span><small>'+specs(r)+'<br>Tenant: '+r.tenant+' • '+r.phone+'<br>Owner: '+r.owner+' ('+ownerInfo(r.owner).contact+', '+ownerInfo(r.owner).phone+') • Rent '+money(r.rent)+'/mo'+ticketLine+' &nbsp;→ View details</small></button>';
+  }).join('');
+  box.innerHTML=h;
+}
+function dashSearchKey(event){
+  if(event.key=='Enter'){event.preventDefault();dashSearch(true);}
+  else if(event.key=='Escape'){clearDashSearch();}
+}
+function clearDashSearch(){
+  const input=document.getElementById('dashq');
+  if(input){input.value='';input.focus();}
+  dashSearch();
+}
+function openDashResult(id){
+  const box=document.getElementById('dashMatches');
+  if(box)box.innerHTML='';
+  showProfile(id);
+}
+function openDashOwner(owner){
+  const box=document.getElementById('dashMatches');
+  if(box)box.innerHTML='';
+  showOwnerProfile(owner);
+}
 function bigSearch(){
   const q=document.getElementById('bigq').value.trim().toLowerCase();
   document.getElementById('q').value=q; render();
@@ -680,10 +778,10 @@ function renderDashboard(){
   +kpi('alert','red','Urgent Repairs',sc(emerg.length),'AC / heat / leak / hot water')
   +'</div>'
   +'<div class="charts">'
-  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'occupancy\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'occupancy\',this)}"><h3>Occupancy</h3><div class="cap">Houses with a tenant today</div><div class="donutwrap"><div class="donut"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="#E2E8F0" stroke-width="16"/><circle cx="66" cy="66" r="54" fill="none" stroke="#0F766E" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+occArc+' '+circ+'"/></svg><div class="ctr"><div><b>'+occPct+'%</b><span>OCCUPIED</span></div></div></div><div class="legend"><span class="dot" style="background:#0F766E"></span>Occupied — '+sc(occupied.length)+'<br><span class="dot" style="background:#1B3A5B"></span>Vacant — '+sc(vacant.length)+'<br><span class="dot" style="background:#D9A441"></span>Total Houses: '+sc(rows.length)+'</div></div><div class="viewhint">Tap to view list \u2192</div></div>'
-  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'monthly\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'monthly\',this)}"><h3>Rent collected — last 6 months</h3><div class="cap">Money actually received each month</div><div class="bars">'+monthly.map((v,i)=>'<div class="barcol'+(i==5?' now':'')+'"><span class="val">'+scm(v)+'</span><div class="col" style="height:'+Math.max(6,Math.round(v/maxM*100))+'px"></div><span class="mo">'+months[i].slice(0,3)+'</span></div>').join('')+'</div><div class="viewhint">Tap to view list \u2192</div></div>'
-  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'mix\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'mix\',this)}"><h3>Portfolio mix</h3><div class="cap">All '+sc(rows.length)+' houses by status today</div>'+statusMix.map(x=>'<div class="mixrow"><span>'+x.st+'</span><span class="mixtrack"><span class="mixfill" style="display:block;width:'+(x.n/rows.length*100)+'%;background:'+mixColors[x.st]+'"></span></span><b>'+x.n+'</b></div>').join('')+'<div class="viewhint">Tap to view list \u2192</div></div>'
-  +'</div><h3 id="sec-rent">Rent &amp; maintenance</h3><div class="cards">';
+  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'occupancy\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'occupancy\',this)}"><h3>OCCUPANCY</h3><div class="cap">Houses with a tenant today</div><div class="donutwrap"><div class="donut"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="#E2E8F0" stroke-width="16"/><circle cx="66" cy="66" r="54" fill="none" stroke="#0F766E" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+occArc+' '+circ+'"/></svg><div class="ctr"><div><b>'+occPct+'%</b><span>OCCUPIED</span></div></div></div><div class="legend"><span class="dot" style="background:#0F766E"></span>Occupied — '+sc(occupied.length)+'<br><span class="dot" style="background:#1B3A5B"></span>Vacant — '+sc(vacant.length)+'<br><span class="dot" style="background:#D9A441"></span>Total Houses: '+sc(rows.length)+'</div></div><div class="viewhint">Tap to view list \u2192</div></div>'
+  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'monthly\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'monthly\',this)}"><h3>RENT COLLECTED — LAST 6 MONTHS</h3><div class="cap">Money actually received each month</div><div class="bars">'+monthly.map((v,i)=>'<div class="barcol'+(i==5?' now':'')+'"><span class="val">'+scm(v)+'</span><div class="col" style="height:'+Math.max(6,Math.round(v/maxM*100))+'px"></div><span class="mo">'+months[i].slice(0,3)+'</span></div>').join('')+'</div><div class="viewhint">Tap to view list \u2192</div></div>'
+  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'mix\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'mix\',this)}"><h3>PORTFOLIO MIX</h3><div class="cap">All '+sc(rows.length)+' houses by status today</div>'+statusMix.map(x=>'<div class="mixrow"><span>'+x.st+'</span><span class="mixtrack"><span class="mixfill" style="display:block;width:'+(x.n/rows.length*100)+'%;background:'+mixColors[x.st]+'"></span></span><b>'+x.n+'</b></div>').join('')+'<div class="viewhint">Tap to view list \u2192</div></div>'
+  +'</div><h3 id="sec-rent">RENT &amp; MAINTENANCE</h3><div class="cards">';
  h+=card('Total houses',sc(rows.length),sc(occupied.length)+' occupied • '+sc(vacant.length)+' vacant');
  if(vacant.length){h+=`<div class="card vacant-groups c-orange"><div class="cardhead">${chip('key','orange')}<span>Vacant houses — ${vacant.length} vacant</span></div><p class="small" style="margin:8px 0 0">Grouped by days vacant, longest first. Tap a property link for vacant details.</p>`
   +vacantGroupHtml(vacant,(v0,vi)=>`<button type="button" class="tile-item vacant-link" onclick="showProfile(${v0.id})"><span class="addr">${fullAddr(v0)}</span><small>Since ${fmtD(vi.since)} \u2022 Loss ${money(vi.loss)} \u2022 Ready ${fmtD(vi.ready)} \u2022 Listed ${money(vi.listing)}/mo \u2022 Owner: ${v0.owner} &nbsp;→ View vacant details</small></button>`)
@@ -700,7 +798,7 @@ function renderDashboard(){
  h+=card('Late Repairs',sc(lateRep.length),'Open 4+ days — delayed');
  h+=card('Yet to Repair / Immediate Attention',sc(open.length+prog.length),'All open tickets \u2022 '+sc(emerg.length)+' urgent');
  h+=card('Waiting for Parts',sc((open.concat(prog)).filter(x=>x.t.parts).length),'Part ordered • ETA in list');
- h+='</div><h3 id="sec-renewals">Leases &amp; renewals</h3><div class="cards">';
+ h+='</div><h3 id="sec-renewals">LEASES &amp; RENEWALS</h3><div class="cards">';
  h+=card('Lease ends in 30 days',sc(exp(30)),'From Dec 13, 2026');
  h+=card('Lease ends in 60 days',sc(exp(60)),'');
  h+=card('Lease ends in 90 days',sc(exp(90)),'Next leases end '+fmtD(new Date(nextEnd+'T12:00:00'))+' ('+sc(nextCount)+' houses)');
@@ -708,18 +806,18 @@ function renderDashboard(){
  h+=card('Renewal sent — waiting',sc(ren['Sent — waiting']||0),'Follow up these tenants');
  h+=card('Renewal not started',sc(ren['Not started']||0),'Includes vacant houses');
  h+=card('Renewal declined',sc(declined),'Plan move-out / new tenant');
- h+='</div><h3 id="sec-owners">Leasing &amp; owners (this month)</h3><div class="cards">';
+ h+='</div><h3 id="sec-owners">LEASING &amp; OWNERS (THIS MONTH)</h3><div class="cards">';
  h+=card('New leasing leads',sc(leads),'This month');
  h+=card('Tours booked',sc(tours),'Booked + reminded');
  h+=card('Applications',sc(apps),'Screening by screening service');
  h+=card('Owner payouts (est.)',scm(payout),'Collected − 8% fee − owner maintenance');
  h+=card('Owners',sc(owners),'Monthly report for each');
- h+='</div><h3 id="sec-maintenance">Recent activity</h3><div class="chart" style="margin-bottom:6px" role="button" tabindex="0" onclick="showTile(\'activity\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'activity\',this)}"><ul class="feed">'
+ h+='</div><h3 id="sec-maintenance">RECENT ACTIVITY</h3><div class="chart" style="margin-bottom:6px" role="button" tabindex="0" onclick="showTile(\'activity\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'activity\',this)}"><ul class="feed">'
   +emerg.slice(0,2).map(x=>'<li onclick="event.stopPropagation();showProfile('+x.r.id+')"><span class="fdot" style="background:#DC2626">!</span><span><b>Urgent repair '+x.t.no+'</b> — '+x.t.issue+'<small>'+x.r.tenant+', '+fullAddr(x.r)+' \u2022 raised '+fmtD(x.t.raised)+'</small></span></li>').join('')
   +lateTenants.slice(0,2).map(r=>'<li onclick="event.stopPropagation();showProfile('+r.id+')"><span class="fdot" style="background:#D97706">$</span><span><b>Late Rent</b> — '+money(paymentsFor(r).balance)+' overdue<small>'+r.tenant+', '+fullAddr(r)+'</small></span></li>').join('')
   +closedDec.slice(0,2).map(x=>'<li onclick="event.stopPropagation();showProfile('+x.r.id+')"><span class="fdot" style="background:#0F766E">\u2713</span><span><b>Repair closed '+x.t.no+'</b> — '+x.t.issue+'<small>'+x.r.tenant+', '+fullAddr(x.r)+' \u2022 '+money(x.t.cost)+' \u2022 '+fmtD(x.t.closed)+'</small></span></li>').join('')
   +rows.filter(r=>renewalFor(r).status.indexOf('Signed')==0).slice(0,2).map(r=>'<li onclick="event.stopPropagation();showProfile('+r.id+')"><span class="fdot" style="background:#1B3A5B">\u2713</span><span><b>Renewal signed</b><small>'+r.tenant+', '+fullAddr(r)+' \u2022 lease ends '+fmtD(new Date(r.lease_end+'T12:00:00'))+'</small></span></li>').join('')
-  +'</ul><div class="viewhint">Tap to view all activity \u2192</div></div><h3 id="sec-repairs">🚨 Priority Queue — Action Required Today</h3>';
+  +'</ul><div class="viewhint">Tap to view all activity \u2192</div></div><h3 id="sec-repairs">🚨 PRIORITY QUEUE — ACTION REQUIRED TODAY</h3>';
  const alerts=[];
  emerg.forEach(x=>alerts.push({id:x.r.id,txt:'🔴 Urgent repair '+x.t.no+': '+x.t.issue+' — '+x.r.tenant+', '+fullAddr(x.r)+' ('+x.t.status+', raised '+fmtD(x.t.raised)+(x.t.parts?', ⏳ Waiting for Parts: '+x.t.parts.name+', ETA '+fmtD(x.t.parts.eta):'')+')'}));
  vacantSorted(vacant).forEach(r=>{const vi=vacantInfo(r);alerts.push({id:r.id,txt:'🏠 Vacant '+vi.days+' days (since '+fmtD(vi.since)+') — '+fullAddr(r)+' • loss '+money(vi.loss)+' • ready '+fmtD(vi.ready)});});
