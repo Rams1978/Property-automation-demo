@@ -195,6 +195,14 @@ th{background:var(--navy)}
 .tile-summary button .go{display:block;margin-top:6px;font-size:12px;font-weight:800;color:var(--emerald);text-transform:none;letter-spacing:0}
 button.totalhouses{cursor:pointer;box-shadow:none}
 button.totalhouses:hover{filter:brightness(.97)}
+/* Vacant houses grouped by days vacant (longest first), property links under each heading */
+.vacant-groups{grid-column:1/-1;cursor:default}
+.vacant-groups:hover{transform:none}
+.vacant-group{margin:16px 0 2px}
+.vacant-group h4{margin:0 0 8px;color:var(--navy);font-size:17px}
+.vacant-group h4 .badge{vertical-align:2px;margin-left:6px}
+.vacant-link .addr{color:#1d4ed8;text-decoration:underline;font-weight:800}
+.tile-detail .vacant-group h4{margin-top:18px}
 </style></head><body>
 <header><h1>Property Automation Demo</h1></header>
 <div class="wrap">
@@ -357,7 +365,9 @@ const house=document.getElementById('house');
 rows.forEach(r=>{let o=document.createElement('option');o.value=r.id;o.textContent='#'+r.id+' '+fullAddr(r)+' — '+r.tenant+' \u2022 '+specs(r);house.appendChild(o)});
 function render(){
  const q=document.getElementById('q').value.toLowerCase(), f=document.getElementById('f').value;
- document.getElementById('tb').innerHTML=rows.filter(r=>(!f||r.status==f)&&(JSON.stringify(r)+' '+ownerInfo(r.owner).contact+' '+ownerInfo(r.owner).phone+' '+ownerInfo(r.owner).address).toLowerCase().includes(q))
+ let list=rows.filter(r=>(!f||r.status==f)&&(JSON.stringify(r)+' '+ownerInfo(r.owner).contact+' '+ownerInfo(r.owner).phone+' '+ownerInfo(r.owner).address).toLowerCase().includes(q));
+ if(f=='Vacant')list=vacantSorted(list);
+ document.getElementById('tb').innerHTML=list
  .map(r=>`<tr class="clickable" onclick="showProfile(${r.id})"><td>${r.id}</td><td><b>${r.address}</b><br>${r.city}, NC ${r.zip}</td><td><b>${r.type}</b><br>${r.sqft.toLocaleString()} sq ft<br>${r.bed} bd \u2022 ${r.bath} ba</td><td>${r.tenant}<br>${r.phone}</td><td><b>${r.owner}</b><br><span class="small">${ownerInfo(r.owner).contact} • ${ownerInfo(r.owner).phone}</span></td><td>$${r.rent.toLocaleString()}</td><td>${(()=>{const o=ticketsFor(r).find(x=>x.status!='Closed');return o?('<b>'+money(o.cost)+'</b><br><span class="small">Estimate — '+o.issue+'</span>'):'—'})()}</td><td>${r.lease_end}</td><td><span class="badge ${r.status}">${r.status}</span>${r.issue?'<br>'+r.issue:''}<br><button class="alt" onclick="event.stopPropagation();showProfile(${r.id})">${r.status=='Vacant'?'View vacant details':'View all details'}</button></td></tr>`).join('');
 }
 function run(type,btn){
@@ -461,6 +471,27 @@ function vacantInfo(r){
     leads:first?14:11+(r.id%6),tours:first?6:4+(r.id%4),applications:first?2:1+(r.id%3),
     turn:[['Move-out inspection','Done — '+dOff(1)],['Paint touch-up','Done — '+dOff(8)],['Lock change','Done — '+dOff(2)],['Carpet deep clean','Pending — booked '+dOff(27)],['HVAC check','Pending — booked '+dOff(28)],['Final walk-through / photos','Pending — '+dOff(30)]],
     next:'Follow up applications today. Manager makes final yes/no after screening. If no approval by the ready date, drop listing by $50 and push to more sites.'};
+}
+function vacantSorted(list){
+  return (list||rows.filter(r=>r.status=='Vacant')).slice()
+    .sort((a,b)=>vacantInfo(b).days-vacantInfo(a).days||fullAddr(a).localeCompare(fullAddr(b)));
+}
+function longestVacantDays(list){return list&&list.length?Math.max.apply(null,list.map(r=>vacantInfo(r).days)):0}
+function vacantGroups(list){
+  const groups=[];
+  vacantSorted(list).forEach(r=>{
+    const v=vacantInfo(r);
+    let g=groups.find(x=>x.days===v.days);
+    if(!g){g={days:v.days,items:[]};groups.push(g);}
+    g.items.push({r:r,v:v});
+  });
+  return groups;
+}
+function vacantGroupHtml(list,renderItem){
+  return vacantGroups(list).map(g=>
+    '<div class="vacant-group"><h4>🏠 Vacant property — '+g.days+' days vacant'
+    +'<span class="badge Vacant">'+g.items.length+' house'+(g.items.length==1?'':'s')+'</span></h4>'
+    +g.items.map(x=>renderItem(x.r,x.v)).join('')+'</div>').join('');
 }
 function showVacantProfile(r){
   const v=vacantInfo(r);
@@ -631,7 +662,7 @@ function renderDashboard(){
  const occPct=Math.round(occupied.length/rows.length*100);
  const collPct=expected?Math.round(collected/expected*100):0;
  const approvals=open.length+(ren['Sent — waiting']||0);
- const vacDays=vacant.length?vacantInfo(vacant[0]).days:0;
+ const vacDays=longestVacantDays(vacant);
  const months=['Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
  const monthly=months.map(m=>{let t=0;rows.forEach(r=>{const x=paymentsFor(r).list.find(y=>y.m==m);if(x&&x.paid)t+=x.amt});return t});
  const maxM=Math.max.apply(null,monthly.concat([1]));
@@ -646,7 +677,7 @@ function renderDashboard(){
   +kpi('alert','red','Late Rent',scm(overdueAmt),sc(lateTenants.length)+' late tenants',trend(decVsNov<0?Math.abs(decVsNov):-decVsNov,false))
   +kpi('calendar','orange','Leases expiring',sc(exp(90)),'Next 90 days')
   +kpi('wrench','blue','Open work orders',sc(open.length+prog.length),sc(open.length)+' open • '+sc(prog.length)+' in progress')
-  +kpi('key','purple','Vacant days',vacDays+' days',sc(vacant.length)+' vacant houses')
+  +kpi('key','purple','Vacant days',vacDays+' days','Longest vacant \u2022 '+sc(vacant.length)+' vacant houses')
   +kpi('check','orange','Waiting for Manager OK',sc(approvals),'Repairs + renewals need your OK')
   +kpi('alert','red','Urgent Repairs',sc(emerg.length),'AC / heat / leak / hot water')
   +'</div>'
@@ -656,7 +687,9 @@ function renderDashboard(){
   +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'mix\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'mix\',this)}"><h3>Portfolio mix</h3><div class="cap">All '+sc(rows.length)+' houses by status today</div>'+statusMix.map(x=>'<div class="mixrow"><span>'+x.st+'</span><span class="mixtrack"><span class="mixfill" style="display:block;width:'+(x.n/rows.length*100)+'%;background:'+mixColors[x.st]+'"></span></span><b>'+x.n+'</b></div>').join('')+'<div class="viewhint">Tap to view list \u2192</div></div>'
   +'</div><h3 id="sec-rent">Rent &amp; maintenance</h3><div class="cards">';
  h+=card('Total houses',sc(rows.length),sc(occupied.length)+' occupied • '+sc(vacant.length)+' vacant');
- vacant.forEach(v0=>{const vi=vacantInfo(v0);h+=`<div class="card clickable c-orange" role="button" tabindex="0" onclick="showProfile(${v0.id})" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();showProfile(${v0.id})}" title="View vacant property"><div>🏠 Vacant Property &nbsp;→</div><div class="big">${vi.days} days vacant</div><div>${fullAddr(v0)}<br>Since ${fmtD(vi.since)} • Loss ${money(vi.loss)} • Ready ${fmtD(vi.ready)}</div><div class="viewhint">Tap to view vacant details →</div></div>`;});
+ if(vacant.length){h+=`<div class="card vacant-groups c-orange"><div class="cardhead">${chip('key','orange')}<span>Vacant houses — ${vacant.length} vacant</span></div><p class="small" style="margin:8px 0 0">Grouped by days vacant, longest first. Tap a property link for vacant details.</p>`
+  +vacantGroupHtml(vacant,(v0,vi)=>`<button type="button" class="tile-item vacant-link" onclick="showProfile(${v0.id})"><span class="addr">${fullAddr(v0)}</span><small>Since ${fmtD(vi.since)} \u2022 Loss ${money(vi.loss)} \u2022 Ready ${fmtD(vi.ready)} \u2022 Listed ${money(vi.listing)}/mo \u2022 Owner: ${v0.owner} &nbsp;→ View vacant details</small></button>`)
+  +'</div>';}
  h+=card('Total rent — all 313 houses',scm(rows.reduce((a,r)=>a+r.rent,0)),sc(occupied.length)+' occupied '+scm(expected)+' expected \u2022 '+sc(vacant.length)+' vacant '+scm(vacant.reduce((a,r)=>a+r.rent,0))+' listing');
  h+=card('Rent expected (Dec)',scm(expected),'Occupied houses');
  h+=card('Rent collected (Dec)',scm(collected),Math.round(collected/expected*100)+'% of expected');
@@ -692,7 +725,7 @@ function renderDashboard(){
   +'</ul><div class="viewhint">Tap to view all activity \u2192</div></div><h3 id="sec-repairs">🚨 Priority Queue — Action Required Today</h3>';
  const alerts=[];
  emerg.forEach(x=>alerts.push({id:x.r.id,txt:'🔴 Urgent repair '+x.t.no+': '+x.t.issue+' — '+x.r.tenant+', '+fullAddr(x.r)+' ('+x.t.status+', raised '+fmtD(x.t.raised)+(x.t.parts?', ⏳ Waiting for Parts: '+x.t.parts.name+', ETA '+fmtD(x.t.parts.eta):'')+')'}));
- vacant.forEach(r=>{const vi=vacantInfo(r);alerts.push({id:r.id,txt:'🏠 Vacant '+vi.days+' days (since '+fmtD(vi.since)+') — '+fullAddr(r)+' • loss '+money(vi.loss)+' • ready '+fmtD(vi.ready)});});
+ vacantSorted(vacant).forEach(r=>{const vi=vacantInfo(r);alerts.push({id:r.id,txt:'🏠 Vacant '+vi.days+' days (since '+fmtD(vi.since)+') — '+fullAddr(r)+' • loss '+money(vi.loss)+' • ready '+fmtD(vi.ready)});});
  lateTenants.forEach(r=>alerts.push({id:r.id,txt:'💵 Overdue '+money(paymentsFor(r).balance)+' — '+r.tenant+', '+fullAddr(r)}));
  rows.filter(r=>renewalFor(r).status=='Declined').forEach(r=>alerts.push({id:r.id,txt:'📝 Renewal declined — '+r.tenant+', '+fullAddr(r)+', lease ends '+fmtD(new Date(r.lease_end+'T12:00:00'))}));
  open.filter(x=>!EMERG.includes(x.t.issue)).forEach(x=>alerts.push({id:x.r.id,txt:'🔧 Open '+x.t.no+': '+x.t.issue+' — '+x.r.tenant+', '+fullAddr(x.r)}));
@@ -750,7 +783,7 @@ function showTile(kind,el){
       return `<button type="button" class="tile-item" onclick="showOwnerProfile('${owner.replace(/'/g,"\\'")}')"><b>${owner}</b> — ${st.houses.length} house${st.houses.length==1?'':'s'} • Payout (est.) ${money(st.payout)}<small>${ownerInfo(owner).contact} • ${ownerInfo(owner).phone} • ${ownerInfo(owner).address}<br>${st.occ.length} occupied${st.houses.length-st.occ.length?', '+(st.houses.length-st.occ.length)+' vacant':''} • Rent ${money(st.rentMo)}/mo • Collected Dec ${money(st.coll)}${st.late?' • '+st.late+' late':''} &nbsp;→ View owner &amp; houses</small></button>`;
     }).join('');
   const leasingSources=()=>{
-    const src=vacant.map(r=>({r,n:14,t:vacantInfo(r).tours,a:vacantInfo(r).applications,why:'Vacant house — listed '+fmtD(vacantInfo(r).listed)}));
+    const src=vacantSorted(vacant).map(r=>({r,n:14,t:vacantInfo(r).tours,a:vacantInfo(r).applications,why:'Vacant house — listed '+fmtD(vacantInfo(r).listed)}));
     let tLeft=tours-src.reduce((a,x)=>a+x.t,0), aLeft=apps-src.reduce((a,x)=>a+x.a,0);
     declinedHouses.forEach((r,i)=>{
       const t=i<declinedHouses.length-1?Math.max(0,Math.round(tLeft/(declinedHouses.length-i))):Math.max(0,tLeft);
@@ -852,8 +885,10 @@ function showTile(kind,el){
   } else if(kind=='occupancy'||kind=='occupied'){
     const pct=Math.round(occupied.length/rows.length*100);
     title='🏠 Occupancy — '+pct+'%'; sub=occupied.length+' of '+rows.length+' houses have a tenant today.';
-    body=sum([['Occupied',occupied.length+' houses',pct+'% of portfolio','occupied'],['Vacant',vacant.length+(vacant.length==1?' house':' houses'),vacant.length?vacantInfo(vacant[0]).days+' days vacant':'','vacant'],['Total houses',rows.length,'All houses','totalHouses']])
-      +(vacant.length?'<h4>🏠 Vacant ('+vacant.length+')</h4>'+vacant.map(r=>houseItem(r)).join(''):'')
+    body=sum([['Occupied',occupied.length+' houses',pct+'% of portfolio','occupied'],['Vacant',vacant.length+(vacant.length==1?' house':' houses'),vacant.length?'Longest: '+longestVacantDays(vacant)+' days vacant':'','vacant'],['Total houses',rows.length,'All houses','totalHouses']])
+      +(vacant.length?'<h4>🏠 Vacant ('+vacant.length+') — grouped by days vacant, longest first</h4>'
+        +vacantGroupHtml(vacant,(r,v)=>item(r.id,`<b>${fullAddr(r)}</b> — ${v.days} days vacant`,
+          'Since '+fmtD(v.since)+' \u2022 Loss '+money(v.loss)+' \u2022 Listed '+money(v.listing)+'/mo \u2022 Ready '+fmtD(v.ready)+' \u2022 Owner: '+r.owner)):'')
       +'<h4>👤 Occupied ('+occupied.length+')</h4>'+occupied.map(r=>houseItem(r)).join('');
   } else if(kind=='totalHouses'){
     title='🏠 Total Houses: '+rows.length; sub=occupied.length+' occupied • '+vacant.length+' vacant. Tap any house for tenant + owner details.';
@@ -861,11 +896,10 @@ function showTile(kind,el){
       +rows.map(r=>houseItem(r)).join('');
   } else if(kind=='vacant'){
     title='🏠 Vacant — '+vacant.length+' house'+(vacant.length==1?'':'s');
-    sub=vacant.length?'Vacant '+vacantInfo(vacant[0]).days+' days • rent loss '+money(vacantInfo(vacant[0]).loss)+' so far. Tap the house for turn work and leasing.':'No vacant houses.';
+    sub=vacant.length?vacant.length+' vacant houses, grouped by days vacant (longest first). Longest: '+longestVacantDays(vacant)+' days. Tap a property link for turn work and leasing.':'No vacant houses.';
     body=sum([['Vacant',vacant.length+' houses','','vacant'],['Occupied',occupied.length+' houses','','occupied'],['Leasing leads',leads,'This month','leads']])
-      +vacant.map(r=>{const v=vacantInfo(r);
-        return item(r.id,`<b>${fullAddr(r)}</b> — ${v.days} days vacant`,
-          'Since '+fmtD(v.since)+' • Loss '+money(v.loss)+' • Listed '+money(v.listing)+'/mo • Ready '+fmtD(v.ready)+' • '+v.leads+' leads, '+v.tours+' tours, '+v.applications+' applications • Owner: '+r.owner);}).join('');
+      +vacantGroupHtml(vacant,(r,v)=>item(r.id,`<b>${fullAddr(r)}</b> — ${v.days} days vacant`,
+          'Since '+fmtD(v.since)+' \u2022 Loss '+money(v.loss)+' \u2022 Listed '+money(v.listing)+'/mo \u2022 Ready '+fmtD(v.ready)+' \u2022 '+v.leads+' leads, '+v.tours+' tours, '+v.applications+' applications \u2022 Owner: '+r.owner));
   } else if(kind=='mix'||kind.indexOf('status:')==0){
     const statuses=['Paid','Due soon','Late','Maintenance','Vacant'];
     if(kind=='mix'){
@@ -874,9 +908,13 @@ function showTile(kind,el){
         +statuses.map(st=>goItem('status:'+st,`<b>${st}</b> — ${rows.filter(r=>r.status==st).length} houses`,'See these houses')).join('');
     } else {
       const st=kind.slice(7), list=rows.filter(r=>r.status==st);
-      title='🏠 Houses — '+st+' ('+list.length+')'; sub='Tap a house for tenant + owner details.';
+      title='🏠 Houses — '+st+' ('+list.length+')';
+      sub=st=='Vacant'?'Grouped by days vacant, longest first. Tap a property link for vacant details.':'Tap a house for tenant + owner details.';
       body=sum(statuses.map(s2=>[s2,rows.filter(r=>r.status==s2).length+' houses','','status:'+s2]))
-        +list.map(r=>houseItem(r)).join('');
+        +(st=='Vacant'
+          ?vacantGroupHtml(list,(r,v)=>item(r.id,`<b>${fullAddr(r)}</b> — ${v.days} days vacant`,
+              'Since '+fmtD(v.since)+' \u2022 Loss '+money(v.loss)+' \u2022 Listed '+money(v.listing)+'/mo \u2022 Ready '+fmtD(v.ready)+' \u2022 Owner: '+r.owner))
+          :list.map(r=>houseItem(r)).join(''));
     }
   } else if(kind=='renewals'||kind=='signed'||kind=='waiting'||kind=='notStarted'||kind=='declined'){
     const map={signed:'Signed ✅',waiting:'Sent — waiting',notStarted:'Not started',declined:'Declined'};
