@@ -297,7 +297,7 @@ table.households tbody td:first-child::before{content:none}
 <header><h1>PROPERTY AUTOMATION DEMO</h1></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
-<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">MONEY TO OWNERS</button><button type="button" data-tile="numberCheck" aria-pressed="false" onclick="showTile('numberCheck',this)">EXAMPLE HOUSES — SEE HOW MONEY IS CALCULATED</button></div></div>
+<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS (6)</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS (8)</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">MONEY TO OWNERS</button></div></div>
 <div class="dashsearch" role="search">
 <label for="dashq">SEARCH EVERYTHING</label>
 <div class="dashsearch-bar">
@@ -324,7 +324,7 @@ table.households tbody td:first-child::before{content:none}
 <button onclick="run('rent',this)">▶ Rent reminder</button>
 <button onclick="run('leasing',this)">▶ New person asking about a house</button>
 <button onclick="run('owner',this)">▶ Owner report</button>
-<div id="log" class="demolog">Select a workflow above to preview the automation. Property management approves before anything is sent.</div></div>
+<div id="log" class="demolog">Pick one above to see how it works. Property management approves before anything is sent.</div></div>
 
 <div class="panel" style="margin-top:16px"><h2>313 HOUSEHOLDS</h2>
 <input id="q" placeholder="Search city, tenant, owner, address" oninput="render()">
@@ -1236,6 +1236,8 @@ const ICONS={
 function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]||ICONS.home}</svg></span>`}
 function tileForLabel(label){const l=label.toLowerCase();
  if(/number check/.test(l))return 'numberCheck';
+ if(/move-?outs|moving out/.test(l))return 'moveOuts';
+ if(/move-?ins|new tenants joining/.test(l))return 'moveIns';
  if(/owners already paid/.test(l))return 'payout:Paid';
  if(/waiting to send to owners/.test(l))return 'payout:Waiting';
  if(/yet to pay owners/.test(l))return 'payout:Yet to Pay';
@@ -1423,6 +1425,7 @@ function renderDashboard(){
  const collPct=expected?Math.round(rentCollected/expected*100):0;
  const approvals=open.length+(ren['Sent — waiting']||0);
  const vacDays=longestVacantDays(vacant);
+ const miTop=moveIns(), moTop=moveOuts();
  const months=['Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026','Dec 2026'];
  const monthly=months.map(m=>{let t=0;rows.forEach(r=>{const x=paymentsFor(r).list.find(y=>y.m==m);if(x&&x.paid)t+=x.amt});return t});
  const maxM=Math.max.apply(null,monthly.concat([1]));
@@ -1440,6 +1443,8 @@ function renderDashboard(){
   +kpi('key','purple','Vacant days',vacDays+' days','Longest vacant \u2022 '+sc(vacant.length)+' vacant houses')
   +kpi('check','orange','Waiting for Property Management OK',sc(approvals),'Repairs + renewals need your OK')
   +kpi('alert','red','Urgent Repairs',sc(emerg.length),'Needs attention today — tap to see all')
+  +kpi('key','green','Upcoming Move-Ins',sc(miTop.length),'New tenants joining'+(miTop[0]?' \u2022 Next joining '+miTop[0].joining:''))
+  +kpi('calendar','orange','Upcoming Move-Outs',sc(moTop.length),'Tenants who gave notice'+(moTop[0]?' \u2022 Next last day '+moTop[0].last:''))
   +'</div>'
   +'<div class="charts">'
   +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'occupancy\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'occupancy\',this)}"><h3>HOUSES WITH A TENANT</h3><div class="cap">Houses with a tenant today</div><div class="donutwrap"><div class="donut"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="#E2E8F0" stroke-width="16"/><circle cx="66" cy="66" r="54" fill="none" stroke="#0F766E" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+occArc+' '+circ+'"/></svg><div class="ctr"><div><b>'+occPct+'%</b><span>WITH TENANT</span></div></div></div><div class="legend"><span class="dot" style="background:#0F766E"></span>With tenant — '+sc(occupied.length)+'<br><span class="dot" style="background:#1B3A5B"></span>Empty — '+sc(vacant.length)+'<br><span class="dot" style="background:#D9A441"></span>Total Houses: '+sc(rows.length)+'</div></div><div class="viewhint">Tap to view list \u2192</div></div>'
@@ -1697,7 +1702,7 @@ function showTile(kind,el){
     sub=vacant.length?vacant.length+' vacant houses, grouped by days vacant (longest first). Longest: '+longestVacantDays(vacant)+' days. Tap a property link for turn work and leasing.':'No vacant houses.';
     body=sum([['Empty houses',vacant.length+' houses','','vacant'],['Houses with a tenant',occupied.length+' houses','','occupied'],['New people asking about houses',leads,'This month','leads']])
       +vacantGroupHtml(vacant,(r,v)=>item(r.id,`<b>${fullAddr(r)}</b> — ${v.days} days vacant`,
-          'Since '+fmtD(v.since)+' \u2022 Loss '+money(v.loss)+' \u2022 Listed '+money(v.listing)+'/mo \u2022 Ready '+fmtD(v.ready)+' \u2022 '+v.leads+' leads, '+v.tours+' tours, '+v.applications+' applications \u2022 Owner: '+r.owner));
+          'Since '+fmtD(v.since)+' \u2022 Loss '+money(v.loss)+' \u2022 Listed '+money(v.listing)+'/mo \u2022 Ready '+fmtD(v.ready)+' \u2022 '+v.leads+' people asked, '+v.tours+' house visits scheduled, '+v.applications+' applications received \u2022 Owner: '+r.owner));
   } else if(kind=='mix'||kind.indexOf('status:')==0){
     const statuses=['Paid','Due soon','Late','Maintenance','Vacant'];
     if(kind=='mix'){
