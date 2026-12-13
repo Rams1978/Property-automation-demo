@@ -332,6 +332,7 @@ table.households tbody td:first-child::before{content:none}
 .yesno-decided{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:16px 0;line-height:1.55}
 .yesno-decided li{margin:8px 0}
 .yesno-decided button{min-height:40px;margin-left:8px}
+.yesno-reset{min-height:44px;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
 .approval-toast{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:640px;margin:0 auto;border-radius:14px;padding:16px;line-height:1.5;font-size:16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 .approval-toast.yes{background:#14532D;color:#fff}
 .approval-toast.no{background:#7F1D1D;color:#fff}
@@ -426,8 +427,9 @@ body.locked{overflow:hidden}
 html,body{max-width:100%;overflow-x:hidden}
 *{box-sizing:border-box}
 img,table{max-width:100%}
-.kpi,.card,.tile-item,.result,.kv,.payline,.pills button{overflow-wrap:anywhere;word-break:break-word;white-space:normal!important}
-.big,.lbl,.sub2{overflow-wrap:anywhere;white-space:normal!important}
+.kpi,.card,.tile-item,.result,.kv,.payline,.pills button{overflow-wrap:break-word;word-break:normal;white-space:normal!important}
+.big,.lbl,.sub2{overflow-wrap:break-word;word-break:normal;hyphens:none;white-space:normal!important}
+.cardhead span{overflow-wrap:break-word;word-break:normal;hyphens:none;min-width:0;line-height:1.25}
 @media(max-width:700px){
  .grid,.kpis,.tiles{grid-template-columns:1fr 1fr!important}
  .pills{display:flex;flex-wrap:wrap}
@@ -436,6 +438,7 @@ img,table{max-width:100%}
  .payline{flex-wrap:wrap;gap:4px}
  h2,h3{overflow-wrap:anywhere}
 }
+@media(max-width:700px){.card,.kpi{padding:14px}.cardhead{font-size:15px;gap:8px}.cardhead .chip{width:30px;height:30px;flex:0 0 30px}.kpi .lbl{font-size:11px;letter-spacing:.03em}}
 @media(max-width:420px){.grid,.kpis,.tiles{grid-template-columns:1fr!important}}
 </style></head><body class="locked">
 <div class="watermark" aria-hidden="true"><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span><span>Property Automation by Ram</span></div>
@@ -1673,7 +1676,8 @@ const YESNO_TYPES=[
  ['court','Court case — next step','⚖️'],
  ['vendorBill','Vendor bill payment','🧾']];
 let approvalCache=null;
-const APPROVAL_DECISIONS={}; // demo only, this session: case id -> 'yes' / 'no'
+const APPROVAL_DECISIONS=(()=>{try{const o=JSON.parse(localStorage.getItem('pa-demo-approval-decisions')||'{}');return (o&&typeof o=='object')?o:{};}catch(e){return {};}})(); // saved on this phone/computer: refresh keeps count
+function saveApprovalDecisions(){try{localStorage.setItem('pa-demo-approval-decisions',JSON.stringify(APPROVAL_DECISIONS));}catch(e){}}
 let LAST_APPROVAL_DECISION=null; // {id,yes} for confirmation banner + toast
 function approvalCases(){
   if(approvalCache)return approvalCache;
@@ -1800,6 +1804,7 @@ function approvalCases(){
 function yesNoBreakdown(){const c=yesNoCounts().counts;return 'Big repairs '+c.bigRepair+', owner payout '+c.ownerMoney+', pre-screening '+c.application+', renewal '+c.renewalPrice+', late fee '+c.lateFee+', move-in/out '+c.moveOut+', court '+c.court+', vendor bills '+c.vendorBill;}
 function yesNoCounts(){
   const cases=approvalCases(), counts={};
+  Object.keys(APPROVAL_DECISIONS).forEach(id=>{if(!cases.find(c=>c.id==id)||!['yes','no'].includes(APPROVAL_DECISIONS[id]))delete APPROVAL_DECISIONS[id];});
   const waitingCases=cases.filter(c=>!APPROVAL_DECISIONS[c.id]);
   const decidedCases=cases.filter(c=>APPROVAL_DECISIONS[c.id]);
   YESNO_TYPES.forEach(t=>counts[t[0]]=waitingCases.filter(c=>c.type==t[0]).length);
@@ -1811,7 +1816,7 @@ function approvalConfirmHtml(){
   if(!c||!APPROVAL_DECISIONS[c.id])return '';
   const yes=APPROVAL_DECISIONS[c.id]=='yes', info=yesNoCounts();
   return '<div class="yesno-confirm '+(yes?'yes':'no')+'" role="status">'
-    +(yes?'✅ <b>Approved — removed from waiting list.</b> ':'❌ <b>Rejected — removed from waiting list.</b> ')
+    +(yes?'✅ <b>Approved.</b> ':'❌ <b>Rejected.</b> ')
     +'<b>'+c.title+'</b><br>Next step: '+(yes?c.yes:c.no)
     +'<br><b>'+info.waiting+' still waiting</b> • '+info.decided+' decided.'
     +'<br><button type="button" onclick="undoApproval(\''+c.id+'\')">↩ Undo — put it back</button></div>';
@@ -1828,7 +1833,8 @@ function approvalSectionHtml(withHeading){
     +approvalConfirmHtml()
     +'<div class="yesno-check">✓ <b>Check:</b> '+YESNO_TYPES.map(t=>info.counts[t[0]]).join(' + ')+' = <b>'+info.waiting+' still waiting</b> for your yes or no. '
     +info.waiting+' waiting + '+info.decided+' decided = <b>'+info.total+' cases</b> in total.</div>'
-    +(info.waiting==0?'<p class="yesno-confirm yes">✅ <b>All cases decided.</b> Nothing is waiting for yes or no.</p>':'');
+    +(info.waiting==0?'<p class="yesno-confirm yes">✅ <b>All cases decided.</b> Nothing is waiting for yes or no.</p>':'')
+    +(info.decided?'<p><button type="button" class="yesno-reset" onclick="resetApprovalDecisions()">↺ Reset demo decisions — start again at '+info.total+' waiting</button></p>':'');
   const YESNO_SORT={bigRepair:'sorted by bill amount, high to low',
     ownerMoney:'sorted by owner name A-Z',
     application:'sorted by lease end date, soonest first',
@@ -1864,9 +1870,10 @@ function approvalSectionHtml(withHeading){
     h+='</div>';
   });
   if(info.decidedCases.length){
-    h+='<div class="yesno-decided"><h4>✅ Decided ('+info.decided+') — not in waiting list</h4><ol>'
+    h+='<div class="yesno-decided"><h4>✅ Decided ('+info.decided+')</h4><ol>'
       +info.decidedCases.map(c=>{const yes=APPROVAL_DECISIONS[c.id]=='yes';
         return '<li>'+(yes?'✅ <b>YES — Approved:</b> ':'❌ <b>NO — Rejected:</b> ')+c.title
+          +(yes?'':'<br>Reason: '+c.reason)
           +'<br>Next step: '+(yes?c.yes:c.no)
           +' <button type="button" onclick="undoApproval(\''+c.id+'\')">↩ Undo</button></li>';}).join('')
       +'</ol></div>';
@@ -1892,7 +1899,7 @@ function showApprovalToast(id){
   const yes=APPROVAL_DECISIONS[id]=='yes', info=yesNoCounts();
   const toast=document.createElement('div');
   toast.id='approvalToast'; toast.className='approval-toast '+(yes?'yes':'no'); toast.setAttribute('role','status');
-  toast.innerHTML=(yes?'✅ <b>Approved — removed from waiting list.</b><br>':'❌ <b>Rejected — removed from waiting list.</b><br>')
+  toast.innerHTML=(yes?'✅ <b>Approved.</b><br>':'❌ <b>Rejected.</b><br>')
     +'<b>'+c.title+'</b><br>Next step: '+(yes?c.yes:c.no)
     +'<br><b>'+info.waiting+' still waiting</b> • '+info.decided+' decided.'
     +'<br><button type="button" onclick="undoApproval(\''+c.id+'\')">↩ Undo</button>'
@@ -1905,13 +1912,22 @@ function refreshApprovalUI(){
 }
 function decideApproval(id,yes,btn){
   APPROVAL_DECISIONS[id]=yes?'yes':'no';
+  saveApprovalDecisions();
   LAST_APPROVAL_DECISION={id:id,yes:yes};
   refreshApprovalUI();
   showApprovalToast(id);
 }
 function undoApproval(id){
   delete APPROVAL_DECISIONS[id];
+  saveApprovalDecisions();
   if(LAST_APPROVAL_DECISION&&LAST_APPROVAL_DECISION.id==id)LAST_APPROVAL_DECISION=null;
+  const toast=document.getElementById('approvalToast'); if(toast)toast.remove();
+  refreshApprovalUI();
+}
+function resetApprovalDecisions(){
+  Object.keys(APPROVAL_DECISIONS).forEach(id=>delete APPROVAL_DECISIONS[id]);
+  saveApprovalDecisions();
+  LAST_APPROVAL_DECISION=null;
   const toast=document.getElementById('approvalToast'); if(toast)toast.remove();
   refreshApprovalUI();
 }
