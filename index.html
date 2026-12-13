@@ -1433,6 +1433,7 @@ const ICONS={
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'};
 function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]||ICONS.home}</svg></span>`}
 function tileForLabel(label){const l=label.toLowerCase();
+ if(/how data comes|data sync/.test(l))return 'dataSync';
  if(/how prescreening is fed/.test(l))return 'prescreenFeed';
  if(/pre-?screening|prescreen/.test(l))return 'prescreen';
  if(/approve or reject/.test(l))return 'yesNo';
@@ -1877,8 +1878,8 @@ function renderDashboard(){
  const mixColors={Paid:'#0F766E','Part Paid':'#EA580C',Overpaid:'#7C3AED','Due soon':'#D9A441',Late:'#DC2626',Maintenance:'#F59E0B',Vacant:'#1B3A5B'};
  const circ=2*Math.PI*54, occArc=circ*occupied.length/rows.length;
  const trend=(v,goodWhenUp)=>{const up=v>0,flat=v==0;const good=flat||(up===goodWhenUp);return '<span class="trend '+(flat?'flat':good?'up':'down')+'">'+(flat?'\u2192':up?'\u2191':'\u2193')+' '+Math.abs(v)+'% vs Nov</span>'};
- let h='<div style="background:#FEF3C7;border:3px solid #D97706;border-radius:16px;padding:16px 20px;margin:0 0 14px"><div style="font-size:30px;font-weight:900;color:#92400E;letter-spacing:.02em">⚠️ NEED ATTENTION</div><div style="font-size:16px;font-weight:700;color:#78350F;margin-top:4px">First decide Approve or Reject, then Pre-screening. Tap a tile below.</div></div><div class="kpis">'
-  +'<div class="kpi" role="button" tabindex="0" title="View Approve or Reject" onclick="showTile(\'yesNo\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'yesNo\',this)}">'+chip('check','orange')+'<div class="lbl">Approve or Reject</div><div class="big" id="yesNoKpiBig">'+yesNo.waiting+'</div><div class="sub2" id="yesNoKpiSub">'+yesNo.total+' cases in total • '+yesNo.decided+' decided • Property management must say yes or no</div><div class="viewhint">Tap to view list \u2192</div></div>'
+ let h='<div class="kpis">'
+  +'<div class="kpi" role="button" tabindex="0" title="View Approve or Reject" onclick="showTile(\'yesNo\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'yesNo\',this)}">' + '<div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B45309;margin-bottom:2px">Need Attention</div>' + chip('check','orange') + '<div class="lbl">Approve or Reject</div><div class="big" id="yesNoKpiBig">'+yesNo.waiting+'</div><div class="sub2" id="yesNoKpiSub">'+yesNo.total+' cases in total • '+yesNo.decided+' decided • Property management must say yes or no</div><div class="viewhint">Tap to view list \u2192</div></div>'
 +kpi('users','teal','Pre-screening',sc(preCounts(preHouses()).total),sc(preCounts(preHouses()).waitingYesNo)+' Approve or Reject \u2022 '+sc(preCounts(preHouses()).notReady)+' not ready yet')
   +kpi('home','green','Houses with a tenant',occPct+'%',sc(occupied.length)+' of '+sc(rows.length)+' houses with a tenant',trend(0,true))
   +kpi('dollar','teal','Rent received — December 2026',collPct+'%',scm(collected)+' cash received = '+scm(rentCollected)+' rent + '+scm(lateFeesCollected)+' late fees'+(overpaidTotal?' + '+scm(overpaidTotal)+' overpaid extra held separate':'')+' • '+scm(expected)+' rent tenants should pay','<div class="progress"><div class="bar" style="width:'+collPct+'%"></div></div>'+trend(decVsNov,true))
@@ -1908,6 +1909,7 @@ function renderDashboard(){
  h+=card('House visits scheduled',sc(tours),'People coming to see houses');
  h+=card('Applications received',sc(apps),'Waiting for approval');
  h+=card('How prescreening is fed','How it works','Applicant fills form \u2022 staff ticks each check \u2022 Approve / Conditional / Decline');
+ h+=card('How data comes / sync','How it works','Instant updates \u2022 sync every 5 minutes \u2022 daily payout \u2022 manual upload');
  h+=card('ShowMojo — house tours','8 tours today','6 vacant houses \u2022 one-time code sent \u2022 tour done / applied or not');
  h+=card('ALL OWNERS',sc(owners)+' owners','16 owners — tap to see houses each owner holds');
  const mi=moveIns(), mo=moveOuts();
@@ -2186,6 +2188,16 @@ function showTile(kind,el){
     +'<li><b>5.</b> Client can cancel the token in ShowMojo anytime. Then connection stops at once.</li></ol>'
     +'<p>Demo only — ShowMojo is not connected yet, names and tours above are demo data. After a person applies, prescreening checks start.</p>'
     +'<p><button type="button" onclick="showTile(\'prescreenFeed\',this)">📝 How prescreening is fed →</button></p>';
+  } else if(kind=='dataSync'){
+    title='🔄 HOW DATA COMES / SYNC';
+    sub='Plain rule: urgent things come instantly, normal things sync every 5 minutes, money to owners is daily. Staff approves before anything important is sent.';
+    body='<ol>'
+    +'<li><b>1. Instant (real-time webhook)</b> — ShowMojo tour booked / code sent / tour done, new application submitted, rent payment made: dashboard updates in seconds. Webhook means the other system sends us a message the moment it happens — no waiting, no manual typing.</li>'
+    +'<li><b>2. Sync every 5 minutes</b> — rent paid / part paid / late, maintenance ticket new or closed, vacant house list, lease dates. System checks the connected tools (AppFolio / Buildium / ShowMojo) every 5 minutes and updates tiles and counts.</li>'
+    +'<li><b>3. Daily</b> — owner payout calculation, late-fee totals, renewal follow-ups, reports. Calculated once a day, property management approves before money is sent to owners.</li>'
+    +'<li><b>4. Manual upload</b> — first setup: Excel / CSV list of houses, tenants, owners, rent. Papers: ID, pay stubs, tax returns, credit / TruthFinder reports uploaded by applicant or staff. Staff marks received or missing.</li>'
+    +'<li><b>5. Staff approve</b> — system prepares, person decides: approve or reject applicant, big repair cost, owner payout, court / late-rent action. Nothing important goes out without property management yes.</li></ol>'
+    +'<p>Demo data only — no live connection yet. In real use, client connects ShowMojo with API token (no username/password) and their main system once; after that sync runs on its own.</p>';
   } else if(kind=='prescreenFeed'){
     title='📝 HOW PRESCREENING IS FED';
     sub='No one has to type everything twice. Information comes in once, then each check is ticked done, missing, or problem found.';
@@ -2593,6 +2605,15 @@ const PRE_ADDR=[
 {cur:'4120 N Tryon St, Charlotte, NC 28206 (2025–present, after eviction)',old:['4120 N Tryon St, Charlotte, NC 28206 — Mar 2025 to present','1810 Statesville Ave, Charlotte, NC 28206 — Jan 2024 to Feb 2025 (eviction case 2025)'],phone2:'980-555-0145'},
 {cur:'55 Spring St SW, Concord, NC 28025 (2024–present)',old:['55 Spring St SW, Concord, NC 28025 — Jan 2024 to present','720 Wilshire Ave SW, Concord, NC 28025 — Jul 2021 to Dec 2023'],phone2:'704-555-0169'},
 {cur:'6120 Robinson Church Rd, Harrisburg, NC 28075 (2021–present)',old:['6120 Robinson Church Rd, Harrisburg, NC 28075 — Apr 2021 to present','4315 Roberta Rd, Harrisburg, NC 28075 — Jan 2017 to Mar 2021'],phone2:'704-555-0180'}];
+
+const COMPANY_ADDR={'Atrium Health':'1000 Blythe Blvd, Charlotte, NC 28203','Amazon Logistics, Concord':'Concord, NC — see Google link for site address','Concord Dental Care':'Concord, NC — see Google link for office address','Ryder Supply Chain':'Charlotte, NC — see Google link for branch address','Parker Cleaning Co. (own business)':'Huntersville, NC — own business, address on tax papers','Cabarrus County Schools':'4401 Old Airport Rd, Concord, NC 28025','Novant Health':'Charlotte, NC — see Google link for office address','IBEW Local 379 contractor':'Charlotte, NC — see Google link for hall address','Charlotte-Mecklenburg Schools':'4421 Stuart Andrew Blvd, Charlotte, NC 28217','FedEx Ground contractor':'Charlotte, NC — see Google link for station address','AvidXchange, Charlotte':'1210 AvidXchange Ln, Charlotte, NC 28206','Corning, Charlotte':'Charlotte, NC — see Google link for office address'};
+function companyLinks(x){const q=encodeURIComponent(x.company+' '+x.city);const li=encodeURIComponent(x.company.replace(/,.*$/,'').replace(/ \(.*\)$/,''));
+ return x.company+' — Company address: '+(COMPANY_ADDR[x.company]||x.city)+'. <a href="https://www.google.com/search?q='+q+'" target="_blank" rel="noopener">Google: '+x.company+'</a> • <a href="https://www.linkedin.com/search/results/companies/?keywords='+li+'" target="_blank" rel="noopener">LinkedIn: '+x.company+'</a>';}
+function payInfo(p,x){const rent=p.house.rent,income=Math.round(rent*p.mult),need=rent*3;let amt,freq;
+ if(/weekly/i.test(x.pay)&&!/2 weeks/i.test(x.pay)){amt=Math.round(income*12/52);freq='every week';}
+ else if(/2 weeks/i.test(x.pay)){amt=Math.round(income*12/26);freq='every 2 weeks';}
+ else{amt=income;freq='every month';}
+ return 'Pay: '+money(amt)+' '+freq+' = '+money(income)+' per month. Rent '+money(rent)+' x 3 = need at least '+money(need)+' per month. '+(income>=need?'✅ PASS — income '+money(income)+' is more than need '+money(need)+'.':'❌ FAIL — income '+money(income)+' is less than need '+money(need)+', short '+money(need-income)+' per month.');}
 function preAnswer(p,si,ii){
  const _pi=PRE_PEOPLE.findIndex(q=>q.name==p.name); const x=PRE_EXTRA[_pi]||PRE_EXTRA[0]; const ad=PRE_ADDR[_pi]||PRE_ADDR[0];
  const rent=p.house.rent, income=Math.round(rent*p.mult), need=rent*3, dep=(p.credit<650?2:1)*rent;
@@ -2606,7 +2627,7 @@ function preAnswer(p,si,ii){
    (p.ready.toLowerCase().includes('not ready')||p.ready.toLowerCase().includes('not'))?'⚠️ Security deposit '+money(dep)+' + first rent '+money(rent)+' = '+money(dep+rent)+'. Answer given: '+p.ready+'.':'✅ Security deposit '+money(dep)+' + first rent '+money(rent)+' = '+money(dep+rent)+'. '+p.ready+'.',
    '✅ Yes — '+p.name+' agreed in writing on '+day+' to credit check and background check.',
    p.credit<650?(p.name=='Daniel Reed'?'⚠️ Credit '+p.credit+' is below 650. Did not agree to co-signer and not ready with extra deposit.':'✅ Credit '+p.credit+' is below 650. Agreed: 2 months security deposit ('+money(dep)+').'):'✅ Credit '+p.credit+' is 650 or more, so this extra condition is not needed.',
-   '✅ Combined income '+money(income)+' per month. Need at least '+money(need)+' per month (3 times rent '+money(rent)+'). '+(income>=need?'Income is enough.':'⚠️ Income is short by '+money(need-income)+' per month.'),
+   payInfo(p,x),
    p.name=='Noah Carter'?'⚠️ Said no eviction in first questions, but county court shows eviction case in 2025.':p.name=='Daniel Reed'?'✅ Said no eviction, bankruptcy or felony. Court search found none; problem is income and unpaid bills.':'✅ Said no eviction, bankruptcy or felony. Later court search found none.',
    '✅ Reference: '+x.ref+'. Emergency contact: '+x.emg+'.',
    '✅ '+p.extra+'.',
@@ -2628,15 +2649,15 @@ function preAnswer(p,si,ii){
    '✅ TruthFinder report saved '+day+' as '+p.name.replace(/ /g,'-')+'-TruthFinder.pdf. '+(p.name=='Ethan Wright'?'Address/name mismatch marked for follow-up.':'No mismatch marked.')],
   ['✅ '+x.job+' at '+x.company+', started '+x.start+'. Still working there — confirmed '+day+'.',
    '✅ Called official company number from company website on '+day+', not only applicant number. HR confirmed job.',
-   '✅ '+x.company+' found real on Google and LinkedIn, with address and employees listed.',
-   '✅ '+x.pay+'. Income '+money(income)+' per month; need at least '+money(need)+' per month.',
+   '✅ Company checked real: '+companyLinks(x)+'. Employees listed on LinkedIn.',
+   payInfo(p,x),
    p.name=='Mia Nguyen'?'⏳ New job offer letter received from AvidXchange. Waiting for old pay slips or work ID card, asked Dec 12, 2026.':'✅ Not offer-letter only. Present job pay slips received, so old pay slips/work ID not needed.',
    p.name=='Lily Parker'?'❌ Own business: last 2 years tax returns and 3 months bank statements missing. Asked Dec 11, 2026.':'✅ Not own business. W-2 job at '+x.company+', so tax returns for business not needed.',
    '✅ Job on TruthFinder ('+x.company+') matches pay papers and application.',
    '✅ Job-check phone in TruthFinder matches official '+x.company+' phone used for HR call.'],
   [p.name=='Chloe Adams'?'❌ Only 1 pay slip received. Missing last 3 months pay slips (Oct, Nov, Dec 2026).':p.name=='Lily Parker'?'❌ Own business: tax returns missing, so income papers are not complete.':'✅ Pay slips received for Sep, Oct and Nov 2026 from '+x.company+'.',
    p.name=='Chloe Adams'?'⏳ Bank deposits cannot be fully matched until missing pay slips come.':p.name=='Lily Parker'?'⏳ Business bank deposits cannot be matched until 3 months bank statements come.':'✅ Pay dates and bank deposits match pay slips: about '+money(income)+' per month.',
-   '✅ Total income '+money(income)+' per month. Need '+money(need)+' per month. '+(income>=need?'Passes 3-times-rent rule.':'⚠️ Fails 3-times-rent rule by '+money(need-income)+' per month.'),
+   payInfo(p,x),
    '✅ Income is regular salary from '+x.company+', not one-time bonus. No big deduction problem found.'],
   [p.credit<650?'⚠️ Credit score '+p.credit+', below 650. '+(p.name=='Henry Brooks'?'Agreed to 2 months deposit '+money(dep)+'.':'Extra deposit/co-signer condition not accepted or not ready.'):'✅ Credit score '+p.credit+', above 650 minimum.',
    p.name=='Daniel Reed'?'⚠️ Unpaid bills in collection found. No bankruptcy or eviction found.':p.name=='Noah Carter'?'⚠️ Eviction in 2025 and unpaid bills found. No bankruptcy found.':'✅ No collection, closed unpaid account, bankruptcy, court money order or eviction on credit report.',
@@ -2676,13 +2697,14 @@ function showApplicant(i){
   const list=preHouses(), p=list[i]; if(!p)return;
   const need=p.house.rent*3, income=Math.round(p.house.rent*p.mult);
   const depMonths=p.credit<650?2:1, dep=depMonths*p.house.rent;
+  const _x=PRE_EXTRA[PRE_PEOPLE.findIndex(q=>q.name==p.name)]||PRE_EXTRA[0];
   const dec=PRE_DECISIONS[p.name];
   let h='<button type="button" class="tile-close" onclick="showTile(\'prescreen\',this)">← Back to Pre-screening</button>'
     +'<h3>'+(i+1)+'. '+p.name+' — '+(dec?'Decided: '+dec:p.rec)+'</h3>'
     +'<p class="tile-sub">'+fullAddr(p.house)+' • Property management: '+p.house.owner+'</p>'
     +'<div class="tile-summary">'
     +'<div><span>Rent</span><b>'+money(p.house.rent)+' per month</b></div>'
-    +'<div><span>Income / salary</span><b>'+money(income)+' per month</b><small>'+p.mult+' times rent (need at least '+money(need)+' per month)</small></div>'
+    +'<div><span>Income / salary</span><b>'+money(income)+' per month</b><small>'+payInfo(p,_x)+'</small></div>'
     +'<div><span>Credit score</span><b>'+p.credit+'</b><small>650 or more is good</small></div>'
     +'<div><span>Security deposit</span><b>'+money(dep)+'</b><small>'+depMonths+' month'+(depMonths==2?'s — credit below 650':' rent')+'</small></div>'
     +'<div><span>Move-in date</span><b>'+p.move+'</b></div>'
