@@ -458,7 +458,7 @@ body.locked{overflow:hidden}
   });
 })();
 </script>
-<header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div><div style="margin-top:4px;font-size:12px;opacity:.85">Version Dec 13, 2026 — if you see an old screen, press Ctrl+Shift+R to refresh</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
+<header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div><div style="margin-top:4px;font-size:12px;opacity:.85">Version Dec 13, 2026 — Updated 6:20 PM</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
 <div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">Approve or Reject</button><button type="button" data-tile="prescreen" aria-pressed="false" onclick="showTile('prescreen',this)">Pre-screening</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">OWNERS PAYOUT</button></div></div>
@@ -1877,7 +1877,7 @@ function renderDashboard(){
  const mixColors={Paid:'#0F766E','Part Paid':'#EA580C',Overpaid:'#7C3AED','Due soon':'#D9A441',Late:'#DC2626',Maintenance:'#F59E0B',Vacant:'#1B3A5B'};
  const circ=2*Math.PI*54, occArc=circ*occupied.length/rows.length;
  const trend=(v,goodWhenUp)=>{const up=v>0,flat=v==0;const good=flat||(up===goodWhenUp);return '<span class="trend '+(flat?'flat':good?'up':'down')+'">'+(flat?'\u2192':up?'\u2191':'\u2193')+' '+Math.abs(v)+'% vs Nov</span>'};
- let h='<h3>Need Attention</h3><div class="kpis">'
+ let h='<div style="background:#FEF3C7;border:3px solid #D97706;border-radius:16px;padding:16px 20px;margin:0 0 14px"><div style="font-size:30px;font-weight:900;color:#92400E;letter-spacing:.02em">⚠️ NEED ATTENTION</div><div style="font-size:16px;font-weight:700;color:#78350F;margin-top:4px">First decide Approve or Reject, then Pre-screening. Tap a tile below.</div></div><div class="kpis">'
   +'<div class="kpi" role="button" tabindex="0" title="View Approve or Reject" onclick="showTile(\'yesNo\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'yesNo\',this)}">'+chip('check','orange')+'<div class="lbl">Approve or Reject</div><div class="big" id="yesNoKpiBig">'+yesNo.waiting+'</div><div class="sub2" id="yesNoKpiSub">'+yesNo.total+' cases in total • '+yesNo.decided+' decided • Property management must say yes or no</div><div class="viewhint">Tap to view list \u2192</div></div>'
 +kpi('users','teal','Pre-screening',sc(preCounts(preHouses()).total),sc(preCounts(preHouses()).waitingYesNo)+' Approve or Reject \u2022 '+sc(preCounts(preHouses()).notReady)+' not ready yet')
   +kpi('home','green','Houses with a tenant',occPct+'%',sc(occupied.length)+' of '+sc(rows.length)+' houses with a tenant',trend(0,true))
@@ -2580,8 +2580,21 @@ const PRE_EXTRA=[
 {age:29,kids:'',pet:'No pet',job:'Delivery Driver',company:'FedEx Ground contractor',start:'Oct 2021',city:'Charlotte, NC',prev:'Charlotte, NC — 1 year (eviction case 2025)',prevRent:1300,landlord:'North Charlotte Rentals',ref:'Friend, 980-555-0108',emg:'Mother, 980-555-0109',dob:'Jan 30, 1997',ssn:'4437',lic:'6605',phone:'980-555-0144',pay:'Paid weekly',late:'Eviction filed in 2025',inq:5},
 {age:26,kids:'',pet:'No pet',job:'Software Support Specialist (new job)',company:'AvidXchange, Charlotte',start:'Starts Jan 5, 2027 (offer letter)',city:'Concord, NC',prev:'Concord, NC — 2 years',prevRent:1250,landlord:'Concord Townhome Rentals',ref:'Mother, 704-555-0103',emg:'Mother, 704-555-0103',dob:'Aug 12, 2000',ssn:'6825',lic:'2149',phone:'704-555-0168',pay:'Paid every 2 weeks (new job)',late:'0 late payments in 24 months',inq:2},
 {age:37,kids:'2 children, ages 7 and 10',pet:'No pet',job:'Operations Manager',company:'Corning, Charlotte',start:'Apr 2016',city:'Harrisburg, NC',prev:'Harrisburg, NC — 5 years',prevRent:2100,landlord:'Harrisburg Family Rentals',ref:'Brother, 704-555-0117',emg:'Olivia Bennett, 704-555-0118',dob:'Mar 9, 1989',ssn:'3174',lic:'8856',phone:'704-555-0179',pay:'Paid every 2 weeks',late:'0 late payments in 60 months',inq:1}];
+const PRE_ADDR=[
+{cur:'4218 Sharon Amity Rd, Charlotte, NC 28205 (2023–present)',old:['4218 Sharon Amity Rd, Charlotte, NC 28205 — Jan 2023 to present','1930 Central Ave, Charlotte, NC 28205 — Jun 2020 to Dec 2022','812 E 35th St, Charlotte, NC 28205 — Jan 2018 to May 2020'],phone2:'980-555-0149'},
+{cur:'2745 Little Texas Rd, Kannapolis, NC 28083 (2022–present)',old:['2745 Little Texas Rd, Kannapolis, NC 28083 — Mar 2022 to present','610 S Main St, Kannapolis, NC 28081 — Jan 2019 to Feb 2022'],phone2:'704-555-0152'},
+{cur:'118 Union St S, Concord, NC 28025 (2024–present)',old:['118 Union St S, Concord, NC 28025 — Feb 2024 to present','77 Cabarrus Ave W, Concord, NC 28025 — Aug 2021 to Jan 2024'],phone2:'980-555-0161'},
+{cur:'5630 Albemarle Rd, Charlotte, NC 28212 (2024–present)',old:['5630 Albemarle Rd, Charlotte, NC 28212 — Apr 2024 to present','2901 Eastway Dr, Charlotte, NC 28205 — Jan 2022 to Mar 2024'],phone2:'704-555-0173'},
+{cur:'9525 Sam Furr Rd, Huntersville, NC 28078 (2021–present)',old:['9525 Sam Furr Rd, Huntersville, NC 28078 — May 2021 to present','14020 Stumptown Rd, Huntersville, NC 28078 — Jan 2018 to Apr 2021'],phone2:'704-555-0184'},
+{cur:'330 Church St N, Concord, NC 28025 (2020–present)',old:['330 Church St N, Concord, NC 28025 — Jan 2020 to present','88 Corban Ave SE, Concord, NC 28025 — Jun 2016 to Dec 2019'],phone2:'704-555-0191'},
+{cur:'7715 University City Blvd, Charlotte, NC 28213 (2023–present)',old:['7715 University City Blvd, Charlotte, NC 28213 — Jul 2023 to present','1020 W Sugar Creek Rd, Charlotte, NC 28213 — Jan 2020 to Jun 2023'],phone2:'980-555-0120'},
+{cur:'2140 W Franklin Blvd, Gastonia, NC 28052 (2023–present) — TruthFinder also shows 918 W Trade St, Charlotte, NC 28202 (2025)',old:['2140 W Franklin Blvd, Gastonia, NC 28052 — Jan 2023 to present (told by applicant)','918 W Trade St, Charlotte, NC 28202 — shown in TruthFinder 2025, NOT told by applicant','450 S York St, Gastonia, NC 28052 — Jan 2020 to Dec 2022'],phone2:'704-555-0128'},
+{cur:'10412 Monroe Rd, Matthews, NC 28105 (2022–present)',old:['10412 Monroe Rd, Matthews, NC 28105 — Sep 2022 to present','2330 Sardis Rd N, Charlotte, NC 28227 — Jan 2019 to Aug 2022'],phone2:'704-555-0137'},
+{cur:'4120 N Tryon St, Charlotte, NC 28206 (2025–present, after eviction)',old:['4120 N Tryon St, Charlotte, NC 28206 — Mar 2025 to present','1810 Statesville Ave, Charlotte, NC 28206 — Jan 2024 to Feb 2025 (eviction case 2025)'],phone2:'980-555-0145'},
+{cur:'55 Spring St SW, Concord, NC 28025 (2024–present)',old:['55 Spring St SW, Concord, NC 28025 — Jan 2024 to present','720 Wilshire Ave SW, Concord, NC 28025 — Jul 2021 to Dec 2023'],phone2:'704-555-0169'},
+{cur:'6120 Robinson Church Rd, Harrisburg, NC 28075 (2021–present)',old:['6120 Robinson Church Rd, Harrisburg, NC 28075 — Apr 2021 to present','4315 Roberta Rd, Harrisburg, NC 28075 — Jan 2017 to Mar 2021'],phone2:'704-555-0180'}];
 function preAnswer(p,si,ii){
- const x=PRE_EXTRA[PRE_PEOPLE.findIndex(q=>q.name==p.name)]||PRE_EXTRA[0];
+ const _pi=PRE_PEOPLE.findIndex(q=>q.name==p.name); const x=PRE_EXTRA[_pi]||PRE_EXTRA[0]; const ad=PRE_ADDR[_pi]||PRE_ADDR[0];
  const rent=p.house.rent, income=Math.round(rent*p.mult), need=rent*3, dep=(p.credit<650?2:1)*rent;
  const co=(p.co||[]), who=p.name+', age '+x.age+co.map(c=>'; '+c.name+(String(c.age).includes('more')?'':', age '+c.age)).join('')+(x.kids?'; '+x.kids:'');
  const day=['Dec 10, 2026','Dec 11, 2026','Dec 12, 2026'][(si+ii)%3];
@@ -2601,11 +2614,11 @@ function preAnswer(p,si,ii){
   ['✅ '+p.name+', date of birth '+x.dob+', matches NC driver license ending '+x.lic+'. Checked '+day+'.',
    '✅ Photo ID is clear. Photo matches '+p.name+' on video call '+day+'.',
    '✅ Social Security number ending '+x.ssn+' is same on application and credit report.',
-   p.name=='Ethan Wright'?'⚠️ Application says Gastonia, NC. TruthFinder shows Charlotte, NC and name spelling “Ethan Right”. Explanation asked Dec 12, 2026.':'✅ Current home: '+x.city+'. Same on application, credit report and pay papers.',
-   p.name=='Ethan Wright'?'⚠️ Address difference not explained yet: Gastonia vs Charlotte. Waiting for applicant answer.':'✅ No missing time. Lived at '+x.prev+'.'],
-  ['✅ Phone '+x.phone+' is working and in '+p.name+'’s name. Second phone checked '+day+'.',
-   p.name=='Ethan Wright'?'⚠️ Old addresses mostly match, but Charlotte address in TruthFinder was not told by applicant.':'✅ Old addresses match: '+x.prev+', before that same city area. Dates match application.',
-   p.name=='Ethan Wright'?'⚠️ Recent place shown is Charlotte, NC, but applicant says Gastonia, NC.':'✅ Recent place history shows '+x.city+', same as application.',
+   p.name=='Ethan Wright'?'⚠️ Application current address: 2140 W Franklin Blvd, Gastonia, NC 28052. TruthFinder also shows 918 W Trade St, Charlotte, NC 28202 (2025) and name spelling “Ethan Right”. Explanation asked Dec 12, 2026.':'✅ Current address: '+ad.cur+'. Same on application, credit report and pay papers.',
+   p.name=='Ethan Wright'?'⚠️ Address difference not explained yet: Gastonia vs Charlotte. Waiting for applicant answer.':'✅ No missing time. Address history: '+ad.old.join(' • ')+'.'],
+  ['✅ Main phone: '+x.phone+' — working, in '+p.name+'’s name (TruthFinder + called '+day+'). Second phone: '+ad.phone2+' — working, same person.',
+   p.name=='Ethan Wright'?'⚠️ Old addresses: '+ad.old.join(' • ')+'. Charlotte address was NOT told by applicant — mismatch.':'✅ Old addresses match application: '+ad.old.join(' • ')+'.',
+   p.name=='Ethan Wright'?'⚠️ Recent place shown is Charlotte, NC, but applicant says Gastonia, NC.':'✅ Recent place history: '+ad.cur+'. Same as application.',
    p.name=='Noah Carter'?'⚠️ No big crime or open criminal case. Eviction court case found in 2025.':'✅ No big crime, open case or small crime found for '+p.name+'. Checked '+day+'.',
    '✅ No traffic case or other court money case found, except items noted in credit/court steps for this applicant.',
    '✅ TruthFinder job: '+x.company+'. Same company applicant told us. Phone matches official company phone.',
@@ -2628,10 +2641,10 @@ function preAnswer(p,si,ii){
   [p.credit<650?'⚠️ Credit score '+p.credit+', below 650. '+(p.name=='Henry Brooks'?'Agreed to 2 months deposit '+money(dep)+'.':'Extra deposit/co-signer condition not accepted or not ready.'):'✅ Credit score '+p.credit+', above 650 minimum.',
    p.name=='Daniel Reed'?'⚠️ Unpaid bills in collection found. No bankruptcy or eviction found.':p.name=='Noah Carter'?'⚠️ Eviction in 2025 and unpaid bills found. No bankruptcy found.':'✅ No collection, closed unpaid account, bankruptcy, court money order or eviction on credit report.',
    '✅ Payment history: '+x.late+'. New credit asked '+x.inq+' time'+(x.inq==1?'':'s')+' in last year.',
-   p.name=='Ethan Wright'?'⚠️ Job matches ('+x.company+'), but address differs: credit/application Gastonia, TruthFinder Charlotte.':'✅ Address ('+x.city+') and job ('+x.company+') match application and TruthFinder.',
+   p.name=='Ethan Wright'?'⚠️ Job matches ('+x.company+'), but address differs: credit/application Gastonia, TruthFinder Charlotte.':'✅ Current address '+ad.cur+' and job '+x.company+' match application and TruthFinder.',
    p.name=='Ethan Wright'?'⚠️ Extra Charlotte address needs explanation before decision.':'✅ Address history is steady: '+x.prev+'. No many-address warning.'],
   [p.name=='Owen Hughes'?'⏳ Past landlord is real (county records checked). Called Dec 12, 2026, reply waiting.':'✅ Landlord '+x.landlord+' confirmed real in county/TruthFinder records and called '+day+'.',
-   '✅ Lived at '+x.prev+'.',
+   '✅ Lived at old address: '+ad.old[0]+'. Before that: '+(ad.old[1]||'—')+'.',
    '✅ Past rent '+money(x.prevRent)+' per month. '+x.late+'.',
    '✅ Landlord reported no lease rule breaks, no house damage and no complaints'+(p.name=='Owen Hughes'?' — final landlord reply still waiting':'')+'.',
    p.name=='Owen Hughes'?'⏳ Asked “will you rent again?” on Dec 12, 2026. Answer waiting.':p.name=='Ava Thompson'?'✅ Past landlord said clearly: “Will rent again.”':'✅ Landlord said they would rent to '+p.name+' again.',
