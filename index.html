@@ -2478,18 +2478,18 @@ const PRE_STEPS=[
   'Give clear answer: Approve (yes), Conditional (yes with extra condition), or Decline (no), with reasons',
   'If approved: make lease, collect deposit and rent, complete new tenant joining steps']}];
 const PRE_PEOPLE=[
- {name:'Grace Miller',credit:720,mult:3.4,occ:'2 adults, 0 children',pets:'No pet',move:'Jan 3, 2027',term:'12 months',adults:'2 of 2 applied',ready:'Deposit + first rent ready',extra:'No special request',steps:'DDDDDDDDDW',rec:'Approve',missing:'Nothing missing. Waiting for property management yes or no.',note:'All checks passed. Income is more than 3 times rent.'},
- {name:'Henry Brooks',credit:638,mult:3.1,occ:'2 adults, 1 child',pets:'1 small dog, 14 lb',move:'Jan 10, 2027',term:'12 months',adults:'2 of 2 applied',ready:'Ready if 2 months deposit',extra:'Agreed: 2 months deposit (credit below 650)',steps:'DDDDDDDDDW',rec:'Conditional',missing:'Nothing missing. Condition: 2 months deposit.',note:'Credit 638 is below 650, so extra deposit is needed.'},
- {name:'Chloe Adams',credit:690,mult:3.2,occ:'1 adult',pets:'1 cat',move:'Jan 15, 2027',term:'12 months',adults:'1 of 1 applied',ready:'Deposit ready, first rent on Jan 1',extra:'No special request',steps:'DDDDMDDDDW',rec:'Not ready yet',missing:'Missing: last 3 months pay slips (only 1 received).',note:'Income told is enough, but pay slips must prove it.'},
- {name:'Daniel Reed',credit:610,mult:2.6,occ:'3 adults',pets:'No pet',move:'Jan 5, 2027',term:'6 months',adults:'3 of 3 applied',ready:'Not ready with extra deposit',extra:'Did not agree to co-signer',steps:'DDDDDPPDDW',rec:'Decline',missing:'Problem: income is only 2.6 times rent (need 3 times). Credit 610 with unpaid bills.',note:'Waiting for property management yes or no on decline.'},
- {name:'Lily Parker',credit:705,mult:3.8,occ:'2 adults',pets:'No pet',move:'Feb 1, 2027',term:'24 months',adults:'2 of 2 applied',ready:'Deposit + first rent ready',extra:'Own business (self-employed)',steps:'DDDMMDDDDW',rec:'Not ready yet',missing:'Missing: last 2 years tax returns and 3 months bank statements.',note:'Own business income needs tax and bank papers.'},
- {name:'Owen Hughes',credit:672,mult:3.0,occ:'1 adult, 2 children',pets:'Service animal, paper received',move:'Jan 20, 2027',term:'12 months',adults:'1 of 1 applied',ready:'Voucher covers part of rent',extra:'Section 8 voucher (government rent help)',steps:'DDDDDDWDDW',rec:'Not ready yet',missing:'Waiting: past landlord reply (called Dec 12, 2026).',note:'All other checks done. Landlord answer pending.'},
- {name:'Sofia Ramirez',credit:698,mult:3.5,occ:'2 adults, 1 child',pets:'No pet',move:'Jan 8, 2027',term:'12 months',adults:'1 of 2 applied',ready:'Deposit ready',extra:'Second adult application pending',steps:'MDDDDDDDDW',rec:'Not ready yet',missing:'Missing: second adult (age 18+) separate application.',note:'Every adult must apply separately. Cannot finish without it.'},
- {name:'Ethan Wright',credit:655,mult:3.3,occ:'2 adults',pets:'1 dog, 40 lb',move:'Jan 12, 2027',term:'12 months',adults:'2 of 2 applied',ready:'Deposit + first rent ready',extra:'Address mismatch to clear',steps:'DDPDDDDPDW',rec:'Not ready yet',missing:'Problem: TruthFinder shows different address and another name spelling. Asked applicant to explain.',note:'Do not decide until mismatch is cleared.'},
- {name:'Ava Thompson',credit:660,mult:3.6,occ:'2 adults',pets:'1 dog, 25 lb',move:'Jan 6, 2027',term:'12 months',adults:'2 of 2 applied',ready:'Deposit + first rent ready',extra:'Past landlord said: will rent again',steps:'DDDDDDDDDW',rec:'Approve',missing:'Nothing missing. Waiting for property management yes or no.',note:'All checks passed, landlord answer good.'},
- {name:'Noah Carter',credit:601,mult:3.1,occ:'1 adult',pets:'No pet',move:'Jan 9, 2027',term:'12 months',adults:'1 of 1 applied',ready:'Deposit not ready',extra:'Eviction found in county court, 2025',steps:'DDDDDDDPDW',rec:'Decline',missing:'Problem: recent eviction found on county court website. Applicant did not tell in first questions.',note:'Waiting for property management yes or no on decline.'},
- {name:'Mia Nguyen',credit:715,mult:3.9,occ:'1 adult',pets:'No pet',move:'Jan 18, 2027',term:'12 months',adults:'1 of 1 applied',ready:'Deposit + first rent ready',extra:'New job, offer letter only',steps:'DDDWWDDDDW',rec:'Not ready yet',missing:'Waiting: old pay slips or work ID card (new job offer letter received).',note:'Job company confirmed real on Google and LinkedIn.'},
- {name:'Lucas Bennett',credit:745,mult:4.2,occ:'2 adults, 2 children',pets:'No pet',move:'Jan 2, 2027',term:'24 months',adults:'2 of 2 applied',ready:'Deposit + first rent received',extra:'Lease sent to sign',steps:'DDDDDDDDDD',rec:'Approve — done',missing:'Nothing missing. Approved. Lease sent, deposit and first rent received.',note:'New tenant joining steps in progress.'}];
+ {name:'Grace Miller',credit:720,mult:3.4,occ:'2 adults, 0 children',pets:'No pet',move:'Jan 3, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'David Miller',age:34,status:'Application received'}],ready:'Deposit + first rent ready',extra:'No special request',steps:'DDDDDDDDDW',rec:'Approve',missing:'Nothing missing. Waiting for property management yes or no.',note:'Income is more than 3 times rent.'},
+ {name:'Henry Brooks',credit:638,mult:3.1,occ:'2 adults, 1 child',pets:'1 small dog, 14 lb',move:'Jan 10, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'Sarah Brooks',age:31,status:'Application received'}],ready:'Ready if 2 months deposit',extra:'Agreed: 2 months deposit (credit below 650)',steps:'DDDDDDDDDW',rec:'Conditional',missing:'Nothing missing. Condition: 2 months deposit.',note:'Credit 638 is below 650, so extra deposit is needed.'},
+ {name:'Chloe Adams',credit:690,mult:3.2,occ:'1 adult',pets:'1 cat',move:'Jan 15, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Deposit ready, first rent on Jan 1',extra:'No special request',steps:'DDDDMDDDDW',rec:'Not ready yet',missing:'Missing: last 3 months pay slips (only 1 received).',note:'Income told is enough, but pay slips must prove it.'},
+ {name:'Daniel Reed',credit:610,mult:2.6,occ:'3 adults',pets:'No pet',move:'Jan 5, 2027',term:'6 months',adults:'3 of 3 applied',co:[{name:'Emma Reed',age:29,status:'Application received'},{name:'James Reed',age:26,status:'Application received'}],ready:'Not ready with extra deposit',extra:'Did not agree to co-signer',steps:'DDDDDPPDDW',rec:'Decline',missing:'Problem: income is only 2.6 times rent (need 3 times). Credit 610 with unpaid bills.',note:'Waiting for property management yes or no on decline.'},
+ {name:'Lily Parker',credit:705,mult:3.8,occ:'2 adults',pets:'No pet',move:'Feb 1, 2027',term:'24 months',adults:'2 of 2 applied',co:[{name:'Ryan Parker',age:36,status:'Application received'}],ready:'Deposit + first rent ready',extra:'Own business (self-employed)',steps:'DDDMMDDDDW',rec:'Not ready yet',missing:'Missing: last 2 years tax returns and 3 months bank statements.',note:'Own business income needs tax and bank papers.'},
+ {name:'Owen Hughes',credit:672,mult:3.0,occ:'1 adult, 2 children',pets:'Service animal, paper received',move:'Jan 20, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Voucher covers part of rent',extra:'Section 8 voucher (government rent help)',steps:'DDDDDDWDDW',rec:'Not ready yet',missing:'Waiting: past landlord reply (called Dec 12, 2026).',note:'All other checks done. Landlord answer pending.'},
+ {name:'Sofia Ramirez',credit:698,mult:3.5,occ:'2 adults, 1 child',pets:'No pet',move:'Jan 8, 2027',term:'12 months',adults:'1 of 2 applied',co:[{name:'Name not received yet',age:'18 or more',status:'Application missing — not received'}],ready:'Deposit ready',extra:'Second adult application pending',steps:'MDDDDDDDDW',rec:'Not ready yet',missing:'Missing: second adult (age 18+) separate application.',note:'Every adult must apply separately. Cannot finish without it.'},
+ {name:'Ethan Wright',credit:655,mult:3.3,occ:'2 adults',pets:'1 dog, 40 lb',move:'Jan 12, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'Megan Wright',age:30,status:'Application received'}],ready:'Deposit + first rent ready',extra:'Address mismatch to clear',steps:'DDPDDDDPDW',rec:'Not ready yet',missing:'Problem: TruthFinder shows different address and another name spelling. Asked applicant to explain.',note:'Do not decide until mismatch is cleared.'},
+ {name:'Ava Thompson',credit:660,mult:3.6,occ:'2 adults',pets:'1 dog, 25 lb',move:'Jan 6, 2027',term:'12 months',adults:'2 of 2 applied',co:[{name:'Noah Thompson',age:33,status:'Application received'}],ready:'Deposit + first rent ready',extra:'Past landlord said: will rent again',steps:'DDDDDDDDDW',rec:'Approve',missing:'Nothing missing. Waiting for property management yes or no.',note:'Past landlord answer is good.'},
+ {name:'Noah Carter',credit:601,mult:3.1,occ:'1 adult',pets:'No pet',move:'Jan 9, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Deposit not ready',extra:'Eviction found in county court, 2025',steps:'DDDDDDDPDW',rec:'Decline',missing:'Problem: recent eviction found on county court website. Applicant did not tell in first questions.',note:'Waiting for property management yes or no on decline.'},
+ {name:'Mia Nguyen',credit:715,mult:3.9,occ:'1 adult',pets:'No pet',move:'Jan 18, 2027',term:'12 months',adults:'1 of 1 applied',co:[],ready:'Deposit + first rent ready',extra:'New job, offer letter only',steps:'DDDWWDDDDW',rec:'Not ready yet',missing:'Waiting: old pay slips or work ID card (new job offer letter received).',note:'Job company confirmed real on Google and LinkedIn.'},
+ {name:'Lucas Bennett',credit:745,mult:4.2,occ:'2 adults, 2 children',pets:'No pet',move:'Jan 2, 2027',term:'24 months',adults:'2 of 2 applied',co:[{name:'Olivia Bennett',age:35,status:'Application received'}],ready:'Deposit + first rent received',extra:'Lease sent to sign',steps:'DDDDDDDDDD',rec:'Approve — done',missing:'Nothing missing. Approved. Lease sent, deposit and first rent received.',note:'New tenant joining steps in progress.'}];
 const PRE_DECISIONS={};
 function preHouses(){
   const vacant=rows.filter(r=>r.status=='Vacant');
@@ -2552,7 +2552,7 @@ function preWhy(p){
   if(p.rec=='Conditional')return '<b>Condition:</b> pay 2 months security deposit ('+money(dep)+') because credit score '+p.credit+' is below 650. Applicant agreed to this condition.';
   if(p.rec=='Decline')return '<b>Reason for decline:</b> '+p.missing.replace(/^Problem: /,'');
   if(p.rec=='Not ready yet')return '<b>Missing / waiting:</b> '+p.missing.replace(/^(Missing|Waiting|Problem): /,'');
-  return '<b>All checks passed.</b> '+p.note;
+  return '<b>All checks passed.</b> '+(p.note||'');
 }
 function showPreGroup(g){
   const list=preHouses();
@@ -2575,19 +2575,21 @@ function showApplicant(i){
     +'<h3>'+(i+1)+'. '+p.name+' — '+(dec?'Decided: '+dec:p.rec)+'</h3>'
     +'<p class="tile-sub">'+fullAddr(p.house)+' • Property management: '+p.house.owner+'</p>'
     +'<div class="tile-summary">'
-    +'<div><b>'+money(p.house.rent)+'/mo</b><span>Rent</span></div>'
-    +'<div><b>'+money(income)+'/mo</b><span>Income ('+p.mult+' times rent, need '+money(need)+')</span></div>'
-    +'<div><b>'+p.credit+'</b><span>Credit score (650 or more is good)</span></div>'
-    +'<div><b>'+money(dep)+'</b><span>Security deposit ('+depMonths+' month'+(depMonths==2?'s — credit below 650':'')+')</span></div>'
-    +'<div><b>'+p.move+'</b><span>Move-in date • Lease '+p.term+'</span></div></div>'
+    +'<div><span>Rent</span><b>'+money(p.house.rent)+' per month</b></div>'
+    +'<div><span>Income / salary</span><b>'+money(income)+' per month</b><small>'+p.mult+' times rent (need at least '+money(need)+' per month)</small></div>'
+    +'<div><span>Credit score</span><b>'+p.credit+'</b><small>650 or more is good</small></div>'
+    +'<div><span>Security deposit</span><b>'+money(dep)+'</b><small>'+depMonths+' month'+(depMonths==2?'s — credit below 650':' rent')+'</small></div>'
+    +'<div><span>Move-in date</span><b>'+p.move+'</b></div>'
+    +'<div><span>Lease</span><b>'+p.term+'</b></div></div>'
     +'<p class="yesno-check">'+preWhy(p)+'</p>'
-    +'<p class="small"><b>People:</b> '+p.occ+' • Adults applied: '+p.adults+'<br>'
-    +'<b>Pet:</b> '+p.pets+'<br><b>Money ready:</b> '+p.ready+'<br><b>Special:</b> '+p.extra+'<br>'
-    +'<b>Missing / problem:</b> '+p.missing+'<br><b>Note:</b> '+p.note+'</p>';
+    +'<h4>Who applied</h4><p class="small"><b>People in home:</b> '+p.occ+' • <b>Adults applied:</b> '+p.adults+'<br>'
+    +'<b>Applicant 1:</b> '+p.name+' — application received<br>'
+    +((p.co&&p.co.length)?p.co.map((c,ci)=>'<b>Applicant '+(ci+2)+':</b> '+c.name+', age '+c.age+' — '+c.status).join('<br>'):'<b>Only 1 adult, no second applicant.</b>')
+    +'</p><p class="small"><b>Pet:</b> '+p.pets+'<br><b>Money ready:</b> '+p.ready+'<br><b>Special:</b> '+p.extra+'</p>';
   PRE_STEPS.forEach((s,si)=>{
     const st=p.steps[si];
     h+='<h4>'+s.name+' — '+preStepBadge(st)+'</h4><p class="small">'+s.plain+'</p><div class="feed">'
-      +s.items.map((it,ii)=>{const qid='preq-'+i+'-'+si+'-'+ii;const ans=st=='D'?'✅ Done for '+p.name+'. Checked and saved.':st=='W'?'⏳ Waiting. '+p.missing:st=='M'?'❌ Missing. '+p.missing:'⚠️ Problem found. '+p.missing;return '<button type="button" class="tile-item" aria-expanded="false" onclick="togglePreQ(this,\''+qid+'\')"><b>'+(ii+1)+'. '+it+'</b><small>Tap to see answer / status</small></button><div id="'+qid+'" hidden style="padding:10px 14px;margin:0 0 8px;background:#F0FDF9;border:1px solid var(--line);border-radius:12px">'+ans+'<br><b>Applicant:</b> '+p.name+' • <b>Result so far:</b> '+p.rec+' • '+preWhy(p)+'</div>';}).join('')
+      +s.items.map((it,ii)=>{const qid='preq-'+i+'-'+si+'-'+ii;let ans=st=='D'?'✅ Done for '+p.name+'. Checked and saved.':st=='W'?'⏳ Waiting. '+p.missing:st=='M'?'❌ Missing. '+p.missing:'⚠️ Problem found. '+p.missing; if(si==0&&ii==0){ans+='<br><b>Applicant 1:</b> '+p.name+' — application received.'+((p.co&&p.co.length)?p.co.map((c,ci)=>'<br><b>Applicant '+(ci+2)+':</b> '+c.name+', age '+c.age+' — '+c.status+'.').join(''):'<br><b>Only 1 adult, no second applicant.</b>');}return '<button type="button" class="tile-item" aria-expanded="false" onclick="togglePreQ(this,\''+qid+'\')"><b>'+(ii+1)+'. '+it+'</b><small>Tap to see answer / status</small></button><div id="'+qid+'" hidden style="padding:10px 14px;margin:0 0 8px;background:#F0FDF9;border:1px solid var(--line);border-radius:12px">'+ans+'<br><b>Applicant:</b> '+p.name+' • <b>Result so far:</b> '+p.rec+'</div>';}).join('')
       +'</div>';
   });
   if(['Approve','Conditional','Decline'].includes(p.rec)&&!dec){
@@ -2616,7 +2618,7 @@ function preSearchHits(q){
   if(!q)return [];
   const terms=q.toLowerCase().split(/\s+/);
   return preHouses().map((p,i)=>({p,i})).filter(x=>{
-    const hay=(x.p.name+' new tenant applicant prescreening checking '+x.p.rec+' '+x.p.house.address+' '+x.p.house.city+' '+x.p.house.zip+' credit '+x.p.credit).toLowerCase();
+    const hay=(x.p.name+' '+((x.p.co||[]).map(c=>c.name).join(' '))+' new tenant applicant prescreening checking '+x.p.rec+' '+x.p.house.address+' '+x.p.house.city+' '+x.p.house.zip+' credit '+x.p.credit).toLowerCase();
     return terms.every(t=>hay.includes(t));
   });
 }
