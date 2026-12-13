@@ -1908,7 +1908,7 @@ function renderDashboard(){
  h+=card('New people asking about houses',sc(leads),'This month');
  h+=card('House visits scheduled',sc(tours),'People coming to see houses');
  h+=card('Applications received',sc(apps),'Waiting for approval');
- h+=card('How prescreening is fed','Step by step','Applicant fills form \u2022 staff ticks each check \u2022 Approve / Conditional / Decline');
+ h+=card('How prescreening is fed','How it works','Applicant fills form \u2022 staff ticks each check \u2022 Approve / Conditional / Decline');
  h+=card('ShowMojo — house tours','8 tours today','6 vacant houses \u2022 one-time code sent \u2022 tour done / applied or not');
  h+=card('ALL OWNERS',sc(owners)+' owners','16 owners — tap to see houses each owner holds');
  const mi=moveIns(), mo=moveOuts();
@@ -2178,7 +2178,7 @@ function showTile(kind,el){
     sub='Vacant houses people can visit on their own. ShowMojo sends a one-time code for the lock, only for that tour time.';
     body='<p><b>1. Vacant houses on ShowMojo: '+vac.length+'</b> &nbsp;•&nbsp; <b>2. Tours today: 8</b> &nbsp;•&nbsp; <b>3. One-time code sent: 8</b> &nbsp;•&nbsp; <b>4. Tour done: 5</b> &nbsp;•&nbsp; <b>5. Applied: 2</b> &nbsp;•&nbsp; <b>6. Tour done, not applied yet: 3</b> &nbsp;•&nbsp; <b>7. Tour still to come today: 3</b></p>'
     +'<h4>Tours today</h4>'
-    +tourNames.map((n,i)=>{const r=vac[i%vac.length];return item(r.id,'<b>'+(i+1)+'. '+n+'</b> — '+tourTimes[i]+' — '+fullAddr(r),tourState[i]+' • one-time code sent • rent '+money(r.rent)+'/month');}).join('')
+    +tourNames.map((n,i)=>{const r=vac[i%vac.length];return item(r.id,'<b>'+n+'</b> — '+tourTimes[i]+' — '+fullAddr(r),tourState[i]+' • one-time code sent • rent '+money(r.rent)+'/month');}).join('')
     +'<h4>How we connect ShowMojo — no username, no password</h4><ol>'
     +'<li><b>1.</b> Client logs in to ShowMojo and opens <b>Settings &gt; Listing Import</b> (showmojo.com/settings/import).</li>'
     +'<li><b>2.</b> Client copies the <b>API Token</b> shown there. Token means a secret key — like a house key for software only.</li>'
@@ -2188,13 +2188,13 @@ function showTile(kind,el){
     +'<p>Demo only — ShowMojo is not connected yet, names and tours above are demo data. After a person applies, prescreening checks start.</p>'
     +'<p><button type="button" onclick="showTile(\'prescreenFeed\',this)">📝 How prescreening is fed →</button></p>';
   } else if(kind=='prescreenFeed'){
-    title='📝 HOW PRESCREENING IS FED — NEW TENANT CHECKS';
+    title='📝 HOW PRESCREENING IS FED';
     sub='No one has to type everything twice. Information comes in once, then each check is ticked done, missing, or problem found.';
     body='<ol>'
     +'<li><b>1. Applicant fills the form</b> — every adult (18+) fills a separate application: people living in the house, pets, move-in date, lease term, phone, emergency contact, and deposit + first rent ready or not.</li>'
     +'<li><b>2. Papers are uploaded</b> — photo ID, last 3 months pay stubs (self-employed: 2 years tax returns + 3 months bank statements). Staff only marks received or missing.</li>'
     +'<li><b>3. System checks the simple rules</b> — income must be 3 times rent or more. Credit score 650 or more is normal; below 650 the applicant must accept 2 months deposit, first + last rent upfront, or a co-signer.</li>'
-    +'<li><b>4. Reports are added</b> — credit report, eviction and criminal check, and TruthFinder cross-check (phone, past addresses, job, court records) are uploaded or entered once. Any mismatch is flagged in plain words.</li>'
+    +'<li><b>4. Reports are added</b> — credit report, eviction and criminal check, and TruthFinder cross-check (phone, past addresses, job, court records) are uploaded or entered once. Any mismatch is flagged clearly.</li>'
     +'<li><b>5. Calls are logged</b> — job and past landlord are called on official numbers. Who was called, when, and what they said is saved with the application.</li>'
     +'<li><b>6. Decision in 6 hours</b> — summary shows Approve, Conditional (approve with extra deposit / co-signer), or Decline, with reasons. Property management says yes or no.</li>'
     +'<li><b>7. If approved</b> — lease is prepared, deposit and first rent are collected, and the tenant moves to Upcoming Move-Ins.</li></ol>'
@@ -2352,7 +2352,7 @@ function showTile(kind,el){
     const label=kind=='leads'?'New people asking about houses':kind=='tours'?'House visits scheduled':'Applications received';
     const total=kind=='leads'?leads:kind=='tours'?tours:apps;
     title='📣 '+label+' — '+total+' this month';
-    sub='Every person gets a reply in about 2 minutes. House visits are scheduled, applications received are waiting for approval, and property management says yes or no. Sorted by '+(kind=='leads'?'people asking':kind=='tours'?'house visits scheduled':'applications received')+', high to low. Tap a house to open it.';
+    sub=total+' people in total, across '+src.length+' houses below — house counts add up to '+total+'. Every person gets a reply in about 2 minutes. House visits are scheduled, applications received are waiting for approval, and property management says yes or no. Sorted by '+(kind=='leads'?'people asking':kind=='tours'?'house visits scheduled':'applications received')+', high to low. Tap a house to open it.';
     body=sum([['New people asking about houses',leads,'This month','leads'],['House visits scheduled',tours,'People coming to see houses','tours'],['Applications received',apps,'Waiting for approval','applications'],['Empty houses',vacant.length+' houses','','vacant']])
       +src.map(x=>item(x.r.id,`<b>${fullAddr(x.r)}</b> — ${kind=='leads'?x.n+' people asked':kind=='tours'?x.t+' house visits scheduled':x.a+' applications received — waiting for approval'}`,
           x.why+' • '+x.n+' people asked • '+x.t+' house visits • '+x.a+' applications received • '+money(x.r.rent)+'/mo • Owner: '+x.r.owner)).join('');
@@ -2396,7 +2396,6 @@ function showTile(kind,el){
 }
 
 // ---- Pre-screening (application prescreening) ----
-// Plain words only. Hard words are explained where they are used.
 const PRE_STEPS=[
  {name:'1. First questions',plain:'Ask before any check starts',items:[
   'Every adult (age 18 or more) filled a separate application form',
@@ -2518,34 +2517,54 @@ function preStepBadge(ch){
 function prescreenHtml(){
   const list=preHouses(), c=preCounts(list);
   const sum=c.approve+c.conditional+c.decline+c.notReady;
+  const preBtn=(g,n,label)=>'<button type="button" onclick="showPreGroup(\''+g+'\')"><b>'+n+'</b><span>'+label+'</span><span class="go">Tap to view list \u2192</span></button>';
   let h=''
     +'<div class="tile-summary">'
-    +'<div><b>'+c.total+'</b><span>Applicants in checking</span></div>'
-    +'<div><b>'+c.approve+'</b><span>Approve (yes)</span></div>'
-    +'<div><b>'+c.conditional+'</b><span>Conditional (yes with condition)</span></div>'
-    +'<div><b>'+c.decline+'</b><span>Decline (no)</span></div>'
-    +'<div><b>'+c.notReady+'</b><span>Not ready yet</span></div>'
-    +'<div><b>'+c.waitingYesNo+'</b><span>Approve or Reject</span></div></div>'
+    +preBtn('all',c.total,'Applicants in checking')
+    +preBtn('approve',c.approve,'Approve')
+    +preBtn('conditional',c.conditional,'Conditional — approve with condition')
+    +preBtn('decline',c.decline,'Decline')
+    +preBtn('notready',c.notReady,'Not ready yet')
+    +preBtn('waiting',c.waitingYesNo,'Approve or Reject')+'</div>'
     +'<p class="yesno-check">✓ <b>Check:</b> '+c.approve+' approve + '+c.conditional+' conditional + '+c.decline+' decline + '
     +c.notReady+' not ready = <b>'+sum+' applicants</b>. Final summary must be sent within <b>6 hours</b> after screening is complete.</p>'
     +'<h4>✋ Approve or Reject ('+c.waitingYesNo+')</h4>';
   const waiting=list.filter(p=>['Approve','Conditional','Decline'].includes(p.rec)&&!PRE_DECISIONS[p.name]);
   h+=waiting.length?waiting.map(p=>{
     const i=list.indexOf(p), need=p.house.rent*3, income=Math.round(p.house.rent*p.mult);
-    return '<button type="button" class="tile-item" onclick="showApplicant('+i+')"><b>'+(i+1)+'. '+p.name+' — '+p.rec+'</b>'
+    return '<button type="button" class="tile-item" onclick="showApplicant('+i+')"><b>'+p.name+' — '+p.rec+'</b>'
       +'<small>'+fullAddr(p.house)+' • Rent '+money(p.house.rent)+'/mo • Income '+money(income)+'/mo (need at least '+money(need)+' = 3 times rent) • Credit score '+p.credit
       +'<br>'+p.missing+' &nbsp;→ Tap to check and approve or reject</small></button>';}).join('')
     :'<p>Nothing waiting. All decisions are done.</p>';
-  h+='<h4>👥 All applicants ('+c.total+') — tap any name to see step by step</h4>';
+  h+='<h4>👥 All applicants ('+c.total+')</h4>';
   h+=list.map((p,i)=>{
     const done=p.steps.split('').filter(x=>x=='D').length;
     const dec=PRE_DECISIONS[p.name];
-    return '<button type="button" class="tile-item" onclick="showApplicant('+i+')"><b>'+(i+1)+'. '+p.name+' — '+(dec?'Decided: '+dec:p.rec)+'</b>'
+    return '<button type="button" class="tile-item" onclick="showApplicant('+i+')"><b>'+p.name+' — '+(dec?'Decided: '+dec:p.rec)+'</b>'
       +'<small>'+fullAddr(p.house)+' • Rent '+money(p.house.rent)+'/mo • Credit '+p.credit+' • Income '+p.mult+' times rent • Move-in '+p.move
-      +'<br>Steps done: '+done+' of 10 • '+p.missing+' &nbsp;→ View checking details</small></button>';}).join('');
-  h+='<h4>📋 The 10 checking steps (same for every applicant)</h4>'
+      +'<br>'+preWhy(p)+' &nbsp;→ View checking details</small></button>';}).join('');
+  h+='<h4>📋 Checking steps — same for every applicant</h4>'
     +PRE_STEPS.map((s,i)=>'<p class="small"><b>'+s.name+'</b> — '+s.plain+' ('+s.items.length+' checks)</p>').join('');
   return h;
+}
+
+function preWhy(p){
+  const dep=(p.credit<650?2:1)*p.house.rent;
+  if(p.rec=='Conditional')return '<b>Condition:</b> pay 2 months security deposit ('+money(dep)+') because credit score '+p.credit+' is below 650. Applicant agreed to this condition.';
+  if(p.rec=='Decline')return '<b>Reason for decline:</b> '+p.missing.replace(/^Problem: /,'');
+  if(p.rec=='Not ready yet')return '<b>Missing / waiting:</b> '+p.missing.replace(/^(Missing|Waiting|Problem): /,'');
+  return '<b>All checks passed.</b> '+p.note;
+}
+function showPreGroup(g){
+  const list=preHouses();
+  const groups={all:['All applicants',list],approve:['Approve',list.filter(p=>p.rec.indexOf('Approve')==0)],conditional:['Conditional — approve with condition',list.filter(p=>p.rec=='Conditional')],decline:['Decline',list.filter(p=>p.rec=='Decline')],notready:['Not ready yet',list.filter(p=>p.rec=='Not ready yet')],waiting:['Approve or Reject',list.filter(p=>['Approve','Conditional','Decline'].includes(p.rec)&&!PRE_DECISIONS[p.name])]};
+  const gr=groups[g]||groups.all, items=gr[1];
+  let h='<button type="button" class="tile-close" onclick="showTile(\'prescreen\',this)">\u2190 Back to Pre-screening</button>'
+    +'<h3>'+gr[0]+' ('+items.length+')</h3><p class="tile-sub">Every tenant is checked</p>'
+    +items.map(p=>{const i=list.indexOf(p);return '<button type="button" class="tile-item" onclick="showApplicant('+i+')"><b>'+p.name+' \u2014 '+p.rec+'</b><small>'+fullAddr(p.house)+' \u2022 Rent '+money(p.house.rent)+'/mo \u2022 Credit '+p.credit+' \u2022 Income '+p.mult+' times rent<br>'+preWhy(p)+' &nbsp;\u2192 View checking details</small></button>';}).join('');
+  const box=document.getElementById('tileDetail');
+  box.innerHTML='<div class="tile-detail" id="tileDetailBox">'+h+'<p style="margin-top:16px"><button type="button" class="alt back-tiles" onclick="closeTile()">\u2190 Back to tiles</button></p></div>';
+  box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function showApplicant(i){
   const list=preHouses(), p=list[i]; if(!p)return;
@@ -2561,6 +2580,7 @@ function showApplicant(i){
     +'<div><b>'+p.credit+'</b><span>Credit score (650 or more is good)</span></div>'
     +'<div><b>'+money(dep)+'</b><span>Security deposit ('+depMonths+' month'+(depMonths==2?'s — credit below 650':'')+')</span></div>'
     +'<div><b>'+p.move+'</b><span>Move-in date • Lease '+p.term+'</span></div></div>'
+    +'<p class="yesno-check">'+preWhy(p)+'</p>'
     +'<p class="small"><b>People:</b> '+p.occ+' • Adults applied: '+p.adults+'<br>'
     +'<b>Pet:</b> '+p.pets+'<br><b>Money ready:</b> '+p.ready+'<br><b>Special:</b> '+p.extra+'<br>'
     +'<b>Missing / problem:</b> '+p.missing+'<br><b>Note:</b> '+p.note+'</p>';
