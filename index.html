@@ -404,7 +404,7 @@ body.locked{overflow:hidden}
 @media(max-width:700px){.watermark span{font-size:17px}.gate-card{padding:28px 22px}}
 @media print{.watermark{position:fixed}.gate{display:none!important}}
 
-/* Ram: readable Need Attention + lowercase owners payout */
+/* Ram: readable Need Attention + Owners payout capital O */
 .kpi .need-attn{text-transform:none!important;letter-spacing:0!important;font-size:16px!important;font-weight:800;color:#92400E;margin-top:10px;line-height:1.2}
 .kpi .approve-lbl{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;font-weight:800;color:var(--navy);margin-top:2px}
 .command .pills button[data-tile="payout"],#sec-payouts{text-transform:none!important}
@@ -1937,10 +1937,10 @@ function renderDashboard(){
  h+=card('How data comes / sync','How it works','Instant updates \u2022 sync every 5 minutes \u2022 daily payout \u2022 manual upload');
  h+=card('ShowMojo — house tours','8 tours today','6 vacant houses \u2022 one-time code sent \u2022 tour done / applied or not');
   const mi=moveIns(), mo=moveOuts();
- h+='</div>'; h+='</div><h3 id="sec-payouts">owners payout — DECEMBER 2026</h3>'
+ h+='</div>'; h+='</div><h3 id="sec-payouts">Owners payout — DECEMBER 2026</h3>'
   +'<div class="cards">'; h+=card('Property management fee deducted',scm(payTot.pmFee),'Applicable fee per house deducted');
  h+=card('Other deductions',scm(payTot.otherDeductions),'Repairs and HOA only');
- h+=card('owners payout amount — December 2026',scm(payout),'Received \u2212 property management fee deducted \u2212 other deductions');
+ h+=card('Owners payout amount — December 2026',scm(payout),'Received \u2212 property management fee deducted \u2212 other deductions');
  h+=card('Owners already paid',sc(payTot.counts['Paid'])+' houses',scm(payTot.amounts['Paid'])+' sent to owners on Dec 10, 2026');
  h+=card('Waiting to send to owners',sc(payTot.counts['Waiting'])+' houses',scm(payTot.amounts['Waiting'])+' \u2022 '+(payTot.waitCounts['sending']||0)+' will be sent Dec 15 / cheque by mail \u2022 '+((payTot.waitCounts['approval']||0)+(payTot.waitCounts['bounced']||0)+(payTot.waitCounts['court']||0)+(payTot.waitCounts['bank']||0))+' waiting property management approval / cheque bounced / court / bank details missing \u2022 '+(payTot.waitCounts['empty']||0)+' empty houses');
  h+=card('Yet to pay owners',sc(payTot.counts['Yet to Pay'])+' houses','Tenant has not paid rent yet — owners payout will be sent after rent comes and clears in bank • plus '+(payTot.waitCounts['bounced']||0)+' bounced-cheque and '+(payTot.waitCounts['court']||0)+' court late houses in Waiting = '+sc(lateTenants.length)+' late tenants in total');
@@ -2333,7 +2333,7 @@ function showTile(kind,el){
       +(kind!='moveIns'?'<h4>\uD83D\uDCE6 Tenants moving out ('+mo.length+') — sorted by last day in house, soonest first</h4>'+mo.map(m=>moveOutItemHtml(m,item)).join(''):'');
   } else if(kind=='owners'){
     title='🏠 ALL OWNERS — houses each owner holds'; sub='16 owners, sorted by owner name A-Z — tap to see houses each owner holds. Tap an owner for contact details and every house that owner holds. owners payout money, date, paid and yet to pay are in the separate owners payout tile.';
-    body=sum([['ALL OWNERS',ownerNames.length+' owners','16 owners — tap to see houses each owner holds','owners'],['Total houses',rows.length,occupied.length+' with tenant • '+vacant.length+' empty','totalHouses'],['owners payout amount — December 2026',money(payoutTotal),'Property Management to Owner','payout']])
+    body=sum([['ALL OWNERS',ownerNames.length+' owners','16 owners — tap to see houses each owner holds','owners'],['Total houses',rows.length,occupied.length+' with tenant • '+vacant.length+' empty','totalHouses'],['Owners payout amount — December 2026',money(payoutTotal),'Property Management to Owner','payout']])
       +ownerCards();
   } else if(kind=='deposits'){
     const nd=newDepositsToday();
@@ -2494,7 +2494,7 @@ const PRE_STEPS=[
   'Past payment history and how many times they asked for new credit recently',
   'Addresses and job on credit report match application',
   'Many houses in short time or many unknown addresses — possible wrong information, check carefully']},
- {name:'6. Past landlord check',plain:'Ask the old landlord how they were',items:[
+ {name:'6. Past Landlord Check',plain:'Ask the old landlord how they were',items:[
   'Call present and past landlords. First confirm landlord is real, using county records',
   'House address and how long they lived there',
   'Rent amount and paid on time, yes or no',
