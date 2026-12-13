@@ -462,7 +462,7 @@ body.locked{overflow:hidden}
 <header><div><h1>PROPERTY AUTOMATION DEMO</h1><div style="margin-top:6px;font-size:15px;font-weight:600;letter-spacing:.02em;opacity:.92">Property Automation by Ram</div></div><div class="live-clock" id="liveClock" role="timer" aria-label="Current date and time"></div></header>
 <div class="wrap">
 <div class="panel dash" style="margin-top:16px">
-<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">WAITING FOR YOUR YES / NO</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT (6)</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS (6)</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS (8)</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">OWNERS PAYOUT</button></div></div>
+<div class="command"><div><span class="live"><i></i>LIVE HOUSES</span><h2>PROPERTY OVERVIEW <span>Every property and tenant in one view.</span></h2></div><div class="pills" role="group" aria-label="House sections"><button type="button" id="yesNoPill" data-tile="yesNo" aria-pressed="false" onclick="showTile('yesNo',this)">WAITING FOR YOUR YES / NO</button><button type="button" data-tile="rent" aria-pressed="false" onclick="showTile('rent',this)">RENT</button><button type="button" data-tile="maintenance" aria-pressed="false" onclick="showTile('maintenance',this)">MAINTENANCE</button><button type="button" data-tile="repairs" aria-pressed="false" onclick="showTile('repairs',this)">REPAIRS</button><button type="button" data-tile="renewals" aria-pressed="false" onclick="showTile('renewals',this)">RENEWALS</button><button type="button" data-tile="vacant" aria-pressed="false" onclick="showTile('vacant',this)">VACANT</button><button type="button" data-tile="moveIns" aria-pressed="false" onclick="showTile('moveIns',this)">UPCOMING MOVE-INS</button><button type="button" data-tile="moveOuts" aria-pressed="false" onclick="showTile('moveOuts',this)">UPCOMING MOVE-OUTS</button><button type="button" data-tile="owners" aria-pressed="false" onclick="showTile('owners',this)">ALL OWNERS</button><button type="button" data-tile="payout" aria-pressed="false" onclick="showTile('payout',this)">OWNERS PAYOUT</button></div></div>
 <div class="dashsearch" role="search">
 <label for="dashq">SEARCH EVERYTHING</label>
 <div class="dashsearch-bar">
@@ -1436,6 +1436,7 @@ function chip(icon,color){return `<span class="chip chip-${color}"><svg viewBox=
 function tileForLabel(label){const l=label.toLowerCase();
  if(/new tenant checking|prescreen/.test(l))return 'prescreen';
  if(/waiting for your yes|yes \/ no/.test(l))return 'yesNo';
+ if(/prescreen/.test(l))return 'prescreenFeed';
  if(/how rent is received|mark paid/.test(l))return 'howRent';
  if(/overpaid/.test(l))return 'overpaid';
  if(/recent activity/.test(l))return 'activity';
@@ -1815,7 +1816,7 @@ function approvalSectionHtml(withHeading){
 function updateYesNoTop(){
   const info=yesNoCounts();
   const pill=document.getElementById('yesNoPill');
-  if(pill)pill.textContent='WAITING FOR YOUR YES / NO ('+info.waiting+')';
+  if(pill)pill.textContent='WAITING FOR YOUR YES / NO';
   const big=document.getElementById('yesNoKpiBig');
   if(big)big.textContent=info.waiting;
   const sub=document.getElementById('yesNoKpiSub');
@@ -1879,36 +1880,19 @@ function renderDashboard(){
  let h='<div class="kpis">'
   +kpi('home','green','Houses with a tenant',occPct+'%',sc(occupied.length)+' of '+sc(rows.length)+' houses with a tenant',trend(0,true))
   +kpi('dollar','teal','Rent received — December 2026',collPct+'%',scm(collected)+' cash received = '+scm(rentCollected)+' rent + '+scm(lateFeesCollected)+' late fees'+(overpaidTotal?' + '+scm(overpaidTotal)+' overpaid extra held separate':'')+' • '+scm(expected)+' rent tenants should pay','<div class="progress"><div class="bar" style="width:'+collPct+'%"></div></div>'+trend(decVsNov,true))
-  +kpi('alert','red','Late Rent',scm(overdueAmt),sc(lateTenants.length)+' late tenants • rent '+scm(rentOwed)+' + late fees '+scm(lateFeesOwed),trend(decVsNov<0?Math.abs(decVsNov):-decVsNov,false))
-  +kpi('calendar','orange','Leases expiring',sc(exp(90)),'Next 90 days')
-  +kpi('wrench','blue','Open work orders',sc(open.length+prog.length),sc(open.length)+' open • '+sc(prog.length)+' in progress')
-  +kpi('key','purple','Vacant days',vacDays+' days','Longest vacant \u2022 '+sc(vacant.length)+' vacant houses')
-  +'<div class="kpi" role="button" tabindex="0" title="View Waiting for your YES / NO" onclick="showTile(\'yesNo\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'yesNo\',this)}">'+chip('check','orange')+'<div class="lbl">Waiting for your YES / NO</div><div class="big" id="yesNoKpiBig">'+yesNo.waiting+'</div><div class="sub2" id="yesNoKpiSub">'+yesNo.total+' cases in total • '+yesNo.decided+' decided • Property management must say yes or no</div><div class="viewhint">Tap to view list \u2192</div></div>'
+  +kpi('alert','red','Late Rent',scm(overdueAmt),sc(lateTenants.length)+' late tenants • rent '+scm(rentOwed)+' + late fees '+scm(lateFeesOwed),trend(decVsNov<0?Math.abs(decVsNov):-decVsNov,false))  +'<div class="kpi" role="button" tabindex="0" title="View Waiting for your YES / NO" onclick="showTile(\'yesNo\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'yesNo\',this)}">'+chip('check','orange')+'<div class="lbl">Waiting for your YES / NO</div><div class="big" id="yesNoKpiBig">'+yesNo.waiting+'</div><div class="sub2" id="yesNoKpiSub">'+yesNo.total+' cases in total • '+yesNo.decided+' decided • Property management must say yes or no</div><div class="viewhint">Tap to view list \u2192</div></div>'
   +kpi('alert','red','Urgent Repairs',sc(emerg.length),'Needs attention today — tap to see all')
-  +kpi('key','green','Upcoming Move-Ins',sc(miTop.length),'New tenants joining'+(miTop[0]?' \u2022 Next joining '+miTop[0].joining:''))
-  +kpi('calendar','orange','Upcoming Move-Outs',sc(moTop.length),'Tenants who gave notice'+(moTop[0]?' \u2022 Next last day '+moTop[0].last:''))
+  +kpi('key','green','Upcoming Move-Ins',sc(miTop.length),'New tenants joining'+(miTop[0]?' \u2022 Next joining '+miTop[0].joining:'')+' \u2022 deposits paid '+scm(miTop.reduce((a,x)=>a+x.deposit,0))+' \u2022 first rent '+scm(miTop.reduce((a,x)=>a+x.firstRent,0)))
+  +kpi('calendar','orange','Upcoming Move-Outs',sc(moTop.length),'Tenants who gave notice'+(moTop[0]?' \u2022 Next last day '+moTop[0].last:'')+' \u2022 deposit return due '+scm(moTop.reduce((a,x)=>a+x.depositReturn,0)))
   +kpi('users','teal','New tenant checking',sc(preCounts(preHouses()).total),sc(preCounts(preHouses()).waitingYesNo)+' waiting for your YES / NO \u2022 '+sc(preCounts(preHouses()).notReady)+' not ready yet')
   +'</div>'
   +'<div class="charts">'
-  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'occupancy\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'occupancy\',this)}"><h3>HOUSES WITH A TENANT</h3><div class="cap">Houses with a tenant today</div><div class="donutwrap"><div class="donut"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="54" fill="none" stroke="#E2E8F0" stroke-width="16"/><circle cx="66" cy="66" r="54" fill="none" stroke="#0F766E" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+occArc+' '+circ+'"/></svg><div class="ctr"><div><b>'+occPct+'%</b><span>WITH TENANT</span></div></div></div><div class="legend"><span class="dot" style="background:#0F766E"></span>With tenant — '+sc(occupied.length)+'<br><span class="dot" style="background:#1B3A5B"></span>Empty — '+sc(vacant.length)+'<br><span class="dot" style="background:#D9A441"></span>Total Houses: '+sc(rows.length)+'</div></div><div class="viewhint">Tap to view list \u2192</div></div>'
   +'<div class="chart chart-rent" role="button" tabindex="0" aria-label="Rent received, last 12 months. Tap to view the full amount for every month." onclick="showTile(\'monthly\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'monthly\',this)}"><h3>RENT RECEIVED — LAST 12 MONTHS</h3><div class="cap">Money actually received each month • January–December 2026, in month order<br>December 2026 so far: <b>'+scm(monthly[11])+'</b> cash received'+(overpaidTotal?' (incl. '+scm(overpaidTotal)+' overpaid extra held separate)':'')+'</div><div class="bars">'+monthly.map((v,i)=>'<div class="barcol'+(i==11?' now':'')+'" title="'+months[i]+': '+scm(v)+' received"><span class="val">'+shortMoney(v)+'</span><div class="col" style="height:'+Math.max(6,Math.round(v/maxM*104))+'px"></div><span class="mo">'+months[i].slice(0,3)+'</span></div>').join('')+'</div><div class="viewhint">Tap to view full amount for every month \u2192</div></div>'
-  +'<div class="chart" role="button" tabindex="0" onclick="showTile(\'mix\',this)" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();showTile(\'mix\',this)}"><h3>ALL HOUSES BY STATUS</h3><div class="cap">All '+sc(rows.length)+' houses by status today, in status order</div>'+statusMix.map(x=>'<div class="mixrow"><span>'+x.st+'</span><span class="mixtrack"><span class="mixfill" style="display:block;width:'+(x.n/rows.length*100)+'%;background:'+mixColors[x.st]+'"></span></span><b>'+x.n+'</b></div>').join('')+'<div class="viewhint">Tap to view list \u2192</div></div>'
-  +'</div><h3 id="sec-rent">RENT &amp; MAINTENANCE</h3><div class="cards">';
- h+=card('Total houses',sc(rows.length),sc(occupied.length)+' with tenant • '+sc(vacant.length)+' empty');
- h+=card('Vacant houses',sc(vacant.length)+' vacant','Longest vacant '+vacDays+' days • tap to see vacant houses grouped by days vacant');
- h+=card('Total rent — all 313 houses',scm(rows.reduce((a,r)=>a+r.rent,0)),sc(occupied.length)+' with tenant, '+scm(expected)+' rent tenants should pay in December 2026 \u2022 '+sc(vacant.length)+' empty '+scm(vacant.reduce((a,r)=>a+r.rent,0))+' listing');
- h+=card('Rent tenants should pay — December 2026',scm(expected),'Houses with tenant • December 2026');
- h+=card('Rent received — December 2026',scm(collected),scm(rentCollected)+' rent + '+scm(lateFeesCollected)+' late fees'+(overpaidTotal?' + '+scm(overpaidTotal)+' overpaid extra held separate (credit/refund)':'')+' • '+collPct+'% of rent tenants should pay');
- if(overpaidTotal)h+=card('Overpaid — extra held separate',scm(overpaidTotal),sc(overpaidTenants().length)+' tenant(s) paid extra • credit for next month or refund • not owner money yet');
- h+=card('Overdue now',scm(overdueAmt),sc(lateTenants.length)+' late tenants • rent '+scm(rentOwed)+' + late fees '+scm(lateFeesOwed));
- h+=card('Maintenance open',sc(open.length),sc(prog.length)+' in progress');
- h+=card('Closed this month',sc(closedDec.length)+' \u2022 '+scm(closedDec.reduce((a,x)=>a+x.t.cost,0)),'December 2026 \u2022 owner '+scm(closedDec.filter(x=>x.t.pays=='Owner').reduce((a,x)=>a+x.t.cost,0))+' \u2022 tenant '+scm(closedDec.filter(x=>x.t.pays=='Tenant').reduce((a,x)=>a+x.t.cost,0))+' \u2022 property management '+scm(closedDec.filter(x=>x.t.pays=='Property Management').reduce((a,x)=>a+x.t.cost,0))+' — only repairs paid for owner are deducted from owners payout');
- h+=card('Urgent Repairs',sc(emerg.length),'Needs attention today — tap to see all');
- const onTime=closedDec.filter(x=>x.t.delay<=3), lateRep=(open.concat(prog)).filter(x=>x.t.delay>=4);
+  +'</div><h3 id="sec-rent">RENT &amp; MAINTENANCE</h3><div class="cards">'; h+=card('Vacant houses',sc(vacant.length)+' vacant','Longest vacant '+vacDays+' days • tap to see vacant houses grouped by days vacant');
+ h+=card('Total rent — all 313 houses',scm(rows.reduce((a,r)=>a+r.rent,0)),sc(occupied.length)+' with tenant, '+scm(expected)+' rent tenants should pay in December 2026 \u2022 '+sc(vacant.length)+' empty '+scm(vacant.reduce((a,r)=>a+r.rent,0))+' listing'); if(overpaidTotal)h+=card('Overpaid — extra held separate',scm(overpaidTotal),sc(overpaidTenants().length)+' tenant(s) paid extra • credit for next month or refund • not owner money yet'); h+=card('Maintenance open',sc(open.length),sc(prog.length)+' in progress');
+ h+=card('Closed this month',sc(closedDec.length)+' \u2022 '+scm(closedDec.reduce((a,x)=>a+x.t.cost,0)),'December 2026 \u2022 owner '+scm(closedDec.filter(x=>x.t.pays=='Owner').reduce((a,x)=>a+x.t.cost,0))+' \u2022 tenant '+scm(closedDec.filter(x=>x.t.pays=='Tenant').reduce((a,x)=>a+x.t.cost,0))+' \u2022 property management '+scm(closedDec.filter(x=>x.t.pays=='Property Management').reduce((a,x)=>a+x.t.cost,0))+' — only repairs paid for owner are deducted from owners payout'); const onTime=closedDec.filter(x=>x.t.delay<=3), lateRep=(open.concat(prog)).filter(x=>x.t.delay>=4);
  h+=card('On Time Repairs',sc(onTime.length),'Closed in December 2026 within 3 days');
- h+=card('Late Repairs',sc(lateRep.length),'Open 4+ days — delayed');
- h+=card('Yet to Repair / Immediate Attention',sc(open.length+prog.length),'All open tickets \u2022 '+sc(emerg.length)+' urgent');
- h+=card('Waiting for Parts',sc((open.concat(prog)).filter(x=>x.t.parts).length),'Part ordered • ETA in list');
+ h+=card('Late Repairs',sc(lateRep.length),'Open 4+ days — delayed'); h+=card('Waiting for Parts',sc((open.concat(prog)).filter(x=>x.t.parts).length),'Part ordered • ETA in list');
  h+='</div>'
   +'<h3 id="sec-renewals">LEASES &amp; RENEWALS</h3><div class="cards">';
  h+=card('Lease ends in 30 days',sc(exp(30)),'From Dec 13, 2026');
@@ -1922,16 +1906,11 @@ function renderDashboard(){
  h+=card('New people asking about houses',sc(leads),'This month');
  h+=card('House visits scheduled',sc(tours),'People coming to see houses');
  h+=card('Applications received',sc(apps),'Waiting for approval');
+ h+=card('How prescreening is fed','Step by step','Applicant fills form \u2022 staff ticks each check \u2022 Approve / Conditional / Decline');
  h+=card('ALL OWNERS',sc(owners)+' owners','16 owners — tap to see houses each owner holds');
  const mi=moveIns(), mo=moveOuts();
- h+='</div><h3 id="sec-move">MOVE IN / MOVE OUT</h3>'
-  +'<div class="cards">';
- h+=card('New tenants joining',sc(mi.length)+' tenants','Next joining '+(mi[0]?mi[0].joining:'')+' \u2022 deposits paid '+scm(mi.reduce((a,x)=>a+x.deposit,0))+' \u2022 first rent '+scm(mi.reduce((a,x)=>a+x.firstRent,0)));
- h+=card('Tenants moving out',sc(mo.length)+' tenants','Next last day '+(mo[0]?mo[0].last:'')+' \u2022 deposit return due '+scm(mo.reduce((a,x)=>a+x.depositReturn,0)));
- h+='</div><h3 id="sec-payouts">OWNERS PAYOUT — DECEMBER 2026</h3>'
-  +'<div class="cards">';
- h+=card('Rent received from tenants — December 2026',scm(payTot.collected),sc(payTot.paidHouses)+' houses with money received \u2022 amount due counted for owner, incl. late fees'+(payTot.overpaid?' \u2022 '+scm(payTot.overpaid)+' overpaid extra held separate, not counted':'')+' \u2022 cash received '+scm(payTot.cashCollected));
- h+=card('Property management fee deducted',scm(payTot.pmFee),'Applicable fee per house deducted');
+ h+='</div>'; h+='</div><h3 id="sec-payouts">OWNERS PAYOUT — DECEMBER 2026</h3>'
+  +'<div class="cards">'; h+=card('Property management fee deducted',scm(payTot.pmFee),'Applicable fee per house deducted');
  h+=card('Other deductions',scm(payTot.otherDeductions),'Repairs and HOA only');
  h+=card('Owners payout amount — December 2026',scm(payout),'Received \u2212 property management fee deducted \u2212 other deductions');
  h+=card('Owners already paid',sc(payTot.counts['Paid'])+' houses',scm(payTot.amounts['Paid'])+' sent to owners on Dec 10, 2026');
@@ -2187,6 +2166,18 @@ function showTile(kind,el){
     title='✋ WAITING FOR YOUR YES / NO — '+info.waiting+' waiting';
     sub='Property management must say yes or no on each case. Tap YES — Approve or NO — Reject. Counts by type add up to '+info.total+' cases.';
     body='<div class="yesno-wrap">'+approvalSectionHtml(false)+'</div>';
+  } else if(kind=='prescreenFeed'){
+    title='📝 HOW PRESCREENING IS FED — NEW TENANT CHECKS';
+    sub='No one has to type everything twice. Information comes in once, then each check is ticked done, missing, or problem found.';
+    body='<ol>'
+    +'<li><b>1. Applicant fills the form</b> — every adult (18+) fills a separate application: people living in the house, pets, move-in date, lease term, phone, emergency contact, and deposit + first rent ready or not.</li>'
+    +'<li><b>2. Papers are uploaded</b> — photo ID, last 3 months pay stubs (self-employed: 2 years tax returns + 3 months bank statements). Staff only marks received or missing.</li>'
+    +'<li><b>3. System checks the simple rules</b> — income must be 3 times rent or more. Credit score 650 or more is normal; below 650 the applicant must accept 2 months deposit, first + last rent upfront, or a co-signer.</li>'
+    +'<li><b>4. Reports are added</b> — credit report, eviction and criminal check, and TruthFinder cross-check (phone, past addresses, job, court records) are uploaded or entered once. Any mismatch is flagged in plain words.</li>'
+    +'<li><b>5. Calls are logged</b> — job and past landlord are called on official numbers. Who was called, when, and what they said is saved with the application.</li>'
+    +'<li><b>6. Decision in 6 hours</b> — summary shows Approve, Conditional (approve with extra deposit / co-signer), or Decline, with reasons. Property management says yes or no.</li>'
+    +'<li><b>7. If approved</b> — lease is prepared, deposit and first rent are collected, and the tenant moves to Upcoming Move-Ins.</li></ol>'
+    +'<p>Demo data only — no real ID numbers are stored in this demo.</p>';
   } else if(kind=='howRent'){
     title='💵 HOW RENT IS RECEIVED — MARK PAID';
     sub='Mark Paid records money actually received and updates straight away. Part payment = Part Paid, balance stays tracked. Full payment = Paid, tenant leaves the late list. Overpayment = Overpaid, extra tracked as credit for next month or refund.';
