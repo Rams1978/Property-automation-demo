@@ -1831,8 +1831,6 @@ function approvalSectionHtml(withHeading){
     +YESNO_TYPES.map(t=>'<button type="button" onclick="goYesNoGroup(this,\''+t[0]+'\')"><span>'+t[2]+' '+t[1]+'</span><b>'+info.counts[t[0]]+'</b><span class="go">Tap to see these cases ↓</span></button>').join('')
     +'</div>'
     +approvalConfirmHtml()
-    +'<div class="yesno-check">✓ <b>Check:</b> '+YESNO_TYPES.map(t=>info.counts[t[0]]).join(' + ')+' = <b>'+info.waiting+' still waiting</b> for your yes or no. '
-    +info.waiting+' waiting + '+info.decided+' decided = <b>'+info.total+' cases</b> in total.</div>'
     +(info.waiting==0?'<p class="yesno-confirm yes">✅ <b>All cases decided.</b> Nothing is waiting for yes or no.</p>':'')
     +(info.decided?'<p><button type="button" class="yesno-reset" onclick="resetApprovalDecisions()">↺ Reset demo decisions — start again at '+info.total+' waiting</button></p>':'');
   const YESNO_SORT={bigRepair:'sorted by bill amount, high to low',
